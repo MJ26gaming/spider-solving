@@ -1,6 +1,6 @@
 /* losscheck: checks a certificate that a four-suit Spider deal cannot be won. C99, standard library only, one file.
  *
- *     cc -O2 -std=c99 -o losscheck losscheck.c        losscheck [-p K/N] FILE        (exit 0: accepted; 1: rejected; 2: cannot read)
+ *     cc -O2 -std=c99 -o losscheck losscheck.c        losscheck [-u] [-p K/N] FILE   (exit 0: accepted; 1: rejected; 2: cannot read)
  *
  * Format (text): "spiderloss 1", "claim no-event" or "claim no-win", "deck <208 characters>", then for each stock stage s = 0, 1, ...: "stage s COUNT" and COUNT
  * positions, last line "end". A position is ten fields separated by '/', each "<face-down count>|<cards bottom first>".
@@ -14,6 +14,7 @@
  * missing or damaged entry can make a check fail, never succeed. Every entry is checked alone, so work can be split: -p K/N does part K of N; the proof is complete when all N parts accept.
  *
  * Stuck rule (docs/proofs.md, structural certificate): applies to positions without an empty column; if it holds, no column can ever be emptied and no run completed.
+ * -u switches the stuck rule off: nothing is dropped, the list must then hold every reachable position, and the proof rests on the move rules and complete comparison alone.
  * Symmetry: with the stock used up, column order is irrelevant; positions are then compared with their columns sorted. */
 #include <stdio.h>
 #include <stdlib.h>
@@ -23,7 +24,7 @@ typedef unsigned char u8;
 typedef struct { u8 n[10], down[10], c[10][104]; } Pos;      /* cards: 16 * suit + rank, ace 1 .. king 13 */
 enum { KEY = 124 };                                            /* 10 lengths, 10 face-down counts, up to 104 cards */
 static u8 stock[5][10];
-static int noevent;
+static int noevent, unpruned;
 static const char *RANK = "A23456789TJQK", *SUIT = "CDHS";
 
 static void reject(const char *why) { printf("REJECTED: %s\n", why); exit(1); }
@@ -67,6 +68,7 @@ static void unpack(const u8 *k, Pos *p) { int i, at = 20; for (i = 0; i < 10; i+
 
 /* --- the stuck rule ------------------------------------------------------------------------------------------------ */
 static int stuck(const Pos *p, int stage) {
+    if (unpruned) return 0;
     /* keep: cards that have not been set free, bottom first; dealt[][] marks those from later stock rows; freed[suit]: ranks set free */
     u8 keep[10][110], dealt[10][110]; int m[10], c, i, j, row; unsigned freed[4] = {0, 0, 0, 0}, any = 0;
     for (c = 0; c < 10; c++) { if (!p->n[c]) return 0; m[c] = p->n[c]; memcpy(keep[c], p->c[c], (size_t)m[c]); memset(dealt[c], 0, sizeof dealt[c]); }
@@ -163,8 +165,9 @@ static int readPos(const char *line, Pos *p) {
 }
 int main(int argc, char **argv) {
     char line[4096], deck[300]; int part = 0, parts = 1, i, s, stages = 0, count[64] = {0}; Pos p; u8 k[KEY]; FILE *f; size_t n, j, batch = 0;
+    if (argc > 1 && !strcmp(argv[1], "-u")) { unpruned = 1; argv++; argc--; }
     if (argc == 4 && !strcmp(argv[1], "-p")) { if (sscanf(argv[2], "%d/%d", &part, &parts) != 2 || part < 0 || parts < 1 || part >= parts) return 2; argv += 2; argc -= 2; }
-    if (argc != 2 || !(f = fopen(argv[1], "r"))) { puts("usage: losscheck [-p K/N] FILE"); return 2; }
+    if (argc != 2 || !(f = fopen(argv[1], "r"))) { puts("usage: losscheck [-u] [-p K/N] FILE"); return 2; }
     if (!fgets(line, sizeof line, f) || strcmp(line, "spiderloss 1\n")) reject("not a certificate");
     if (!fgets(line, sizeof line, f)) reject("no claim");
     if (!strcmp(line, "claim no-event\n")) noevent = 1; else if (strcmp(line, "claim no-win\n")) reject("unknown claim");
@@ -190,6 +193,6 @@ int main(int argc, char **argv) {
     for (s = 0; s < stages; s++) for (j = 0; j < list[s].n; j += 64, batch++) {   /* neighbours in the list share work */
         if ((int)(batch % (size_t)parts) == part) walk(s, j, j + 64 < list[s].n ? j + 64 : list[s].n);
     }
-    printf("ACCEPTED%s: %s; positions walked %zu, condemned by the stuck rule %zu\n", parts > 1 ? " (this part only)" : "", noevent ? "no column can be emptied and no run completed, so the deal is lost" : "no line wins", walked, condemned);
+    printf("ACCEPTED%s%s: %s; positions walked %zu, condemned by the stuck rule %zu\n", unpruned ? " without any pruning rule" : "", parts > 1 ? " (this part only)" : "", noevent ? "no column can be emptied and no run completed, so the deal is lost" : "no line wins", walked, condemned);
     return 0;
 }

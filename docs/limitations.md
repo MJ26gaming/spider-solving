@@ -9,7 +9,7 @@ Real play hides cards, so a player's chance of winning is much lower. Commercial
 
 **What the loss proofs rest on.** Written arguments, checked by tests and by independently written programs. They are not formal proofs in a proof assistant.
 The structural rule has three implementations (C++, Python, C). The support rule has two (C++, Python).
-All five natural deals that can empty a column rely on the support rule. A listing that avoids it did not fit in memory.
+One natural lost deal that can empty a column, 5793627660, was also settled by listing all 509 million positions with no pruning rule. The proofs for the other four still rely on the support rule.
 
 **Independence.** The programs that check each other were written in the same project with the same AI assistant. They share no code but could share a misunderstanding of the rules. Agreement with 40,508 published
 solutions of another solver (plspider) limits that risk for the rules of play, not for the proofs.

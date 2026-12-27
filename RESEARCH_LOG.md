@@ -65,3 +65,19 @@ Larger duplicate tables remove crowding but win nothing. `reports/gpu-profile/`.
 **GPU structural screen.** Same 262 losses as the CPU in 100 million deals, 4.7 against 7.8 million deals/s. Kept as a negative result.
 
 **Resources.** Whole-machine memory peaked at 26.2 GiB during the study because my proof searches ran beside it. The project's share was not logged; later runs were capped with `ulimit -v`.
+
+## 2026-12-27, later: replication started, classification of lost deals
+
+**Billion-deal structural screen.** 2,618 losses, all confirmed twice. `reports/structural-billion/`.
+
+**A lemma was wrong.** The first dead-stock lemma overlooked that a dealt card can land on the next card of its suit and travel with it. The milestone search won nine deals it called lost. Repaired with two more conditions; `docs/proofs.md`.
+
+**H1 is false for natural deals.** Five random deals can empty a column and are proven lost. One, 5793627660, by complete listing without pruning. `reports/natural/`.
+
+**H2 to H4 are false as universal statements,** by constructed deals. `reports/conjectures/`.
+
+**H5.** Finishing theorem proven. In a beam search it saves 8 to 10% of the work and almost never wins an extra deal. `docs/h5_finishing_theorem.md`.
+
+**Archive variants, 60 s per deal on the 72 open deals.** Filing by rank pattern: 4 wins. By suits, by hidden cards and key cards, coarse, any of the four, or rank pattern with a bias to advanced positions: none. Longer second pass of the first, 120 s: none.
+
+**Memory limit reached.** Side jobs filled the 24 GiB project limit and the kernel stopped several of them; the replication was not affected. Side jobs now have their own lower limit.

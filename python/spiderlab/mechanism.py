@@ -82,7 +82,7 @@ def main(path, out, enum, bound, strict, firstempty):
     # against difficulty, whole study
     bd = {int(r["index"]): int(r["chain"]) for r in csv.DictReader(open(bound))}
     grp = collections.defaultdict(list)
-    for r in csv.DictReader(open(out.parent / "research-main/first_event.csv")):
+    for r in csv.DictReader(open("data/research-main/first_event.csv")):
         grp[int(r["width"])].append((bd[int(r["index"])], int(r["first_event_stage"]), int(r["index"])))
     names, prov, act = [], [], []
     mean = lambda v: sum(v) / len(v)

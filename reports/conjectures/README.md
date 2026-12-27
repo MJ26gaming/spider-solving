@@ -5,7 +5,7 @@ A position on the way being hopeless says nothing by itself: another line may wi
 
 | | Conjecture | Reduced games | Standard 104-card game, constructed deal | Standard game, natural deal |
 |---|---|---|---|---|
-| H1 | Every unwinnable deal is unable to empty a column | **False** | **False** (deals A, B11, B12, B13) | **False** (deal 5026302736, see `reports/natural/`) |
+| H1 | Every unwinnable deal is unable to empty a column | **False** | **False** (deals A, B11, B12, B13) | **False** (deal 5793627660 and four others, see `reports/natural/`) |
 | H2 | Two columns empty at once implies winnable | **False** | **False** (A, B11, B12, B13) | open |
 | H3 | A completed run implies winnable | **False** | **False** (A, B11, B12) | open |
 | H4 | Being able to turn up every card implies winnable | **False** | **False** (B11, B13) | open |

@@ -1,4 +1,4 @@
-"""Figures of the research artifact. python research/figures.py PRIMARY_DB REPLICATION_DB (needs matplotlib; run from the repository root)"""
+"""Figures of the research artifact. python docs/figures/make.py PRIMARY_DB REPLICATION_DB (needs matplotlib; run from the repository root)"""
 import glob
 import pathlib
 import sys
@@ -10,7 +10,7 @@ import matplotlib.pyplot as plt
 sys.path.insert(0, "python")
 from spiderlab import db, stats  # noqa: E402
 
-OUT = pathlib.Path("research/figures")
+OUT = pathlib.Path("docs/figures")
 INK, SOFT, GRID, A, B = "#191919", "#666666", "#e4e4e4", "#257de0", "#f47230"
 plt.rcParams.update({"font.family": "sans-serif", "font.size": 10, "text.color": INK, "axes.labelcolor": SOFT, "xtick.color": SOFT, "ytick.color": SOFT, "axes.edgecolor": GRID, "svg.hashsalt": "spider",
                      "axes.spines.top": False, "axes.spines.right": False, "axes.titlelocation": "left", "axes.titlesize": 12, "axes.titlecolor": INK})

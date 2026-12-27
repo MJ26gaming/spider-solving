@@ -30,5 +30,5 @@ The frozen program is branch `main`. Its runner refuses to touch the two study d
 ## The screens
 
     tools/structural_billion.sh                                  # structural losses in one billion deals, 23 min
-    tools/natural.sh 5000000000 1000000000 4 reports/natural/late # first possible event for another billion, under 10 min
-    build/lastrow 300000 50000 300000 11 < reports/natural/stage5.txt
+    tools/natural.sh 5000000000 1000000000 4 data/natural/late # first possible event for another billion, under 10 min
+    build/lastrow 300000 50000 300000 11 < data/natural/stage5.txt

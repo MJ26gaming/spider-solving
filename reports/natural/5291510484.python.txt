@@ -3,3 +3,4 @@
   stage 2: 2 starting positions, 2 met, 2 kept after the next stock row
   stage 3: 2 starting positions, 4 met, 4 kept after the next stock row
   stage 4: 4 starting positions, 33500 met, 31152 kept after the next stock row
+LOST: all 31152 positions after the last row condemned

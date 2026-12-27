@@ -1,34 +1,89 @@
-# Spider Research
+# How many Spider Solitaire deals can be won?
 
-Measures how many random four-suit Spider Solitaire deals can be won with perfect information, using verified solutions for
-the lower bound and checkable proofs for the upper bound.
+A computational study of four-suit Spider with **every card known in advance**: what share of random deals can be won at all, and what makes the others impossible.
+Every win is a move list checked by separate programs. Every claimed impossibility has a proof that other programs can check.
 
-Start with `STATUS.md` (where things stand), `ARCHITECTURE.md` (code map) and `RESEARCH_LOG.md` (decisions and measurements).
-`docs/` holds rules and formats, proof arguments, methodology and literature.
+> **Status:** research in progress. The primary study is finished; the replication on a second million deals is running. Not peer reviewed. Written largely with an AI assistant, see [AI assistance](docs/ai_assistance.md). No licence chosen yet, see [below](#licence).
 
-## Build and test
+## Results
 
-    cmake -S . -B build -G Ninja -DSPIDER_NATIVE=ON -DSPIDER_GPU=ON   # both options may be left off
-    ninja -C build
-    ctest --test-dir build -j8
-    cmake -S . -B build-asan -G Ninja -DSPIDER_SANITIZE=ON -DCMAKE_BUILD_TYPE=RelWithDebInfo && ninja -C build-asan && build-asan/spider_tests
-    build-gpu/expand_test                                             # GPU against CPU engine
+**Frozen experiment.** Program, settings, deals and analysis were fixed before the first deal was generated.
 
-Needs a C++23 compiler, CMake, Ninja and, for tests, GoogleTest. The Python side uses the standard library; tuning needs
-NumPy and plots need Matplotlib (`uv venv .venv --system-site-packages && uv pip install --python .venv/bin/python matplotlib`).
+| | Primary study | Replication |
+|---|---:|---:|
+| Deals | 1,000,000 | 1,000,000, **running** |
+| Won, every line checked twice | 999,831 | |
+| Proven unwinnable | 3 | |
+| Unknown | 166 | |
+| 95% lower bound for the share of winnable deals | **99.9808%** | |
+| 95% interval (lower side from wins, upper side from proven losses) | 99.9804% to 99.99994% | |
 
-## Use
+**Exploratory work on the same million deals.** 999,924 won, 8 proven unwinnable, 68 unknown; 95% lower bound 99.9908%. This classifies a sample that was already fixed, so the bound is valid. It says nothing about the strength of the frozen solver.
 
-    export PYTHONPATH=python
+**Unknown means unknown.** Failed searches are not counted as evidence that a deal is lost.
+
+| Finding | Kind of evidence |
+|---|---|
+| 2,618 of one billion separate random deals can never empty a column or complete a run (2.52 to 2.72 per million, 95%). These are only the losses one simple rule can see | Written proof of the rule, every case confirmed by two more programs |
+| Some random deals can empty a column and still cannot be won. Deal 5793627660 is one: complete listing of its play, 509 million positions, no win | Exhaustive computation without pruning. Four more rest on a written pruning rule |
+| Being able to have two empty columns, to complete a run or to turn up all cards does not guarantee a win | [Constructed deals](reports/conjectures/README.md), not random ones |
+| If the stock is used up, all cards are face up, every column descends one rank at a time and one column is empty, the game is won | [Mathematical proof](docs/h5_finishing_theorem.md) with a program that plays it out |
+
+![Deals by stock rows needed before the first possible event](docs/figures/first_possible_event.png)
+
+These numbers describe perfect information. A person who cannot see the hidden cards wins far less often. Earlier work and what is new here: [literature](docs/literature.md).
+
+## Check a result yourself
+
+    python3 certify/wincheck.py wins.tsv                       # any winning lines, "deck<TAB>moves"; standard library only
+    cc -O2 -std=c99 -o losscheck certify/losscheck.c
+    ./losscheck certify/losses/459237.cert                     # an unwinnable deal of the primary study
+
+## Build
+
+Linux, CMake 3.25, Ninja, GCC 14 or Clang 18 or newer, Python 3.12. GoogleTest is needed only for tests. **No GPU is required.**
+
+    cmake -S . -B build -G Ninja
+    cmake --build build
+    ctest --test-dir build
     build/spider solve --dataset dev --index 42 --seconds 60
-    build/spider show --dataset dev --index 42
-    python3 -m spiderlab start NAME --dataset dev --count 1000 --budgets 0.1,1,10,60 --workers 8
-    python3 -m spiderlab pause NAME ; python3 -m spiderlab resume NAME
-    python3 -m spiderlab gpu NAME --dataset dev --count 10000 --widths 1000,8000
-    python3 -m spiderlab retry NAME --dataset dev --budgets 600
-    python3 -m spiderlab unresolved --dataset dev --show 1
-    python3 -m spiderlab verify
-    python3 -m spiderlab report NAME --out reports/NAME
-    python3 -m spiderlab dashboard        # http://127.0.0.1:8765
 
-Ctrl-C or SIGTERM stops a run cleanly; `resume` continues it. After a crash, `resume` also works.
+Optional: `-DSPIDER_NATIVE=ON` for this machine, `-DSPIDER_ARCH=x86-64-v3 -DSPIDER_STATIC=ON` for programs to copy elsewhere, `-DSPIDER_GPU=ON` for the HIP solver (tested only on an RX 9070 XT, `gfx1201`).
+To run searches and proofs on a second computer: [work packages](packages/README.md).
+
+## How it works
+
+| Part | Idea |
+|---|---|
+| Heuristic search | Beam search in five stages, one per stock row, with widths from 200 to 1,000,000. CPU and GPU versions |
+| Archive search | For the hardest deals: collect many different positions, then start small beams from them |
+| Impossibility proofs | Rules that bound every card that could ever move, combined with complete listing of play |
+| Verifiers | A reference engine, a separate C++ verifier, a Python checker, and two standalone files in `certify/` |
+| Experiments | Resumable runner; results in SQLite rows that cannot be changed; freeze enforced by hash |
+
+Code map: [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## Documents
+
+| Question | Where |
+|---|---|
+| Exact rules, deal generator, file formats | [docs/rules_and_format.md](docs/rules_and_format.md) |
+| Statistics, freeze and analysis plan | [docs/methodology.md](docs/methodology.md) |
+| All proof methods | [docs/proofs.md](docs/proofs.md), [docs/h5_finishing_theorem.md](docs/h5_finishing_theorem.md), [docs/exact_search.md](docs/exact_search.md) |
+| Primary study | [reports/research-main/report.md](reports/research-main/report.md), [later work](reports/phase3/report.md) |
+| Billion-deal screen | [reports/structural-billion/](reports/structural-billion/) |
+| Counterexamples | [natural](reports/natural/README.md), [constructed and small games](reports/conjectures/README.md) |
+| Benchmarks | [CPU](reports/bench-1000/report.md), [GPU](reports/gpu-profile/report.md) |
+| How to reproduce, data manifest | [docs/reproduce.md](docs/reproduce.md), [data/README.md](data/README.md) |
+| Limits and open questions | [docs/limitations.md](docs/limitations.md), [docs/open_questions.md](docs/open_questions.md) |
+| Hardware and software | [docs/environment.json](docs/environment.json) |
+| Audits of the earlier results | [before the freeze](docs/audit.md), [after the study](reports/phase4/audit.md) |
+| Decisions, failures and corrections | [RESEARCH_LOG.md](RESEARCH_LOG.md) |
+
+## Frozen revisions
+
+Tag `freeze-primary-v1` is the exact program of the primary study and the replication; `primary-study-results` adds the first report. Commit ids quoted in older reports are from the private working copy: [docs/revisions.md](docs/revisions.md).
+
+## Licence
+
+**None yet.** Until the owner chooses one, all rights are reserved. The audit of dependencies and sources is in [docs/third_party.md](docs/third_party.md).

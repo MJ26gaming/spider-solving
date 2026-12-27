@@ -2,13 +2,13 @@
 
 Five deals from a random stream, not constructed. Each has a legal line to an empty column (replayed by a separate program) and a proof that no line wins. **This refutes H1 for natural deals.**
 
-| Deal (stream `xo`) | Moves to an empty column | Positions right after the last stock row | Proof, C++ | Proof, Python |
-|---|---:|---:|---|---|
-| 5026302736 | 31 | 5,466 | all condemned | all condemned |
-| 5291510484 | 30 | see `lastrow.txt` | all condemned | PY1 |
-| 5052037246 | 24 | | all condemned | PY2 |
-| 5740341719 | 27 | | all condemned | PY3 |
-| 5793627660 | 26 | | all condemned | PY4 |
+| Deal (stream `xo`) | Moves to an empty column | Positions right after the last stock row | Support rule, C++ | Support rule, Python | No pruning rule at all |
+|---|---:|---:|---|---|---|
+| **5793627660** | 26 | 40,284 | lost | lost | **lost**: 509,432,336 positions listed, no win |
+| 5026302736 | 31 | 5,466 | lost | lost | too large |
+| 5291510484 | 30 | 33,500 | lost | lost | too large |
+| 5740341719 | 27 | 233,127 | lost | running | stopped at 40% for lack of memory; prepared as a work package |
+| 5052037246 | 24 | not counted | lost | running | not tried |
 
 Decks and moves: `witnesses.csv`. All 46 proven deals: `lostdeals.txt`.
 
@@ -31,7 +31,10 @@ Of the 46 lost deals, 14 can never empty a column or complete a run. For the oth
 
 - **Listing before the last row:** complete comparison of positions; only positions condemned by the structural rule are dropped.
 - **After it:** the support rule (`docs/proofs.md`). Its C++ version was compared with exact results on 92.6 million small positions. The Python version, `checksupport.py`, was written from the text, shares no search code and needs only the deck.
-- **Not available:** a check by listing all play without the support rule. It was tried on 5026302736: 22 of 91 parts were accepted by `losscheck`, then groups of positions outgrew 14 GiB. A flaw in the argument for the support rule itself, not in a program, would affect all five.
+- **Without either rule**, for 5793627660: `brute` listed every legal continuation. It rests only on the move rules, full comparison of positions, and columns being interchangeable once the stock is used up.
+  Positions shared between groups of 16 starting positions are counted more than once, so 509 million is an upper count of distinct positions. The exact result also says that this deal **never** has two empty columns, never completes a run and always keeps at least 39 cards face down.
+  The standalone C checker accepted all 60 parts of its certificate `certify/no-win/5793627660.cert`, using the structural rule but not the support rule. A second unpruned run with that checker is in progress.
+- For the other four, a flaw in the argument for the support rule itself would undo the proof.
 
 ## What this does not say
 

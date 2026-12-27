@@ -1,0 +1,49 @@
+name: CPU build and tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: gcc, cc: gcc-14, cxx: g++-14, opts: ""}
+          - {name: clang, cc: clang-18, cxx: clang++-18, opts: ""}
+          - {name: sanitizers, cc: gcc-14, cxx: g++-14, opts: "-DSPIDER_SANITIZE=ON -DCMAKE_BUILD_TYPE=RelWithDebInfo"}
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install build tools
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ninja-build libgtest-dev g++-14 clang-18 python3
+      - name: Build
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_C_COMPILER=${{ matrix.cc }} -DCMAKE_CXX_COMPILER=${{ matrix.cxx }} ${{ matrix.opts }}
+          cmake --build build
+      - name: C++ tests
+        run: ctest --test-dir build --output-on-failure -j4 -E '^python$'
+      - name: Python tests
+        if: matrix.name != 'sanitizers'
+        run: python3 tests/test_python.py
+  verifiers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    name: standalone verifiers
+    steps:
+      - uses: actions/checkout@v7
+      - name: Certificate tests (valid ones accepted, damaged ones rejected)
+        run: python3 tests/test_certificates.py
+      - name: Loss certificates of the primary study, except the largest
+        run: |
+          cc -O2 -std=c99 -o losscheck certify/losscheck.c
+          for f in certify/losses/*.cert; do case $f in *711114*) ;; *) echo "$f"; ./losscheck "$f" || exit 1;; esac; done
+      - name: Constructed deals
+        run: python3 tests/test_deadstock.py reports/conjectures/constructed/deals.txt 500
+      - name: Natural lost deals regenerate from their indices
+        run: cut -d' ' -f1 reports/natural/deals.txt | PYTHONPATH=python xargs python3 -m spiderlab.xostream | diff - reports/natural/deals.txt

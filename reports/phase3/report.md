@@ -113,4 +113,4 @@ Machine-readable proof files for the enumerated losses are not stored; both prog
 - `unresolved.md`: tables behind the statements above.
 - `blocked.txt`: earliest stage at which a column could open, per deal, and for the structural losses every card that can never move.
 - `enumeration.txt`, `enumeration_controls.txt`: raw output for the open deals and for the 1,690 known wins.
-- `../research-main/first_event.csv`: when each of the 999,831 winning lines first opens a column.
+- `first_event.csv` (not in Git, see `data/README.md`): when each of the 999,831 winning lines first opens a column.

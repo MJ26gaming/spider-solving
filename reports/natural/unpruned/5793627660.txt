@@ -1,0 +1,1 @@
+5793627660 LOST before-last-row=43428 event-before=0 starts=40284 after=509432336 largest=2752839 unfinished=0 blocks-with-event=473 most-empty=1 most-runs=0 fewest-face-down=39
