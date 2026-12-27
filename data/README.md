@@ -6,6 +6,7 @@ Large files are not in Git. This page says what exists, how to make it again and
 |---|---|---:|---|---|
 | `spider.db` | primary study, development, first exploratory work | 1.40 GB | `f27267f6376d803ec3765919f0ccdcf82a40f2d289757b28c0c2919febe82bb9` | `spiderlab gpu research-main`, see STATUS.md |
 | `spider.backup-primary.db` | the same right after the frozen study | 1.40 GB | `986e8a92e5c79215d545e7756a0e167c8cac5f6d9394e243aed8a34e559daad6` | copy |
+| `replication.backup-frozen.db` | the frozen replication, copied when it finished | 1.36 GB | `e1881f79891f7e4e61cebc48cb49230f1f53d42bd6b8e8b592b90be7cba9be50` | `spiderlab gpu replication-main` |
 | `research-main/first_event.csv` | first empty column on each of 999,831 winning lines | 27.9 MB | `bfc091ffc07faf5465830c78aa9362235b91bb4f52e062d356bebb2566875962` | `python -m spiderlab.events` |
 | `natural/stage5.txt` | 22,920 deals whose first event needs all five stock rows | 5.0 MB | `9970a8d2f945febc91fafb432c435dc9e85a0bba3bf81ecc7bae515027326b5a` | `tools/natural.sh 5000000000 1000000000 4 data/natural/late`, then lines with stage 5 |
 | `natural/late/*.txt` | the same deals by block of 50 million, in name order | 5.7 MB | `a1de358baa16899f883f1d25c35c3d3643d30a093544fa2084765c72bdc7fb1c` | same |
@@ -13,7 +14,7 @@ Large files are not in Git. This page says what exists, how to make it again and
 | `certs/5793627660.full.cert` | every position at each stage start, for `losscheck -u` | 10.3 MB | `a6205df49c13fe060c745c47329e1ce06d3b6bb200e163a7e6c48d6fb0e7240b` | `python -m spiderlab.fullcert DECK` |
 | `certs/5740341719.cert` | starting positions that the structural rule does not condemn | 13.2 MB | `a82357850dc171e97a84330d7d2202d9550f22171a1e491c145940a583f83778` | `build/enumerate 300000 3 0 DIR` |
 
-**Kinds.** `spider.db`: frozen primary study plus earlier development data and exploratory work, separated by experiment and `kind`. `replication.db`: the frozen replication only; its checksum is added when the run has finished and been verified.
+**Kinds.** `spider.db`: frozen primary study plus earlier development data and exploratory work, separated by experiment and `kind`. `replication.db`: the frozen replication only.
 Deals never need archiving: every deck follows from its stream name and index (`docs/rules_and_format.md`, `python/spiderlab/xostream.py`). What cannot be regenerated exactly are the solutions, because GPU searches are not reproducible bit for bit.
 
 ## Database schema

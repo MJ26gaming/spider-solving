@@ -7,8 +7,8 @@ Five deals from a random stream, not constructed. Each has a legal line to an em
 | **5793627660** | 26 | 40,284 | lost | lost | **lost**: 509,432,336 positions listed, no win |
 | 5026302736 | 31 | 5,466 | lost | lost | too large |
 | 5291510484 | 30 | 33,500 | lost | lost | too large |
-| 5740341719 | 27 | 233,127 | lost | running | stopped at 40% for lack of memory; prepared as a work package |
-| 5052037246 | 24 | not counted | lost | running | not tried |
+| 5740341719 | 27 | 233,127 | lost | lost | stopped at 40% for lack of memory; prepared as a work package |
+| 5052037246 | 24 | 48,840 not already stuck | lost | lost | not tried |
 
 Decks and moves: `witnesses.csv`. All 46 proven deals: `lostdeals.txt`.
 

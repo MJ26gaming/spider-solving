@@ -46,3 +46,4 @@ Freeze procedure:
 - Step 5 above said both held-out datasets would run before any improvement. On instruction, replication waits, so improvements were developed first. They live on branch `phase3`;
   the frozen program is unchanged and its hashes are still enforced, so the replication remains a test of the same method.
 - `spider scan --capacity N` runs the capacity rule instead of the structural rule, not in addition. The declared analysis needs both, so they were run separately: structural 3 losses, capacity (2,000 states) none.
+- The replication has since run with the frozen program. The comparison program `python/spiderlab/replicate.py` was committed before its result was known.

@@ -103,7 +103,7 @@ public:
                     const int n = b_.moves(mv_, false);
                     B::Cached k;
                     b_.cache(k);
-                    st.maxEmpty = std::max(st.maxEmpty, k.empties);
+                    if (k.empties > st.maxEmpty) { st.maxEmpty = k.empties; st.emptyLine = path(nodes_, cur_[i].node); }
                     st.leastHidden = std::min(st.leastHidden, b_.hiddenTotal());
                     for (int j = 0; j < n; ++j) {
                         int s; std::uint64_t h;
@@ -111,7 +111,7 @@ public:
                             Undo u;
                             b_.make(mv_[j], u);
                             s = b_.score(); h = b_.hash();
-                            st.bestDone = std::max(st.bestDone, int(b_.done));
+                            if (b_.done > st.bestDone) { st.bestDone = b_.done; st.runLine = path(nodes_, cur_[i].node); st.runLine.push_back(mv_[j]); }
                             const bool win = b_.done == 8;
                             b_.unmake(u);
                             if (win) {

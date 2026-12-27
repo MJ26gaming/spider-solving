@@ -9,7 +9,7 @@
 | 42359 | 43 | 68 | 193 | 108 | 117 | 196 | 5 | 208 |
 | 46725 | 29 | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
 | 79838 | 32 | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
-| 90487 | unknown | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
+| 90487 | 37 | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
 | 94902 | 23 | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
 | 102132 | 34 | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
 | 112609 | 40 | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
@@ -24,7 +24,7 @@
 | 189715 | unknown | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
 | 232401 | 37 | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
 | 239471 | 49 | 192 | 197 | 105 | 112 | 201 | 5 | 203 |
-| 253776 | unknown | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
+| 253776 | 45 | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
 | 266265 | unknown | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
 | 274983 | 36 | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
 | 275127 | 36 | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
@@ -57,7 +57,7 @@
 | 664806 | 51 | 60 | unknown | 31 | unknown | unknown | 5 | unknown |
 | 686456 | 19 | unknown | unknown | 35 | unknown | unknown | 5 | unknown |
 | 692173 | 16 | 58 | unknown | unknown | unknown | unknown | 5 | unknown |
-| 697989 | unknown | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
+| 697989 | 29 | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
 | 699389 | 44 | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
 | 704658 | 27 | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
 | 746454 | 38 | 52 | unknown | unknown | unknown | unknown | 5 | unknown |
@@ -71,5 +71,5 @@
 | 948593 | 21 | 50 | unknown | unknown | unknown | unknown | 5 | unknown |
 | 965906 | 50 | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
 | 990676 | 28 | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
-| 996642 | unknown | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
-| **reached** | **61** | **15** | **5** | **12** | **5** | **5** | **72** | **5** |
+| 996642 | 62 | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
+| **reached** | **65** | **15** | **5** | **12** | **5** | **5** | **72** | **5** |

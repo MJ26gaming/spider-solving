@@ -92,3 +92,5 @@ Larger duplicate tables remove crowding but win nothing. `reports/gpu-profile/`.
 | Rank pattern with filter, 120 s, 68 deals | 2.3 | 1 | 0.4 |
 
 Returns are falling. The next method starts GPU beams from archive positions.
+
+**Replication finished.** 999,844 won, 3 proven lost, 153 unknown in 2.70 h, all wins replayed in Python. No difference from the primary study in any of the seven comparisons written down beforehand (smallest unadjusted p 0.12). `reports/replication-main/`.

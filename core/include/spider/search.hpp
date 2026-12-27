@@ -23,6 +23,7 @@ struct Stats {
     std::uint64_t ttLookups = 0, ttSize = 0;
     std::size_t peakMemory = 0;
     int width = 0, attempts = 0, bestDone = 0, deepestStage = 0, maxEmpty = 0, leastHidden = 44;
+    std::vector<Move> emptyLine, runLine;  // moves from the starting position to the first position that set maxEmpty and bestDone (beam search only)
     double seconds = 0;
 };
 struct Result {

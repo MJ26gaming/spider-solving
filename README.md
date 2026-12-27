@@ -3,29 +3,33 @@
 A computational study of four-suit Spider with **every card known in advance**: what share of random deals can be won at all, and what makes the others impossible.
 Every win is a move list checked by separate programs. Every claimed impossibility has a proof that other programs can check.
 
-> **Status:** research in progress. The primary study is finished; the replication on a second million deals is running. Not peer reviewed. Written largely with an AI assistant, see [AI assistance](docs/ai_assistance.md). No licence chosen yet, see [below](#licence).
+> **Status:** research in progress. The primary study and its replication are finished. Not peer reviewed. Written largely with an AI assistant, see [AI assistance](docs/ai_assistance.md). No licence chosen yet, see [below](#licence).
 
 ## Results
 
 **Frozen experiment.** Program, settings, deals and analysis were fixed before the first deal was generated.
 
-| | Primary study | Replication |
-|---|---:|---:|
-| Deals | 1,000,000 | 1,000,000, **running** |
-| Won, every line checked twice | 999,831 | |
-| Proven unwinnable | 3 | |
-| Unknown | 166 | |
-| 95% lower bound for the share of winnable deals | **99.9808%** | |
-| 95% interval (lower side from wins, upper side from proven losses) | 99.9804% to 99.99994% | |
+| | Primary study | Replication | Pooled |
+|---|---:|---:|---:|
+| Deals | 1,000,000 | 1,000,000 | 2,000,000 |
+| Won, every line checked twice | 999,831 | 999,844 | 1,999,675 |
+| Proven unwinnable | 3 | 3 | 6 |
+| Unknown | 166 | 153 | 319 |
+| 95% lower bound for the share of winnable deals | **99.9808%** | **99.9822%** | 99.9822% |
+| 95% interval (lower side from wins, upper side from proven losses) | 99.9804% to 99.99994% | 99.9818% to 99.99994% | 99.9819% to 99.99989% |
 
-**Exploratory work on the same million deals.** 999,925 won, 8 proven unwinnable, 67 unknown; 95% lower bound 99.9909%. This classifies a sample that was already fixed, so the bound is valid. It says nothing about the strength of the frozen solver.
+The two agree: none of seven comparisons fixed before the replication finished shows a difference beyond chance. [Comparison](reports/replication-main/comparison.md).
+
+![Share still unsolved at each beam width, both samples](docs/figures/unsolved_by_width.png)
+
+**Exploratory work on the million deals of the primary study.** 999,925 won, 8 proven unwinnable, 67 unknown; 95% lower bound 99.9909%. This classifies a sample that was already fixed, so the bound is valid. It says nothing about the strength of the frozen solver.
 
 **Unknown means unknown.** Failed searches are not counted as evidence that a deal is lost.
 
 | Finding | Kind of evidence |
 |---|---|
 | 2,618 of one billion separate random deals can never empty a column or complete a run (2.52 to 2.72 per million, 95%). These are only the losses one simple rule can see | Written proof of the rule, every case confirmed by two more programs |
-| Some random deals can empty a column and still cannot be won. Deal 5793627660 is one: complete listing of its play, over 400 million positions, no win | Exhaustive computation without pruning, repeated by a separate program. Four more rest on a written pruning rule |
+| Some random deals can empty a column and still cannot be won. Deal 5793627660 is one: complete listing of its play, over 400 million positions, no win | Exhaustive computation without pruning, repeated by a separate program. Four more rest on a written pruning rule, checked by two programs |
 | Being able to have two empty columns, to complete a run or to turn up all cards does not guarantee a win | [Constructed deals](reports/conjectures/README.md), not random ones |
 | If the stock is used up, all cards are face up, every column descends one rank at a time and one column is empty, the game is won | [Mathematical proof](docs/h5_finishing_theorem.md) with a program that plays it out |
 
@@ -71,6 +75,7 @@ Code map: [ARCHITECTURE.md](ARCHITECTURE.md).
 | Statistics, freeze and analysis plan | [docs/methodology.md](docs/methodology.md) |
 | All proof methods | [docs/proofs.md](docs/proofs.md), [docs/h5_finishing_theorem.md](docs/h5_finishing_theorem.md), [docs/exact_search.md](docs/exact_search.md) |
 | Primary study | [reports/research-main/report.md](reports/research-main/report.md), [later work](reports/phase3/report.md) |
+| Replication | [reports/replication-main/report.md](reports/replication-main/report.md) |
 | Billion-deal screen | [reports/structural-billion/](reports/structural-billion/) |
 | Counterexamples | [natural](reports/natural/README.md), [constructed and small games](reports/conjectures/README.md) |
 | Benchmarks | [CPU](reports/bench-1000/report.md), [GPU](reports/gpu-profile/report.md) |
