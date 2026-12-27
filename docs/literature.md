@@ -43,6 +43,15 @@ not established by an independent uniform sample.
 Stern, "Spider Solitaire is NP-Complete", arXiv:1110.1052 (abstract and search summary): generalised Spider
 is NP-complete by reduction from 3SAT. This says nothing about typical 104-card deals.
 
+## Blocked deals in other games
+
+Read in part on 2026-12-27; details in `blocking_theory.md`, section 9.
+
+- J. de Ruiter, "Counting classes of Klondike Solitaire configurations", Leiden, Internal Report 2012-9: exact counts of unplayable and of certain blocked Klondike deals.
+- Dang, Gent, Nightingale, Ulrich-Oltean, Waller, "Constraint Models for Relaxed Klondike Variants", ModRef 2024: blocking sets, a stage for the first move of each card, more than 70% of the impossible Klondike layouts proved unwinnable by relaxed models.
+
+Our blocking certificates for Spider follow the same basic idea. They were written before we knew these texts.
+
 ## Other figures in circulation
 
 - Wikipedia: "about 1 in 3 games", which refers to human play, not perfect-information winnability.

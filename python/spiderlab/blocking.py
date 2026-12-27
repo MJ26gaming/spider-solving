@@ -33,8 +33,8 @@ def violations(c, t, s, core=False):
     out = []
     # an unlocked column may always show anything: its cards are free already
     for k in tops:
-        pile = PILE[s][k]
-        j = pile.index(tops[k])
+        pile = [i for i in PILE[s][k] if t[i] > s]  # neighbouring locked cards: what lies between them may have left before a row was dealt
+        j = len(pile) - 1
         base = j
         while True:
             r, u = c[pile[base]]
@@ -43,7 +43,7 @@ def violations(c, t, s, core=False):
                     return None  # condition 3, run on a king that lies here
                 break
             if r + 1 in freeranks or any(c[tops[m]][0] == r + 1 for m in tops if m != k):
-                out.append([i for i in pile[base:j + 1] if t[i] > s])
+                out.append(pile[base:j + 1])
                 break
             if not base or pile[base] < 54:
                 break  # layout cards leave one at a time (order rule)

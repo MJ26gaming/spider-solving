@@ -142,3 +142,13 @@ Corrected, the structural rule condemns 266265 at once (`docs/proofs.md`, order 
 **363814: empty columns against runs.** No set of weights changed the outcome; the position at the fourth stock row decides. `reports/open72/README.md`.
 
 **Third slip of the day, a crash:** since the completed-run repair, `archivew` counted runs twice when filing a line and could write outside an array. Found in a comparison run, repaired; published results stand (`reports/completed-run-bug/README.md`).
+
+**Rank sets of blocking certificates** (question of a reviewer): exactly 596 of 609 sets occur, seven ranks are possible, six non-king ranks can be necessary. The three exceptional deals of the billion screen do not need their extra ranks.
+
+**Error in a published theorem, found and corrected.** The blocking-set theorem of `docs/blocking_sets.md` was false as stated: its definition of cards that leave together used neighbouring pile cards, but a free card between two locked ones may be gone before the next row is dealt. Found while proving that certificates and the order rule are equivalent; small games listed completely give thousands of counterexamples. The order rule had it right from the start, and every published loss rests on it or on listings, so **no deal changes its class**. All 3,338 screen losses have a certificate in the corrected sense; 82 shortened ones had been invalid. The earlier tests could not see it: they compared the two on losses, where both agree, and on random deals, where neither applies. Altered losses are now used as well (16,000, no difference; the old definition fails on 16 of them).
+
+**Theory page** (`docs/blocking_theory.md`): realization theorem for generalized Spider with 596 as a special case, certificates as a join-semilattice, equivalence with the order rule, exact probability of locks with one temporary rank, and from these a purely mathematical lower bound: a random deal is lost with probability at least 1.0365 in a million. The idea of blocking sets is known from work on Klondike (de Ruiter 2012; Dang and others 2024).
+
+**Early starts at equal cost** (60 s on one thread, width 4,000 chosen on other deals): 59 of 73 fresh hard deals and 13 of the 42 hardest solved primary deals; archive 68 and 3, quality-diversity 67 and 13, beam 39 and 0. Six of the 42 were won by early starts only.
+
+**Exploratory wins:** 794345 (quality-diversity, second seed); 301926, 793619, 948832 (backtracking alternatives).

@@ -13,7 +13,7 @@ A 2 needs an open 3. If every 3 lies under a king or under a 2, no 2 can move, a
 Stage s: s stock rows are dealt, s = 0..5. The *pile* of a column at stage s is its layout cards and its stock cards up to row s, bottom first.
 A **certificate** gives every card x a number t(x) in 0..6. Card x is *locked* at stage s if t(x) > s, otherwise *free*. (6: locked for ever. 0: no claim.) Let w(k, s) be the last locked card of the pile of column k at stage s.
 
-For a pile card z, at or below w = w(k, s), say that z *can carry* w if every two neighbours y on v in the pile from z up to w satisfy: y is a stock card, both have the same suit, v has the higher rank, and for every rank strictly between them a free dealt card of that suit exists.
+For a *locked* pile card z, at or below w = w(k, s), say that z *can carry* w if every two **neighbouring locked** cards y on v of the pile, from z up to w, satisfy: y is a stock card, both have the same suit, v has the higher rank, and for every rank strictly between them a free dealt card of that suit exists.
 (z = w carries itself. A layout card never leaves together with the layout card under it, because that one is face down until then.)
 
 **Conditions**, for every stage s:
@@ -26,16 +26,16 @@ For a pile card z, at or below w = w(k, s), say that z *can carry* w if every tw
 
 ## Proof
 
-Suppose the opposite, and take the first moment at which (i) a card moves that is locked at the current stage, or (ii) a column becomes empty, or (iii) a run is completed. Before it every locked card lies where it was dealt, and so does every pile card under it, because a move takes all cards above the lowest one moved. No column has been empty, so no king has moved.
+Suppose the opposite, and take the first moment at which (i) a card moves that is locked at the current stage, or (ii) a column becomes empty, or (iii) a run is completed. Before it every locked card lies where it was dealt. (Free cards between locked ones may have left before a later row was dealt.) No column has been empty, so no king has moved.
 
 *(ii)* The column loses a locked layout card (condition 1), by a move or in a completed run. So (i) or (iii) happens as well.
 
-*(i)* The unit moved contains a locked card of some column k, hence also w = w(k, s) above it. Let z be the lowest **pile** card of the unit. The unit is face up, of one suit, and falls by one rank from card to card. So the pile cards from z to w have one suit and falling ranks; none of them is a layout card lying on a layout card; and whatever lies between two pile neighbours was moved there, so it is a free dealt card. Hence z can carry w.
+*(i)* The unit moved contains a locked card of some column k, hence also w = w(k, s) above it. Let z be the lowest **locked** card of the unit that belongs to column k's pile; other locked cards cannot be in it, since they lie in their own columns. The unit is face up, of one suit, and falls by one rank from card to card. So the locked cards from z to w have one suit and falling ranks. None of them is a layout card with another locked layout card under it in the unit, because that one is face down until the upper one leaves. Whatever lies between two neighbouring locked cards is free and dealt, and has the ranks between them. Hence z can carry w.
 
-- If z is not the first card of the unit, the card directly under z in the unit was moved there. It is free and has rank(z) + 1. In particular z is no king. This contradicts condition 2.
+- If z is not the first card of the unit, the card directly under z in the unit is not locked. It is free and has rank(z) + 1. In particular z is no king. This contradicts condition 2.
 - If z is the first card, it needs a destination. No column is empty, so z is no king and the destination is an open card of rank(z) + 1 in another column m. If that card is free, condition 2 is violated. If it is locked, it lies in its place with nothing on it, so it is w(m, s), and condition 2 is violated again.
 
-*(iii)* If the run contains no locked card, all its cards are free and dealt, against condition 3. Otherwise it contains w = w(k, s) of its column. Let z be its lowest pile card; as before z can carry w. If z is not the king of the run, the card under it is free with rank(z) + 1, against condition 2. If z is the king, the cards of the run above w are free and have all ranks below that of w, against condition 3. ∎
+*(iii)* If the run contains no locked card, all its cards are free and dealt, against condition 3. Otherwise it contains w = w(k, s) of its column. Let z be its lowest locked card; as before z can carry w. If z is not the king of the run, the card under it is free with rank(z) + 1, against condition 2. If z is the king, the cards of the run above w are free and have all ranks below that of w, against condition 3. ∎
 
 Cards dealt with a new stock row are treated at the new stage: the numbers t only ever let locks open when a row is dealt.
 
@@ -49,7 +49,15 @@ Cards dealt with a new stock row are treated at the new stage: the numbers t onl
 | 30,000 random deals | a certificate exists exactly when the order rule condemns the deal (none did) |
 | 147 won deals that beams had missed | no certificate |
 
-So on these deals the theorem is as strong as the order rule. That the two always agree is not proved here.
+That the order rule and the certificates always agree is now proved: `blocking_theory.md`, theorem 6.
+
+## Correction, 2026-12-27
+
+The first version of this page defined *can carry* with neighbouring **pile** cards. **With that definition the theorem is false.** The proof overlooked that a free card may leave before a stock row is dealt; the new card then lands on the card below it and can form a unit with it. The error came to light while the equivalence with the order rule was being proved.
+
+- *Example* (4 ranks, one suit, two copies, two columns, two rows): columns 4 1 | 3 1 and 4 2 | 3 2. The old conditions accept a certificate in which only the first ace is free from the start. But 1 moves onto 2, the row brings 3 onto 4, and 4 3 is a unit.
+- In small games, where all play can be listed, the old definition wrongly condemned thousands of random deals, the corrected one none of about 1.2 million certified ones (`tests/test_gblocking.py` repeats a part).
+- **No deal of this project changes its class.** The losses rest on the order rule and on complete listings, which never used this definition. All 3,338 deals also have a certificate in the corrected sense. 20 of their greatest certificates changed, and 82 of the shortened ones had been invalid. The derived files were made again.
 
 ## Families
 
@@ -57,12 +65,12 @@ In the last stage each column ends, among its locked cards, in a king or in a ca
 
 | Blocked ranks at the end | Deals | Share |
 |---|---:|---:|
-| one | 3,197 | 95.8% |
-| two | 138 | 4.1% |
+| one | 3,199 | 95.8% |
+| two | 136 | 4.1% |
 | three or four | 3 | 0.1% |
 
-- **One blocked rank** is the lock described above: rank r, rank r + 1 and the kings. In 281 of these deals the lock holds from the first position on without other cards. In 2,916 it also needs *temporary* locks: cards of other ranks hold a column or cover a card of rank r + 1 until a stock row brings the final one.
-- The blocked rank is spread evenly over ace to jack (270 to 333 deals each). A queen can never be the only blocked rank: a column ending in a king would offer the queens a place, so all ten columns would have to end in one of the eight queens.
+- **One blocked rank** is the lock described above: rank r, rank r + 1 and the kings. In 281 of these deals the lock holds from the first position on without other cards. In 2,918 it also needs *temporary* locks: cards of other ranks hold a column or cover a card of rank r + 1 until a stock row brings the final one.
+- The blocked rank is spread evenly over ace to jack (270 to 334 deals each). A queen can never be the only blocked rank: a column ending in a king would offer the queens a place, so all ten columns would have to end in one of the eight queens.
 - Most deals have four to six columns that end in a king.
 
 This describes the deals this rule can see. Other lost deals exist, for instance those found by listing all play.

@@ -2,6 +2,7 @@
 
 Continues `blocking_sets.md`; notation as there. Mathematics about certificates and constructed deals. How often things happen in random deals is kept apart, in the last two sections.
 The corollary was proposed by a reviewer; the other statements and proofs were written by an AI assistant. Checked by programs, **not reviewed by a mathematician**.
+**The general theory with full proofs is now in `blocking_theory.md`**; this page keeps the results for the standard game and the observed deals.
 
 For a certificate t let **B(t)** be the set of ranks of the last locked cards w(0, 5), ..., w(9, 5) of the ten columns at the last stage, kings included. A rank in B(t) other than K is called *blocked*.
 
@@ -22,14 +23,7 @@ A path with 13 vertices has C(14 - k, k) independent sets with k elements: 13, 6
 
 > **Theorem 1.** An independent set S is B(t) for some deal and some valid certificate t if and only if it has at least two elements. There are 596 such sets.
 
-*Proof.* **One rank is impossible:** ten columns end in ten different cards of S, and a rank has eight.
-
-**At most five blocked ranks.** Let A = S without K; A is not empty. Put all cards of ranks r + 1, r in A, in the layout (at most 40), and end every layout column with a card of S, using each rank of S at least once and at most eight times. That takes at most 50 of 54 places; the rest is arbitrary.
-Set t = 6 for these cards and t = 0 for all others. At every stage the last locked cards are the ten ends. Condition 1 holds. Condition 2: no free card has a rank r + 1, no end has one because S is independent, and layout cards carry nothing but themselves. Condition 3: for r in A with r < Q no card of rank r + 1 < K is free; such an r exists, since S = {Q} is excluded, Q and K are neighbours, and S has two elements.
-
-**Six blocked ranks.** Then the 48 cards of ranks r + 1 and the ten ends do not fit into the layout, and rows must help. This leaves eight sets: the seven independent sets of six ranks among A..Q, and {A, 3, 5, 7, 9, J, K}. Let the layout consist of the 48 cards of ranks r + 1 and six cards of ranks in A, those six not at the ends. Let row 1 be ten cards of ranks in A, and row 5 ten cards of S with every rank of S.
-Lock everything except the cards of the one remaining rank in rows 1 to 4. At stage 0 the ends have ranks r + 1; these are no neighbours either, and nothing is free. From row 1 on the last locked cards have ranks in S, all cards of ranks r + 1 lie under them, and the only free rank is not of the form r + 1.
-What a last locked card can carry along depends on the suits; the program shuffles the cards until the conditions hold. ∎
+*Proof.* One rank is impossible, because ten columns end in ten different cards and a rank has eight. The rest is theorem 2 of `blocking_theory.md`: arrange the cards so that no move other than dealing is ever possible and the last row has the rank set S. The program uses another construction, with fewer locked cards. ∎
 
 `python -m spiderlab.blockranks` builds a deal for each of the 596 sets, checks its certificate against the conditions, and has the separate order-rule program condemn the deal: 596 of 596.
 
@@ -39,11 +33,9 @@ What a last locked card can carry along depends on the suits; the program shuffl
 
 > **Theorem 2.** If t and u are valid certificates of a deal, so is their maximum, card by card. So a deal with a certificate has a greatest one.
 
-*Proof.* Let v = max(t, u). A card free under v is free under t and under u. The last locked card of column m under v is the higher one of those under t and u.
-*Condition 1* is clear. *Condition 2:* let w be the last locked card of column k under v, say it is the one of t, and let z carry w under v. Fewer cards are free under v, so z carries w under t too. If z is a king there is nothing to show. Otherwise no card of rank(z) + 1 is free under t, hence none under v. Suppose the last locked card y of another column m under v has rank(z) + 1. If y is the last one under t, this contradicts condition 2 for t. If not, y is the last one of u and lies above the last one of t, so it is dealt and free under t, which also contradicts condition 2 for t.
-*Condition 3:* the free cards under v are among those under t; if a king carries w under v, then under t too, and the missing rank stays missing. ∎
+*Proof.* `blocking_theory.md`, theorem 5. (The first proof on this page used the uncorrected definition of *carry*.) ∎
 
-The same proof works if only certificates with B(t) contained in a fixed set S are admitted, because every last locked card of v is one of t or of u. So **for each S there is a greatest certificate within S, or none**, and it is found by opening locks until all conditions hold (`blockranks.within`). This decides for every deal exactly which rank sets are possible.
+The same holds if only certificates with B(t) contained in a fixed set S are admitted. So **for each S there is a greatest certificate within S, or none**, found by opening locks (`blockranks.within`). To realize S *exactly* can need more: see theorem 7 there. For minimal S both agree.
 
 **Different certificates of one deal can have different rank sets, even of different size.** Deal 5391573013 of stream `xo` has exactly two minimal ones: {A, 8, K} and {A, 8, T, Q}. The greatest certificate has the latter.
 "Smallest" has several meanings. Dropping single locked cards as long as the conditions hold can bring in a rank: from {3, 6} in deal 5365759901 it leads to {3, 6, K}, although {3, K} is possible. Finding a certificate with the fewest cards was not attempted.
@@ -93,18 +85,15 @@ Two such locks at once have probability 6.5 x 10^-15 (ranks r and r + 1) or 1.1 
 
 > **2.668128 x 10^-7 <= P(some lock from the start) <= 2.668130 x 10^-7.**
 
-This is a rigorous lower bound for the probability that a random deal cannot be won, about one in 3.75 million, that needs no computer search and no sample.
+This is a rigorous lower bound for the probability that a random deal cannot be won, about one in 3.75 million, that needs no computer search and no sample. **With one temporary rank it rises to 1.0365 x 10^-6** (`blocking_theory.md`, theorem 11).
 
 | Check | |
 |---|---|
 | Same formula against listing all arrangements of four small decks | equal fractions |
 | Expected in a billion deals / found in the sample of section 5 | 266.8 / 281 (0.9 standard deviations) |
 
-**What is missing.** The family is 8% of the losses seen by the rule. The others need temporary locks, and no exact count is known for them. As an upper bound the method is useless: the last stage alone allows a one-rank lock with probability 0.024, so nearly all of the rarity comes from the earlier rows.
+**What is missing.** The family is 8% of the losses seen by the rule. Locks with one temporary rank add 25% and are now counted exactly as well. For the remaining two thirds no exact count is known. As an upper bound the method is useless: the last stage alone allows a one-rank lock with probability 0.024, so nearly all of the rarity comes from the earlier rows.
 
 ## Open
 
-1. An exact or asymptotic count of one-rank locks with temporary help.
-2. A non-trivial upper bound for the probability that any blocking certificate exists.
-3. Is there a blocking certificate exactly when the order rule condemns a deal? They agreed on 33,338 deals; a proof is missing.
-4. Can a deal without any certificate be lost for a reason of the same simple kind once a column has been emptied?
+See `blocking_theory.md`, section 10.

@@ -62,7 +62,7 @@
 | 704658 | 27 | 35 | unknown | 75 | unknown | unknown | 5 | unknown |
 | 746454 | 32 | 50 | 164 | 103 | 122 | 163 | 5 | 168 |
 | 760766 | 39 | unknown | unknown | 42 | unknown | unknown | 5 | unknown |
-| 794345 | 29 | unknown | unknown | 50 | unknown | unknown | 5 | unknown |
+| 794345 | 29 | 177 | 257 | 50 | 176 | 263 | 5 | 267 |
 | 830884 | 23 | 135 | 179 | 92 | 135 | 184 | 5 | 187 |
 | 864587 | 24 | 60 | 161 | 68 | 105 | 163 | 5 | 168 |
 | 895396 | 27 | 87 | 190 | 132 | 135 | 188 | 5 | 196 |
@@ -72,6 +72,6 @@
 | 965906 | 40 | 75 | 145 | 61 | 75 | 147 | 5 | 152 |
 | 990676 | 28 | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
 | 996642 | 62 | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
-| **replayable witness** | **70** | **57** | **51** | **58** | **52** | **51** | **72** | **51** |
+| **replayable witness** | **70** | **58** | **52** | **58** | **53** | **52** | **72** | **52** |
 | **recorded by earlier searches** | 69 | 46 | 4 | 45 | 13 |  |  |  |
-| **either** | 70 | 57 | 51 | 58 | 52 |  |  |  |
+| **either** | 70 | 58 | 52 | 58 | 53 |  |  |  |
