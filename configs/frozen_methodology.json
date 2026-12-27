@@ -1,0 +1,36 @@
+{
+ "start": 0,
+ "count": 1000000,
+ "budgets": [
+  200,
+  2000,
+  16384,
+  131072,
+  1000000
+ ],
+ "solver_args": "gpubeam --fanout 40",
+ "states": 1000000,
+ "code": {
+  "core": "8e92404c3b46f8f6fb5a27ff6a25a25e82de87af",
+  "gpu": "ca04d140d5a2ffebd9c4575cf05218619e40cfad",
+  "apps": "9b027cc1c7aa7f69b9f3f672d37bfcf3472a22d4",
+  "CMakeLists.txt": "276ceeeedd2acc470fa03d6b292c6558cac583c0",
+  "python/spiderlab/runner.py": "5d9ba3e745570e17af7c47e52d254477303f9e46",
+  "python/spiderlab/db.py": "809af3fef66a1558ed5a5727f6bfe71cad6889e6",
+  "python/spiderlab/verify.py": "cd81ae3d9d2e4525c12e44bef70661e23e398f25",
+  "python/spiderlab/stats.py": "fb08f3ee7f835b0d530b4fc9569189df4e13f883"
+ },
+ "binaries": {
+  "build/spider": "1402e160a84ebd9d6ba1f8229e59e9f53153af29eec6bcbadfb37cba93453bb2",
+  "build-gpu/gpubeam": "97f22ba9f4d0b0ac6b651973a66005192631eaf122b2874198e297d99fc3bf14"
+ },
+ "git_commit": "bd695a56fbda",
+ "toolchain": [
+  "7.17.0-0000000HIP version: 7.17.0-0000000",
+  "AMD clang version 24.0.0git (/srcdest/rocm-llvm bdc35841c97ff51400273b91d7bc05c96e19c2d9)",
+  "7.3.8-1-cachyos",
+  "rocm-core 10.2-1.1",
+  "hip-runtime-amd 10.2-1"
+ ],
+ "frozen_at": "2026-12-27T07:51:34Z"
+}
