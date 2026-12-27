@@ -1,0 +1,1 @@
+135347 resists before=512906 starts=241164 stuck=0 unsupported=2 listed=0 events=1 empties=1 runs=0 hidden=39 work=1000006
