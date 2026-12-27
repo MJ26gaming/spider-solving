@@ -8,6 +8,7 @@
 // 10th argument MEMO (million entries, roughly 200 MB each; needs THROUGH and ORDER): the support rule is applied to every start of a stage when it is produced, only survivors are stored, and verdicts on abstract states are shared between positions (support_memo.hpp).
 // 11th argument FROM (default 4): with MEMO, starts of earlier stages are not tested.
 // 12th argument START: file written by an earlier run to FOLDER (its uncondemned starts of the last stage); only the last stage is done. The two outputs together are the proof.
+// 13th argument LASTMAX (default MAXBLOCK; 12th must be given, - for none): with MEMO, the limit for the one set of positions of the last stage. MAXBLOCK then holds per block and thread in the stages before.
 // Verdicts: LOST-NO-EVENT proof that no event is possible; LOST proof that the deal cannot be won; EVENT s with the position; LIMIT s: a block exceeded MAXBLOCK positions or the next stage MAXNEXT; nothing known from there on.
 #include <algorithm>
 #include <atomic>
@@ -37,13 +38,14 @@ int main(int argc, char** a) {
     const bool order = argc > 8 && atoi(a[8]);
     const bool through = argc > 9 && atoi(a[9]);
     const std::size_t cacheSize = argc > 10 ? std::size_t(atoll(a[10])) << 20 : 0; const int kings[4] = {2, 2, 2, 2}; if (cacheSize && (!through || !order)) return 2;
+    const std::size_t lastMax = std::size_t(atoll(a[argc > 13 ? 13 : 3]));
     const int from = argc > 11 ? atoi(a[11]) : 4;
     const int T = atoi(a[1]); const std::size_t block = std::size_t(atoll(a[2])), maxBlock = std::size_t(atoll(a[3])), maxNext = std::size_t(atoll(a[4])); static const EvalTables none = expandWeights(Weights{});
     std::string id, deck;
     while (std::cin >> id >> deck) {
         const auto t0 = std::chrono::steady_clock::now(); const auto p = initialPosition(parseDeck(deck)); std::string verdict; SupportMemo<10, 13> memo(std::max<std::size_t>(cacheSize, 1)); std::atomic<std::size_t> total{0}; std::size_t mayEvent = 0; std::atomic<std::size_t> tested{0}, over{0};
         std::vector<std::string> layer; { B b; b.init(p.stock, none); b.load(p); Packed s; b.saveCanonical(s); layer.push_back(shrink(s)); }
-        int first = 0; if (argc > 12) { layer.clear(); first = 5; std::ifstream f(a[12]); std::string w, d2, l; f >> w >> d2; if (d2 != deck) return 3; std::getline(f, l); std::getline(f, l);
+        int first = 0; if (argc > 12 && a[12][0] != '-') { layer.clear(); first = 5; std::ifstream f(a[12]); std::string w, d2, l; f >> w >> d2; if (d2 != deck) return 3; std::getline(f, l); std::getline(f, l);
             while (std::getline(f, l)) { std::string x(20, 0), cards; int c = 0; std::istringstream in(l); for (std::string col; std::getline(in, col, '/'); ++c) { const auto bar = col.find('|'); x[std::size_t(10 + c)] = char(std::stoi(col.substr(0, bar))); x[std::size_t(c)] = char((col.size() - bar - 1) / 2); for (std::size_t k = bar + 1; k + 1 < col.size(); k += 2) cards.push_back(char(parseCard(col.substr(k, 2)))); } layer.push_back(x + cards); } }
         for (int stage = first; stage <= 5 && verdict.empty(); ++stage) {
             if (cacheSize && stage) {} else if (support && stage) {
@@ -71,7 +73,7 @@ int main(int argc, char** a) {
                         const std::string* x = mine.back(); mine.pop_back(); b->load(grow(*x, 5));
                         if (b->done == 8) { std::lock_guard g(mu); if (!stop.exchange(1)) where = "won position"; break; }
                         const Fate f = memo(*b, long(support), kings); if (f == Fate::LOST) { ++cut; continue; } over5 += f == Fate::UNKNOWN;
-                        if (count > maxBlock) { stop = 2; break; }
+                        if (count > lastMax) { stop = 2; break; }
                         const int n = b->moves(mv, true); for (int m = 0; m < n; ++m) { b->make(mv[m], u); if (b->done == 8 && !stop.exchange(1)) { b->unmake(u); std::lock_guard g(mu); where = b->position().text(); break; } Packed w; b->saveCanonical(w); add(shrink(w), mine); b->unmake(u); }
                     } }); }
                 total += count; std::cout << "  " << id << " stage 5: starts " << starts << " positions " << count << " condemned " << cut << " over limit " << over5 << " memo " << memo.size() << std::endl;
