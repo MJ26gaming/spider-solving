@@ -1,3 +1,4 @@
+#include <stdexcept>
 #include "spider/card.hpp"
 #include <algorithm>
 #include <sstream>
@@ -47,7 +48,12 @@ std::string Position::text() const {
     for (int u : completed) s += kSuits[u];
     return s;
 }
-Position Position::parse(std::string_view sv) {
+void Position::conserve(const char* where) const {
+    std::size_t n = stock.size() + 13 * completed.size();
+    for (auto& c : columns) n += c.size();
+    if (!partial && n != 104) throw std::logic_error(std::string(where) + ": cards not conserved, " + std::to_string(n) + " instead of 104");
+}
+Position Position::parse(std::string_view sv, bool partial) {
     std::istringstream in{std::string(sv)};
     std::string t, st, co;
     if (!(in >> t >> st >> co)) throw std::invalid_argument("position needs three fields");
@@ -68,6 +74,7 @@ Position Position::parse(std::string_view sv) {
         if (u == std::string_view::npos) throw std::invalid_argument("bad suit");
         p.completed.push_back(int(u));
     }
+    p.partial = partial; p.conserve("Position::parse");
     return p;
 }
 std::string Position::dump() const {

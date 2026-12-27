@@ -187,6 +187,8 @@ leads to the form of the theorem, the position is won. The program `Finisher::fi
 
 **Tests.** 350,000 random positions of the theorem's form: all won by the construction, replayed by the reference engine. Lines completed by the finisher are replayed from the initial deal by the verifier.
 
+A stronger theorem, for strictly descending columns with gaps and face-down cards, is in `descending_theorem.md`.
+
 ## What is never a proof
 
 Time-outs, node or memory limits, empty beams, exhausted DFS (its visited table is lossy) and any search using 64-bit

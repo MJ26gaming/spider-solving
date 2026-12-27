@@ -45,7 +45,7 @@ TEST(Reference, InitialDeal) {
     EXPECT_EQ(p.stock.size(), 50u);
     EXPECT_EQ(Position::parse(p.text()), p);
 }
-static Position P(const char* s) { return Position::parse(s); }
+static Position P(const char* s) { return Position::parse(s, true); }
 TEST(Reference, SuitRestrictions) {
     ReferenceGame g(P("|9S8S7H/|TH/|8D/|/|/|/|/|/|/| - -"));
     EXPECT_TRUE(g.isLegal({0, 2, 1}));    // 7H on 8D
@@ -155,6 +155,7 @@ TEST(Differential, RandomPlayouts) {
             auto q = b->position(), r = ref.position();
             ASSERT_EQ(q.columns, r.columns); ASSERT_EQ(q.hidden, r.hidden); ASSERT_EQ(q.stock, r.stock);
             ASSERT_EQ(b->done, r.completed.size());
+            std::ranges::sort(q.completed); std::ranges::sort(r.completed); ASSERT_EQ(q.completed, r.completed);
             fresh->load(r);
             ASSERT_EQ(fresh->hash(), b->hash()); ASSERT_EQ(fresh->score(), b->score());
         }
@@ -266,11 +267,78 @@ TEST(Verifier, MutatedSolutionsAgreeWithReference) {
     }
     EXPECT_GT(solved, 3); EXPECT_GT(rejected, 100);
 }
+// Card conservation and restarts. Board::position() once dropped completed runs, and no search from such a position could report a win.
+struct Won { Deck deck; std::vector<Move> line; };
+static const std::vector<Won>& wonGames() {
+    static const std::vector<Won> games = [] { std::vector<Won> v; for (int g = 0; g < 16; ++g) { Won w{generateDeck("dev", std::uint64_t(g)), {}}; SolverConfig c; c.algorithm = "beam"; c.beam.width = 400; Limits l; l.seconds = 20;
+        const auto r = solve(initialPosition(w.deck), c, l); if (r.status == Status::SOLVED && verifySolution(deckText(w.deck), movesText(r.solution)).ok) { w.line = r.solution; v.push_back(w); } } return v; }();
+    return games;
+}
+static const EvalTables kNone = expandWeights(Weights{});
+TEST(Conservation, RestartsAtEveryRunCount) {
+    int tried[8] = {}, won[8] = {};
+    for (const auto& w : wonGames()) {
+        const auto p = initialPosition(w.deck); auto b = std::make_unique<Board<>>(); b->init(p.stock, kNone); b->load(p); Undo u; bool seen[9] = {}; std::vector<Move> line;
+        for (std::size_t i = 0; i <= w.line.size() && b->done < 8; ++i) {
+            if (!seen[b->done] && i >= 5) {
+                seen[b->done] = true; const auto q = b->position(); ASSERT_EQ(q.completed.size(), b->done);
+                for (const char* a : {"beam", "exact"}) {
+                    if (a[0] == 'e' && b->done < 7) continue;
+                    SolverConfig c; c.algorithm = a; c.beam.width = 400; Limits l; l.seconds = 20; const auto r = solve(q, c, l); ++tried[b->done];
+                    if (r.status != Status::SOLVED) { ASSERT_NE(r.status, Status::PROVEN_UNSOLVABLE); continue; }
+                    auto all = line; all.insert(all.end(), r.solution.begin(), r.solution.end()); ASSERT_TRUE(verifySolution(deckText(w.deck), movesText(all)).ok); ++won[b->done];
+                }
+            }
+            if (i < w.line.size()) { b->make(w.line[i], u); line.push_back(w.line[i]); }
+        }
+    }
+    for (int n = 0; n < 8; ++n) { EXPECT_GT(tried[n], 5) << n; EXPECT_GT(won[n], tried[n] / 2) << "restarts after " << n << " completed runs"; }
+    EXPECT_EQ(won[7], tried[7]);
+}
+TEST(Conservation, SuffixReachesTheWinThroughEveryConversion) {
+    std::mt19937 rng(3); int counts[8] = {};
+    for (const auto& w : wonGames()) {
+        const auto p = initialPosition(w.deck); auto b = std::make_unique<Board<>>(), f = std::make_unique<Board<>>(); b->init(p.stock, kNone); b->load(p); Undo u;
+        for (std::size_t i = 0; i < w.line.size(); ++i) {
+            if (rng() % 3 == 0) {
+                ++counts[b->done]; const auto q = b->position(); Packed s; b->save(s);
+                for (int way = 0; way < 4; ++way) {
+                    const auto r = way == 1 ? Position::parse(q.text()) : q;
+                    if (way == 2) { f->init(p.stock, kNone); f->load(s); } else { f->init(way == 3 ? r.stock : p.stock, kNone); f->load(r); }
+                    ASSERT_EQ(f->done, b->done);
+                    for (std::size_t j = i; j < w.line.size(); ++j) f->make(w.line[j], u);
+                    ASSERT_EQ(f->done, 8) << "way " << way;
+                }
+                ReferenceGame g(q); for (std::size_t j = i; j < w.line.size(); ++j) g.apply(w.line[j]); ASSERT_TRUE(g.won());
+            }
+            b->make(w.line[i], u);
+        }
+        ASSERT_EQ(b->done, 8);
+    }
+    for (int n = 0; n < 8; ++n) EXPECT_GT(counts[n], 0) << n;
+}
+TEST(Conservation, ViolationsThrow) {
+    const auto& w = wonGames().at(0); const auto p = initialPosition(w.deck); auto b = std::make_unique<Board<>>(); b->init(p.stock, kNone); b->load(p); Undo u;
+    for (Move m : w.line) { b->make(m, u); if (b->done == 3) break; }
+    ASSERT_EQ(b->done, 3); auto q = b->position(); auto lostRuns = q; lostRuns.completed.clear();  // the old bug
+    auto f = std::make_unique<Board<>>(); f->init(p.stock, kNone);
+    EXPECT_THROW(f->load(lostRuns), std::logic_error);
+    EXPECT_THROW(solve(lostRuns, {}, {}), std::logic_error);
+    EXPECT_THROW(Position::parse(lostRuns.text()), std::logic_error);
+   
+    Packed s; b->save(s); s.done = 0; EXPECT_THROW(f->load(s), std::logic_error);
+    s.done = 3; ++s.dealt; EXPECT_THROW(f->load(s), std::logic_error);
+   
+    b->done = 0; EXPECT_THROW(b->position(), std::logic_error);
+    EXPECT_THROW(b->save(s), std::logic_error);
+    EXPECT_THROW(b->saveCanonical(s), std::logic_error);
+   
+}
 TEST(Solver, ConstructedPositions) {
     // One move from winning.
     std::string seven;
     auto run = [](char s, int from, int to) { std::string t; for (int r = from; r >= to; --r) { t += kRanks[r]; t += s; } return t; };
-    Position p = Position::parse("|" + run('S', 13, 2) + "/|AS/|/|/|/|/|/|/|/| - SHHDDCC");
+    Position p = Position::parse("|" + run('S', 13, 2) + "/|AS/|/|/|/|/|/|/|/| - SHHDDCC", true);
     for (const char* a : {"beam", "dfs", "greedy", "bestfirst", "exact", "multistart", "portfolio"}) {
         SolverConfig c; c.algorithm = a; Limits l; l.seconds = 5;
         auto r = solve(p, c, l);
@@ -280,7 +348,7 @@ TEST(Solver, ConstructedPositions) {
         EXPECT_TRUE(g.won()) << a;
     }
     // No legal move at all: only the exact solver may call it impossible.
-    Position dead = Position::parse("|KS/|KH/|KD/|KC/|KS/|KH/|KD/|KC/|JH/|JS - -");
+    Position dead = Position::parse("|KS/|KH/|KD/|KC/|KS/|KH/|KD/|KC/|JH/|JS - -", true);
     for (const char* a : {"beam", "dfs", "greedy", "bestfirst"}) {
         SolverConfig c; c.algorithm = a; Limits l; l.seconds = 1;
         EXPECT_EQ(solve(dead, c, l).status, Status::UNKNOWN) << a;

@@ -44,9 +44,12 @@ struct Position {
     std::vector<int> hidden;
     std::vector<Card> stock;
     std::vector<int> completed;  // suit of each removed sequence, in removal order
+    bool partial = false;        // set only for hand-made boards that are not two full decks; everything else must satisfy conserve()
+    // Card conservation: tableau + stock + 13 * completed runs == 104. Throws std::logic_error. Checked wherever a position enters or leaves a Board or a search.
+    void conserve(const char* where) const;
     // "<hidden>|<faceup>/.../ <stock or -> <completed suits or ->"
     std::string text() const;
-    static Position parse(std::string_view);
+    static Position parse(std::string_view, bool partial = false);
     std::string dump() const;  // human-readable board
     bool operator==(const Position&) const = default;
 };

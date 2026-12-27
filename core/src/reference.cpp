@@ -90,7 +90,7 @@ ReachableCount enumerateReachable(const Position& p, Rules r, std::size_t maxSta
     std::unordered_set<std::string> seen{key(p)};
     std::vector<std::string> todo{key(p)};
     while (!todo.empty()) {
-        ReferenceGame g(Position::parse(todo.back()), r);
+        ReferenceGame g(Position::parse(todo.back(), true), r);
         todo.pop_back();
         if (g.won()) out.winnable = true;
         for (Move m : g.legalMoves()) {

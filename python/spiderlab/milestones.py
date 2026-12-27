@@ -51,6 +51,8 @@ def replay(deck, moves):
             col[t] += x
             tidy(f)
             tidy(t)
+        if sum(map(len, col)) + 50 - 10 * dealt + 13 * runs != 104:
+            raise ValueError(f"move {n}: cards not conserved")
         e = sum(not x for x in col)
         for name, ok in (("E1", e >= 1), ("E2", e >= 2), ("E3", e >= 3), ("R1", runs >= 1), ("R2", runs >= 2), ("X", dealt == 5 and not any(down)), ("S", dealt == 5), ("W", runs == 8)):
             if ok and name not in got:

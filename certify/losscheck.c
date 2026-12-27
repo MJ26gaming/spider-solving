@@ -209,6 +209,7 @@ static void walk(int s, size_t from, size_t to) {
     for (i = from; i < to; i++) add(&seen, list[s].key + i * KEY);
     for (i = 0; i < seen.n; i++) {
         unpack(seen.key + i * KEY, &p); walked++;
+        if ((54 + 10 * s - cards(&p)) % 13) reject("cards not conserved");
         if (stuck(&p, s)) { condemned++; continue; }
         if (s == 5 && cards(&p) == 0) reject("a won position is reachable");
         for (c = 0; c < 10 && p.n[c]; c++) {}
@@ -271,7 +272,7 @@ int main(int argc, char **argv) {
     while (fgets(line, sizeof line, f) && strcmp(line, "end\n")) {
         Pos q;
         if (sscanf(line, "stage %d %zu", &s, &n) != 2 || s != stages || s > 5) reject("stages out of order");
-        for (j = 0; j < n; j++) { memset(&q, 0, sizeof q); if (!fgets(line, sizeof line, f) || !readPos(line, &q) || cards(&q) > 54 + 10 * s) reject("bad position"); pack(&q, s, k); add(&list[s], k); }
+        for (j = 0; j < n; j++) { memset(&q, 0, sizeof q); if (!fgets(line, sizeof line, f) || !readPos(line, &q) || cards(&q) > 54 + 10 * s) reject("bad position"); else if ((54 + 10 * s - cards(&q)) % 13) reject("cards not conserved: tableau + stock + 13 * completed runs is not 104"); pack(&q, s, k); add(&list[s], k); }
         stages++;
     }
     if (strcmp(line, "end\n")) reject("file is cut short");

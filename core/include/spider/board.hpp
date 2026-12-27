@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <bit>
 #include <cstring>
+#include <string>
+#include <stdexcept>
 #include "spider/card.hpp"
 #include "spider/weights.hpp"
 namespace spider {
@@ -49,23 +51,32 @@ public:
     std::uint8_t len[NC], hidden[NC];
     std::uint8_t dealt = 0, done = 0;
     int stockDeals = 0;
+    int total = 0;  // cards of the whole game; 0: not known yet (reduced games)
     const Card* stock = nullptr;
     const EvalTables* tables = nullptr;
     const StageTable* w = nullptr;
 
     void init(const std::vector<Card>& stk, const EvalTables& t) {
         stock = stk.data(); stockDeals = int(stk.size()) / NC; tables = &t;
-        dealt = done = 0;
+        dealt = done = 0; total = NC == 10 && NR == 13 ? 104 : 0;
         for (int c = 0; c < NC; ++c) { len[c] = hidden[c] = 0; pre[c][0] = 0; hx[c][0] = 0; }
         setStage();
     }
+    // Card conservation: tableau + stock + NR * completed runs == cards of the game. Checked at every load and save.
+    void conserve(const char* where) const {
+        int n = (stockDeals - dealt) * NC + NR * done; for (int c = 0; c < NC; ++c) n += len[c];
+        if (n != total) [[unlikely]] throw std::logic_error(std::string(where) + ": cards not conserved, " + std::to_string(n) + " instead of " + std::to_string(total));
+    }
     void load(const Position& p) {
+        if constexpr (NC == 10 && NR == 13) p.conserve("Board::load(Position)");
+        total = int(p.stock.size()) + NR * int(p.completed.size()); for (auto& c : p.columns) total += int(c.size());
         dealt = std::uint8_t(stockDeals - int(p.stock.size()) / NC); done = std::uint8_t(p.completed.size());
         setStage();
         for (int c = 0; c < NC; ++c) {
             len[c] = 0; hidden[c] = std::uint8_t(p.hidden[c]);
             for (Card k : p.columns[c]) push(c, k);
         }
+        conserve("Board::load(Position)");
     }
     void load(const Packed& p) {
         dealt = p.dealt; done = p.done;
@@ -75,8 +86,11 @@ public:
             len[c] = 0; hidden[c] = p.hidden[c];
             for (int i = 0; i < p.len[c]; ++i) push(c, *s++);
         }
+        if (!total) { total = (stockDeals - dealt) * NC + NR * done; for (int c = 0; c < NC; ++c) total += len[c]; }
+        conserve("Board::load(Packed)");
     }
     void save(Packed& p) const {
+        conserve("Board::save");
         std::memset(&p, 0, sizeof p);
         std::uint8_t* s = p.cards;
         for (int c = 0; c < NC; ++c) {
@@ -88,6 +102,7 @@ public:
     // Once the stock is exhausted the columns are interchangeable; sort them. Never before that.
     void saveCanonical(Packed& p) const {
         if (dealsLeft()) { save(p); return; }
+        conserve("Board::saveCanonical");
         int order[NC];
         for (int c = 0; c < NC; ++c) order[c] = c;
         std::sort(order, order + NC, [&](int a, int b) {
@@ -108,7 +123,17 @@ public:
         Position p;
         for (int c = 0; c < NC; ++c) { p.columns.emplace_back(card[c], card[c] + len[c]); p.hidden.push_back(hidden[c]); }
         p.stock.assign(stock + dealt * NC, stock + stockDeals * NC);
-        return p;  // completed suits are not tracked here; see done
+        // The board counts completed runs but not their suits; the cards that are left tell them. Order unknown. Without this a search started from here would wait for eight more runs and never see a win.
+        p.partial = NC != 10 || NR != 13 || total != 104;
+        if constexpr (NC == 10 && NR == 13) if (done) {
+            int kings[4] = {2, 2, 2, 2};
+            for (int c = 0; c < NC; ++c) for (int i = 0; i < len[c]; ++i) if (rankOf(card[c][i]) == 13) --kings[suitOf(card[c][i])];
+            for (Card x : p.stock) if (rankOf(x) == 13) --kings[suitOf(x)];
+            for (int u = 0; u < 4; ++u) for (int k = 0; k < kings[u] && int(p.completed.size()) < done; ++k) p.completed.push_back(u);
+            while (int(p.completed.size()) < done) p.completed.push_back(0);  // hand-made board
+        } else p.completed.assign(done, 0);
+        p.conserve("Board::position");
+        return p;
     }
     int hiddenTotal() const { int n = 0; for (int c = 0; c < NC; ++c) n += hidden[c]; return n; }
     int dealsLeft() const { return stockDeals - dealt; }

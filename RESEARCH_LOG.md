@@ -103,3 +103,9 @@ stopped by recorded positions and beams instead, every repeat finished so far ma
 **A wrong comment caught before use.** The support rule proves "cannot be won", not "no event possible". The first version of `tools/firstevent.cpp` treated them as one; it now counts them apart.
 
 **Memory limit hit by my own test.** A side run on deal 266265 pushed the total to 24 GiB and the kernel stopped the proof run on 300092, which was started again. Partial output was discarded.
+
+**A bug in my own tools hid wins.** Searches started after a completed run could not report a win. Frozen studies and all loss proofs are unaffected. Repaired, with a permanent card-count invariant and restart tests. `reports/completed-run-bug/`.
+
+**Fifteen more open deals won** (999,951 won, 41 open), most of them by GPU beams from positions along milestone lines. Both exact three-empty positions of 275127 and 135347 are winnable.
+
+**Stronger finishing theorem**: strictly descending columns and one empty column suffice; a corollary covers inversions when there are several empty columns. `docs/descending_theorem.md`.

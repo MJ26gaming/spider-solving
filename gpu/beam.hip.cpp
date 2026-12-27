@@ -23,7 +23,7 @@ using namespace gpu;
 
 constexpr int BINS = 8192, MAXPATH = 1024;
 constexpr u32 NONE = ~0u;
-constexpr int NC_ = 8;  // number of counters
+constexpr int NC_ = 9;  // number of counters
 struct Cand { u64 hash; int bin; u32 parent; u32 move; u32 pad; };
 struct Node { u32 parent, move; };
 struct Slot {
@@ -40,7 +40,7 @@ struct Slot {
 struct Dev {  // passed by value to kernels
     const Tables* t; Slot* slot;
     State *cur, *next; u32 *curNode, *nextNode; u32 *curSlot, *nextSlot;
-    Cand* cand; u32* counters;     // 0 cand, 1 next frontier, 2 children, 3 candidate overflow, 4 frontier overflow, 5 pool overflow, 6 clamped high, 7 crowded table
+    Cand* cand; u32* counters;     // 0 cand, 1 next frontier, 2 children, 3 candidate overflow, 4 frontier overflow, 5 pool overflow, 6 clamped high, 7 crowded table, 8 states that break card conservation
     u32 *candHist, *poolHist;
     u64 *tmp, *perm; u32 tmpMask, permMask;
     State* pool[2]; u32* poolNode[2]; int* poolBin[2]; u32 poolCap;
@@ -73,7 +73,8 @@ __device__ inline bool fullRun(const u8* c, int n, int hid) {
     return true;
 }
 // Rebuild the packed state with new column contents: src gives per column (offset, kept length) plus an appended piece.
-__device__ inline void rebuild(const State& s, State& o, int f, int d, int n, const u8* row) {
+// False if tableau + stock + 13 * completed runs is not 104 (checked for every state written).
+__device__ inline bool rebuild(const State& s, State& o, int f, int d, int n, const u8* row) {
     int off[10], a = 0;
     for (int c = 0; c < 10; ++c) { off[c] = a; a += s.len[c]; }
     const int fo = f >= 0 ? off[f] + s.len[f] - n : 0;
@@ -89,7 +90,9 @@ __device__ inline void rebuild(const State& s, State& o, int f, int d, int n, co
         if (len && hid == len) --hid;
         o.len[c] = u8(len); o.hidden[c] = u8(hid);
     }
+    const bool conserved = w + 10 * (5 - o.dealt) + 13 * o.done == 104;
     for (; w < 104; ++w) o.cards[w] = 0;
+    return conserved;
 }
 
 // MODE 0: the search. For profiling only: 1 = generate, score and hash children without touching any table; 2 = also look them up.
@@ -133,7 +136,7 @@ template <int MODE> __global__ void expandK(Dev d, int n) {
                 int sc; u64 h;
                 if (v.c[to].len && v.c[to].top == s.cards[F.off + F.len - k] + 1 && v.c[to].run + k == 13) {
                     State o; View q;
-                    rebuild(s, o, f, to, k, nullptr);
+                    if (!rebuild(s, o, f, to, k, nullptr)) atomicAdd(&d.counters[8], 1u);
                     view(t, o, q);
                     u8 tp[10], bs[10];
                     for (int c = 0; c < 10; ++c) { tp[c] = q.c[c].top; bs[c] = u8(q.c[c].len ? q.c[c].top + q.c[c].run - 1 : 0); }
@@ -159,7 +162,7 @@ template <int MODE> __global__ void expandK(Dev d, int n) {
     atomicAdd(&d.counters[2], gen);
     if (s.dealt < 5 && !v.empties) {
         State o; View q;
-        rebuild(s, o, -1, -1, 0, S.stock + 10 * s.dealt);
+        if (!rebuild(s, o, -1, -1, 0, S.stock + 10 * s.dealt)) atomicAdd(&d.counters[8], 1u);
         view(t, o, q);
         u8 tp[10], bs[10];
         for (int c = 0; c < 10; ++c) { tp[c] = q.c[c].top; bs[c] = u8(q.c[c].len ? q.c[c].top + q.c[c].run - 1 : 0); }
@@ -209,7 +212,7 @@ __global__ void materializeK(Dev d, int n) {
     insert(d.perm + size_t(si) * (size_t(d.permMask) + 1), d.permMask, c.hash, &d.counters[7]);
     const State s = d.cur[c.parent];
     State o;
-    rebuild(s, o, int(c.move >> 8), int(c.move >> 4 & 15), int(c.move & 15), nullptr);
+    if (!rebuild(s, o, int(c.move >> 8), int(c.move >> 4 & 15), int(c.move & 15), nullptr)) atomicAdd(&d.counters[8], 1u);
     d.next[at] = o; d.nextSlot[at] = si; d.nextNode[at] = d.nodeBase + at;
     d.node[d.nodeBase + at] = {d.curNode[c.parent], c.move};
     atomicAdd(&S.frontier, 1u);
@@ -327,6 +330,7 @@ int main(int argc, char** argv) {
             std::string played; in >> played; std::replace(played.begin(), played.end(), ',', ' ');
             State s{}; const auto prefix = spider::parseMoves(played);
             { static const auto none = spider::expandWeights(spider::Weights{}); auto bd = std::make_unique<spider::Board<>>(); spider::Undo undo; bd->init(pos.stock, none); bd->load(pos); for (auto m : prefix) bd->make(m, undo); spider::Packed q; bd->save(q); static_assert(sizeof(State) == sizeof q); std::memcpy(&s, &q, sizeof q); }
+            { int cards = 10 * (5 - s.dealt) + 13 * s.done; for (int c = 0; c < 10; ++c) cards += s.len[c]; if (cards != 104) { std::fprintf(stderr, "%s: cards not conserved at upload\n", ids[n].c_str()); return 4; } }
             before[n] = prefix;
             Slot x{}; std::copy(pos.stock.begin(), pos.stock.end(), x.stock);
             x.active = 1; x.poolBest = -1; sl[n] = x;
@@ -366,6 +370,7 @@ int main(int argc, char** argv) {
             lap(SELECT);
             u32 cnt[NC_];
             down(cnt, d.counters, NC_);
+            if (cnt[8]) { std::fprintf(stderr, "cards not conserved in %u states: stopping\n", cnt[8]); return 4; }
             lap(READBACK);
             children += cnt[2];
             const u32 nc = std::min(cnt[0], d.candCap);
@@ -414,6 +419,7 @@ int main(int argc, char** argv) {
             }
             lap(POOL);
             down(cnt, d.counters, NC_);
+            if (cnt[8]) { std::fprintf(stderr, "cards not conserved in %u states: stopping\n", cnt[8]); return 4; }
             for (int k = 0; k < 5; ++k) lost[k] += cnt[3 + k];
             frontier = std::min(cnt[1], d.frontierCap);
             d.nodeBase += frontier;

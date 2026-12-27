@@ -352,6 +352,7 @@ Result solve(const Position& p, const SolverConfig& cfg, const Limits& lim) {
     Result r;
     const auto& a = cfg.algorithm;
     if (p.columns.size() != 10) throw std::invalid_argument("solver needs ten columns");
+    p.conserve("solve");
     if (a == "portfolio" || a == "beam" || a == "multistart") r = beamFamily(p, cfg, bud);
     else if (a == "greedy") r = depthFirst(p, cfg, bud, false);
     else if (a == "dfs") r = depthFirst(p, cfg, bud, true);
