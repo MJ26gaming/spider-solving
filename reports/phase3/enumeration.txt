@@ -1,0 +1,532 @@
+  210173 stage 0: start 1 kept 22 cut 0 | dealt 22 condemned 0 kept 22 t=0.00183554
+  210173 stage 1: start 22 kept 996 cut 312 | dealt 996 condemned 945 kept 51 t=0.00421979
+  210173 stage 2: start 51 kept 2124 cut 0 | dealt 2124 condemned 1545 kept 579 t=0.00763594
+  210173 stage 3: start 579 kept 2316 cut 0 | dealt 2316 condemned 0 kept 2316 t=0.0102072
+  210173 stage 4: start 2316 kept 2573961 cut 709458 | dealt 2573961 condemned 2573961 kept 0 t=3.34143
+210173 LOST states=2579419 s=3.36178
+  266265 stage 0: start 1 kept 1124766 cut 0 | dealt 1124766 condemned 0 kept 1124766 t=1.58651
+  266265 stage 1: start 1124766 kept 21217216 cut 0 | dealt 3782812 condemned 0 kept 3782812 t=7.29213
+266265 LIMIT 1 states=22341982 s=7.29463
+  300092 stage 0: start 1 kept 644 cut 0 | dealt 644 condemned 0 kept 644 t=0.00209191
+  300092 stage 1: start 644 kept 17946 cut 0 | dealt 17946 condemned 339 kept 17607 t=0.0172464
+  300092 stage 2: start 17607 kept 22458336 cut 6047746 | dealt 13819565 condemned 11277895 kept 2541670 t=17.6692
+300092 LIMIT 2 states=22476926 s=17.6713
+  386143 stage 0: start 1 kept 16 cut 0 | dealt 16 condemned 0 kept 16 t=0.000945638
+  386143 stage 1: start 16 kept 5438 cut 0 | dealt 5438 condemned 0 kept 5438 t=0.00838768
+  386143 stage 2: start 5438 kept 390376 cut 118020 | dealt 390376 condemned 390376 kept 0 t=0.349474
+386143 LOST states=395830 s=0.349865
+  459237 stage 0: start 1 kept 5 cut 10 | dealt 5 condemned 5 kept 0 t=0.000657069
+459237 LOST states=5 s=0.000692815
+  614167 stage 0: start 1 kept 44 cut 12 | dealt 44 condemned 38 kept 6 t=0.00136745
+  614167 stage 1: start 6 kept 699 cut 0 | dealt 699 condemned 0 kept 699 t=0.00300606
+  614167 stage 2: start 699 kept 1079664 cut 0 | dealt 1079664 condemned 0 kept 1079664 t=1.36275
+  614167 stage 3: start 1079664 kept 20021243 cut 2474638 | dealt 4978768 condemned 0 kept 4978768 t=8.01414
+614167 LIMIT 3 states=21101650 s=8.01694
+  711114 stage 0: start 1 kept 9 cut 0 | dealt 9 condemned 0 kept 9 t=0.000799214
+  711114 stage 1: start 9 kept 1553 cut 834 | dealt 1553 condemned 1066 kept 487 t=0.00355516
+  711114 stage 2: start 487 kept 74940 cut 16704 | dealt 74940 condemned 51120 kept 23820 t=0.0789799
+  711114 stage 3: start 23820 kept 19784637 cut 10603044 | dealt 19784637 condemned 19784637 kept 0 t=22.198
+711114 LOST states=19861139 s=22.2801
+  813942 stage 0: start 1 kept 1702 cut 78 | dealt 1702 condemned 727 kept 975 t=0.00366285
+  813942 stage 1: start 975 kept 1047 cut 0 | dealt 1047 condemned 0 kept 1047 t=0.00437498
+  813942 stage 2: start 1047 kept 36948 cut 36696 | dealt 36948 condemned 31944 kept 5004 t=0.0379671
+  813942 stage 3: start 5004 kept 9036 cut 0 | dealt 9036 condemned 8064 kept 972 t=0.0410451
+  813942 stage 4: start 972 kept 61848 cut 58608 | dealt 61848 condemned 61848 kept 0 t=0.0773883
+813942 LOST states=110581 s=0.0776247
+  dev2309 stage 0: start 1 kept 2 cut 0 | dealt 2 condemned 0 kept 2 t=0.000497851
+  dev2309 stage 1: start 2 kept 95 cut 0 | dealt 95 condemned 0 kept 95 t=0.00115366
+  dev2309 stage 2: start 95 kept 2912 cut 0 | dealt 2912 condemned 0 kept 2912 t=0.00371191
+  dev2309 stage 3: start 2912 kept 10855426 cut 127737 | dealt 10855426 condemned 422954 kept 10432472 t=13.1525
+  dev2309 stage 4: start 10432472 kept 25000021 cut 2662069 | dealt 4006127 condemned 4006127 kept 0 t=16.6714
+dev2309 LIMIT 4 states=35858456 s=16.6714
+  dev2464 stage 0: start 1 kept 2 cut 0 | dealt 2 condemned 0 kept 2 t=0.000672227
+  dev2464 stage 1: start 2 kept 21 cut 0 | dealt 21 condemned 0 kept 21 t=0.00137653
+  dev2464 stage 2: start 21 kept 33703 cut 0 | dealt 33703 condemned 0 kept 33703 t=0.0336274
+  dev2464 stage 3: start 33703 kept 406353 cut 0 | dealt 406353 condemned 0 kept 406353 t=0.270186
+  dev2464 stage 4: start 406353 kept 21575378 cut 166090 | dealt 4956089 condemned 1531444 kept 3424645 t=7.01579
+dev2464 LIMIT 4 states=22015457 s=7.01797
+  1372 stage 0: start 1 kept 5 cut 0 | dealt 5 condemned 0 kept 5 t=0.000793714
+  1372 stage 1: start 5 kept 380 cut 0 | dealt 380 condemned 0 kept 380 t=0.00207689
+  1372 stage 2: start 380 kept 18266 cut 0 | dealt 18266 condemned 0 kept 18266 t=0.016598
+  1372 stage 3: start 18266 kept 510525 cut 0 | dealt 510525 condemned 0 kept 510525 t=0.26695
+  1372 stage 4: start 510525 kept 23606913 cut 2426841 | dealt 4772086 condemned 3378991 kept 1393095 t=8.32215
+1372 LIMIT 4 states=24136089 s=8.3235
+  3471 stage 0: start 1 kept 1 cut 0 | dealt 1 condemned 0 kept 1 t=0.000559195
+  3471 stage 1: start 1 kept 41 cut 0 | dealt 41 condemned 0 kept 41 t=0.00126088
+  3471 stage 2: start 41 kept 1904 cut 0 | dealt 1904 condemned 0 kept 1904 t=0.00398812
+  3471 stage 3: start 1904 kept 257263 cut 0 | dealt 257263 condemned 0 kept 257263 t=0.352898
+  3471 stage 4: start 257263 kept 12173340 cut 848022 | dealt 12173340 condemned 0 kept 12173340 t=8.8083
+  3471 stage 5: start 12173340 kept 25000032 cut 1029033 | dealt 0 condemned 0 kept 0 t=10.7477
+3471 LIMIT 5 states=37432581 s=10.7477
+  4318 stage 0: start 1 kept 145203 cut 25494 | dealt 145203 condemned 77945 kept 67258 t=0.173536
+  4318 stage 1: start 67258 kept 620508 cut 4716 | dealt 620508 condemned 0 kept 620508 t=0.517307
+  4318 stage 2: start 620508 kept 16979930 cut 4214 | dealt 8021516 condemned 1432 kept 8020084 t=8.32533
+4318 LIMIT 2 states=17745641 s=8.32896
+  23330 stage 0: start 1 kept 9 cut 0 | dealt 9 condemned 0 kept 9 t=0.000967448
+  23330 stage 1: start 9 kept 809 cut 0 | dealt 809 condemned 0 kept 809 t=0.0025963
+  23330 stage 2: start 809 kept 909380 cut 1025 | dealt 909380 condemned 5716 kept 903664 t=0.914379
+  23330 stage 3: start 903664 kept 19978288 cut 21517 | dealt 5042165 condemned 20437 kept 5021728 t=7.38989
+23330 LIMIT 3 states=20888486 s=7.39229
+  31539 stage 0: start 1 kept 3 cut 0 | dealt 3 condemned 0 kept 3 t=0.000683298
+  31539 stage 1: start 3 kept 11 cut 0 | dealt 11 condemned 0 kept 11 t=0.00118065
+  31539 stage 2: start 11 kept 29662 cut 0 | dealt 29662 condemned 0 kept 29662 t=0.0250746
+  31539 stage 3: start 29662 kept 2041212 cut 0 | dealt 2041212 condemned 0 kept 2041212 t=1.47254
+  31539 stage 4: start 2041212 kept 22423072 cut 37162 | dealt 2644122 condemned 67159 kept 2576963 t=5.54957
+31539 LIMIT 4 states=24493960 s=5.55133
+  31909 stage 0: start 1 kept 66 cut 0 | dealt 66 condemned 0 kept 66 t=0.000970525
+  31909 stage 1: start 66 kept 6866 cut 0 | dealt 6866 condemned 0 kept 6866 t=0.00862507
+  31909 stage 2: start 6866 kept 35696 cut 0 | dealt 35696 condemned 0 kept 35696 t=0.0249883
+  31909 stage 3: start 35696 kept 1230493 cut 0 | dealt 1230493 condemned 0 kept 1230493 t=0.917779
+  31909 stage 4: start 1230493 kept 1230493 cut 0 | dealt 1230493 condemned 0 kept 1230493 t=1.20525
+  31909 stage 5: start 1230493 kept 25000012 cut 9578772 | dealt 0 condemned 0 kept 0 t=6.6078
+31909 LIMIT 5 states=27503626 s=6.60786
+  34630 stage 0: start 1 kept 12 cut 0 | dealt 12 condemned 0 kept 12 t=0.00081866
+  34630 stage 1: start 12 kept 546 cut 0 | dealt 546 condemned 0 kept 546 t=0.00198629
+  34630 stage 2: start 546 kept 95872 cut 0 | dealt 95872 condemned 0 kept 95872 t=0.11393
+  34630 stage 3: start 95872 kept 1415924 cut 0 | dealt 1415924 condemned 0 kept 1415924 t=0.849548
+  34630 stage 4: start 1415924 kept 20890108 cut 349474 | dealt 4109914 condemned 0 kept 4109914 t=5.77423
+34630 LIMIT 4 states=22402462 s=5.77637
+  40528 stage 0: start 1 kept 42 cut 0 | dealt 42 condemned 0 kept 42 t=0.00113548
+  40528 stage 1: start 42 kept 15442 cut 245 | dealt 15442 condemned 294 kept 15148 t=0.014512
+  40528 stage 2: start 15148 kept 18494940 cut 29467 | dealt 6634792 condemned 129719 kept 6505073 t=13.974
+40528 LIMIT 2 states=18510424 s=13.9773
+  42359 stage 0: start 1 kept 4592 cut 0 | dealt 4592 condemned 0 kept 4592 t=0.00514871
+  42359 stage 1: start 4592 kept 33060 cut 0 | dealt 33060 condemned 0 kept 33060 t=0.0160989
+  42359 stage 2: start 33060 kept 16596007 cut 27831 | dealt 8636194 condemned 232172 kept 8404022 t=12.2701
+42359 LIMIT 2 states=16633659 s=12.2739
+  46725 stage 0: start 1 kept 4 cut 0 | dealt 4 condemned 0 kept 4 t=0.000678408
+  46725 stage 1: start 4 kept 1950 cut 0 | dealt 1950 condemned 0 kept 1950 t=0.00383171
+  46725 stage 2: start 1950 kept 66947 cut 0 | dealt 66947 condemned 0 kept 66947 t=0.0346241
+  46725 stage 3: start 66947 kept 15589345 cut 1859754 | dealt 9561280 condemned 150615 kept 9410665 t=11.2328
+46725 LIMIT 3 states=15658246 s=11.237
+  47098 stage 0: start 1 kept 3486 cut 0 | dealt 3486 condemned 0 kept 3486 t=0.00767368
+  47098 stage 1: start 3486 kept 1131376 cut 0 | dealt 1131376 condemned 0 kept 1131376 t=1.29351
+  47098 stage 2: start 1131376 kept 22272422 cut 0 | dealt 2727606 condemned 0 kept 2727606 t=7.25985
+47098 LIMIT 2 states=23407284 s=7.26179
+  61473 stage 0: start 1 kept 6 cut 0 | dealt 6 condemned 0 kept 6 t=0.000876729
+  61473 stage 1: start 6 kept 260 cut 0 | dealt 260 condemned 0 kept 260 t=0.00195672
+  61473 stage 2: start 260 kept 338245 cut 0 | dealt 338245 condemned 0 kept 338245 t=0.590243
+  61473 stage 3: start 338245 kept 411363 cut 0 | dealt 411363 condemned 0 kept 411363 t=0.740544
+  61473 stage 4: start 411363 kept 22492803 cut 27375 | dealt 2530984 condemned 23753 kept 2507231 t=6.11539
+61473 LIMIT 4 states=23242677 s=6.11726
+  79838 stage 0: start 1 kept 273 cut 0 | dealt 273 condemned 0 kept 273 t=0.00163172
+  79838 stage 1: start 273 kept 273 cut 0 | dealt 273 condemned 0 kept 273 t=0.00215778
+  79838 stage 2: start 273 kept 35572 cut 0 | dealt 35572 condemned 0 kept 35572 t=0.0257318
+  79838 stage 3: start 35572 kept 10434360 cut 0 | dealt 10434360 condemned 0 kept 10434360 t=15.1322
+  79838 stage 4: start 10434360 kept 22887517 cut 224579 | dealt 2112956 condemned 442 kept 2112514 t=18.2685
+79838 LIMIT 4 states=33357995 s=18.2705
+  90487 stage 0: start 1 kept 7 cut 0 | dealt 7 condemned 0 kept 7 t=0.000860429
+  90487 stage 1: start 7 kept 49 cut 0 | dealt 49 condemned 0 kept 49 t=0.00138898
+  90487 stage 2: start 49 kept 3570 cut 0 | dealt 3570 condemned 21 kept 3549 t=0.00679005
+  90487 stage 3: start 3549 kept 183148 cut 14784 | dealt 183148 condemned 34867 kept 148281 t=0.113792
+  90487 stage 4: start 148281 kept 17689228 cut 419363 | dealt 8976392 condemned 1665602 kept 7310790 t=8.56626
+90487 LIMIT 4 states=17876002 s=8.56983
+  94902 stage 0: start 1 kept 89 cut 0 | dealt 89 condemned 0 kept 89 t=0.00126574
+  94902 stage 1: start 89 kept 828 cut 0 | dealt 828 condemned 0 kept 828 t=0.00230024
+  94902 stage 2: start 828 kept 178320 cut 0 | dealt 178320 condemned 0 kept 178320 t=0.134873
+  94902 stage 3: start 178320 kept 20202049 cut 326247 | dealt 4798618 condemned 654 kept 4797964 t=7.6759
+94902 LIMIT 3 states=20381286 s=7.67848
+  99845 stage 0: start 1 kept 9 cut 0 | dealt 9 condemned 0 kept 9 t=0.000763938
+  99845 stage 1: start 9 kept 358 cut 0 | dealt 358 condemned 0 kept 358 t=0.00184996
+  99845 stage 2: start 358 kept 6980 cut 2528 | dealt 6980 condemned 1304 kept 5676 t=0.00699503
+  99845 stage 3: start 5676 kept 5727 cut 0 | dealt 5727 condemned 102 kept 5625 t=0.00903619
+  99845 stage 4: start 5625 kept 1647044 cut 236038 | dealt 1212871 condemned 357062 kept 855809 t=1.27899
+99845 EVENT 4 states=1660118 s=1.27958
+  102132 stage 0: start 1 kept 16 cut 0 | dealt 16 condemned 0 kept 16 t=0.000779888
+  102132 stage 1: start 16 kept 144 cut 0 | dealt 144 condemned 0 kept 144 t=0.00131266
+  102132 stage 2: start 144 kept 624980 cut 4170 | dealt 624980 condemned 152969 kept 472011 t=0.722096
+  102132 stage 3: start 472011 kept 472011 cut 0 | dealt 472011 condemned 0 kept 472011 t=0.841525
+  102132 stage 4: start 472011 kept 24515724 cut 90546 | dealt 6974905 condemned 6490618 kept 484287 t=8.59119
+102132 LIMIT 4 states=25612875 s=8.59224
+  108190 stage 0: start 1 kept 1 cut 0 | dealt 1 condemned 0 kept 1 t=0.000531594
+  108190 stage 1: start 1 kept 52 cut 0 | dealt 52 condemned 0 kept 52 t=0.00122823
+  108190 stage 2: start 52 kept 247598 cut 0 | dealt 247598 condemned 0 kept 247598 t=0.254577
+  108190 stage 3: start 247598 kept 12838128 cut 2554546 | dealt 11307361 condemned 3401266 kept 7906095 t=16.6807
+108190 EVENT 3 states=13085779 s=16.6847
+  112609 stage 0: start 1 kept 471 cut 0 | dealt 471 condemned 0 kept 471 t=0.00163504
+  112609 stage 1: start 471 kept 144065 cut 0 | dealt 144065 condemned 0 kept 144065 t=0.116788
+  112609 stage 2: start 144065 kept 18628073 cut 0 | dealt 6464064 condemned 92118 kept 6371946 t=8.84962
+112609 LIMIT 2 states=18772609 s=8.8535
+  113475 stage 0: start 1 kept 6493 cut 0 | dealt 6493 condemned 0 kept 6493 t=0.00725487
+  113475 stage 1: start 6493 kept 19646 cut 0 | dealt 6575 condemned 0 kept 6575 t=0.0112793
+113475 EVENT 1 states=26139 s=0.0116055
+  135347 stage 0: start 1 kept 2 cut 0 | dealt 2 condemned 0 kept 2 t=0.000538056
+  135347 stage 1: start 2 kept 276 cut 0 | dealt 276 condemned 0 kept 276 t=0.00159785
+  135347 stage 2: start 276 kept 30300 cut 0 | dealt 30300 condemned 0 kept 30300 t=0.0215492
+  135347 stage 3: start 30300 kept 241164 cut 0 | dealt 241164 condemned 0 kept 241164 t=0.202716
+  135347 stage 4: start 241164 kept 241164 cut 0 | dealt 241164 condemned 0 kept 241164 t=0.258837
+  135347 stage 5: start 241164 kept 25000010 cut 5092580 | dealt 0 condemned 0 kept 0 t=7.83745
+135347 LIMIT 5 states=25512916 s=7.83756
+  135722 stage 0: start 1 kept 3 cut 0 | dealt 3 condemned 0 kept 3 t=0.000613176
+  135722 stage 1: start 3 kept 78 cut 0 | dealt 78 condemned 0 kept 78 t=0.00133291
+  135722 stage 2: start 78 kept 216675 cut 0 | dealt 216675 condemned 0 kept 216675 t=0.358388
+  135722 stage 3: start 216675 kept 16202136 cut 0 | dealt 8797876 condemned 0 kept 8797876 t=11.0078
+135722 LIMIT 3 states=16418892 s=11.0126
+  149493 stage 0: start 1 kept 439 cut 0 | dealt 439 condemned 0 kept 439 t=0.00172372
+  149493 stage 1: start 439 kept 2269 cut 0 | dealt 2269 condemned 0 kept 2269 t=0.00344166
+  149493 stage 2: start 2269 kept 340847 cut 0 | dealt 340847 condemned 0 kept 340847 t=0.260348
+  149493 stage 3: start 340847 kept 357829 cut 0 | dealt 357829 condemned 0 kept 357829 t=0.357533
+  149493 stage 4: start 357829 kept 16301601 cut 8078 | dealt 8698409 condemned 0 kept 8698409 t=8.88266
+149493 LIMIT 4 states=17002985 s=8.88752
+  174416 stage 0: start 1 kept 82 cut 0 | dealt 82 condemned 0 kept 82 t=0.00114804
+  174416 stage 1: start 82 kept 182827 cut 0 | dealt 182827 condemned 0 kept 182827 t=0.199416
+  174416 stage 2: start 182827 kept 20443969 cut 0 | dealt 4556042 condemned 0 kept 4556042 t=7.31391
+174416 LIMIT 2 states=20626878 s=7.31639
+  175279 stage 0: start 1 kept 1 cut 0 | dealt 1 condemned 0 kept 1 t=0.000488614
+  175279 stage 1: start 1 kept 3347 cut 0 | dealt 3347 condemned 0 kept 3347 t=0.00456118
+  175279 stage 2: start 3347 kept 13319375 cut 49537 | dealt 11783122 condemned 102481 kept 11680641 t=17.7419
+175279 LIMIT 2 states=13322723 s=17.7467
+  175650 stage 0: start 1 kept 48 cut 0 | dealt 48 condemned 0 kept 48 t=0.00100807
+  175650 stage 1: start 48 kept 192 cut 0 | dealt 192 condemned 0 kept 192 t=0.0016142
+  175650 stage 2: start 192 kept 651500 cut 0 | dealt 651500 condemned 0 kept 651500 t=0.744845
+  175650 stage 3: start 651500 kept 5481358 cut 53232 | dealt 2638346 condemned 53515 kept 2584831 t=2.66812
+175650 EVENT 3 states=6133098 s=2.66948
+  180075 stage 0: start 1 kept 443 cut 0 | dealt 443 condemned 0 kept 443 t=0.00217525
+  180075 stage 1: start 443 kept 24120 cut 0 | dealt 24120 condemned 0 kept 24120 t=0.0225388
+  180075 stage 2: start 24120 kept 2623518 cut 4704 | dealt 2623518 condemned 294057 kept 2329461 t=3.06196
+  180075 stage 3: start 2329461 kept 12681881 cut 177481 | dealt 12481576 condemned 163454 kept 12318122 t=10.6495
+180075 LIMIT 3 states=15329962 s=10.6557
+  185125 stage 0: start 1 kept 80 cut 0 | dealt 80 condemned 0 kept 80 t=0.000987005
+  185125 stage 1: start 80 kept 6312 cut 0 | dealt 6312 condemned 0 kept 6312 t=0.00876507
+  185125 stage 2: start 6312 kept 20089824 cut 684230 | dealt 10265226 condemned 5355041 kept 4910185 t=16.9894
+185125 LIMIT 2 states=20096216 s=16.992
+  187034 stage 0: start 1 kept 6 cut 0 | dealt 6 condemned 0 kept 6 t=0.000830462
+  187034 stage 1: start 6 kept 20836 cut 0 | dealt 20836 condemned 0 kept 20836 t=0.0146263
+  187034 stage 2: start 20836 kept 2372338 cut 0 | dealt 2009206 condemned 0 kept 2009206 t=1.66468
+187034 EVENT 2 states=2393180 s=1.66569
+  187384 stage 0: start 1 kept 60 cut 0 | dealt 60 condemned 0 kept 60 t=0.00105681
+  187384 stage 1: start 60 kept 390 cut 0 | dealt 390 condemned 0 kept 390 t=0.00195687
+  187384 stage 2: start 390 kept 6696 cut 0 | dealt 6696 condemned 0 kept 6696 t=0.00744937
+  187384 stage 3: start 6696 kept 2691052 cut 0 | dealt 2691052 condemned 0 kept 2691052 t=2.94965
+  187384 stage 4: start 2691052 kept 22576046 cut 0 | dealt 2423992 condemned 0 kept 2423992 t=6.91997
+187384 LIMIT 4 states=25274244 s=6.92185
+  189715 stage 0: start 1 kept 108 cut 0 | dealt 108 condemned 0 kept 108 t=0.0012106
+  189715 stage 1: start 108 kept 3066 cut 0 | dealt 3066 condemned 0 kept 3066 t=0.00563332
+  189715 stage 2: start 3066 kept 206218 cut 0 | dealt 206218 condemned 0 kept 206218 t=0.183408
+  189715 stage 3: start 206218 kept 18370998 cut 2439 | dealt 6629024 condemned 0 kept 6629024 t=9.11665
+189715 LIMIT 3 states=18580390 s=9.12047
+  232401 stage 0: start 1 kept 18 cut 0 | dealt 18 condemned 0 kept 18 t=0.000944556
+  232401 stage 1: start 18 kept 84 cut 0 | dealt 84 condemned 0 kept 84 t=0.00148293
+  232401 stage 2: start 84 kept 15778 cut 0 | dealt 15778 condemned 0 kept 15778 t=0.019198
+  232401 stage 3: start 15778 kept 186760 cut 0 | dealt 186760 condemned 0 kept 186760 t=0.123456
+  232401 stage 4: start 186760 kept 13942039 cut 1372533 | dealt 12079868 condemned 1021895 kept 11057973 t=18.1185
+232401 LIMIT 4 states=14144679 s=18.1231
+  239471 stage 0: start 1 kept 21 cut 0 | dealt 21 condemned 0 kept 21 t=0.000780148
+  239471 stage 1: start 21 kept 35195 cut 0 | dealt 35195 condemned 0 kept 35195 t=0.037914
+  239471 stage 2: start 35195 kept 18348851 cut 0 | dealt 6651165 condemned 0 kept 6651165 t=12.1073
+239471 LIMIT 2 states=18384067 s=12.1112
+  242516 stage 0: start 1 kept 130 cut 0 | dealt 130 condemned 0 kept 130 t=0.00113155
+  242516 stage 1: start 130 kept 4735 cut 0 | dealt 4735 condemned 0 kept 4735 t=0.00497419
+  242516 stage 2: start 4735 kept 14332641 cut 0 | dealt 10670452 condemned 3087 kept 10667365 t=15.6267
+242516 LIMIT 2 states=14337506 s=15.6313
+  253776 stage 0: start 1 kept 2206 cut 0 | dealt 2206 condemned 0 kept 2206 t=0.0042317
+  253776 stage 1: start 2206 kept 163730 cut 0 | dealt 163730 condemned 0 kept 163730 t=0.13046
+  253776 stage 2: start 163730 kept 845062 cut 0 | dealt 845062 condemned 0 kept 845062 t=0.618653
+  253776 stage 3: start 845062 kept 19305418 cut 0 | dealt 5694606 condemned 0 kept 5694606 t=6.9251
+253776 LIMIT 3 states=20316416 s=6.92796
+  274983 stage 0: start 1 kept 6 cut 0 | dealt 6 condemned 0 kept 6 t=0.000593569
+  274983 stage 1: start 6 kept 60 cut 0 | dealt 60 condemned 0 kept 60 t=0.00127152
+  274983 stage 2: start 60 kept 3144 cut 0 | dealt 3144 condemned 0 kept 3144 t=0.00413271
+  274983 stage 3: start 3144 kept 16327203 cut 0 | dealt 8672826 condemned 0 kept 8672826 t=12.6485
+274983 LIMIT 3 states=16330413 s=12.6525
+  275127 stage 0: start 1 kept 40 cut 0 | dealt 40 condemned 0 kept 40 t=0.0013956
+  275127 stage 1: start 40 kept 9623 cut 0 | dealt 9623 condemned 0 kept 9623 t=0.00989352
+  275127 stage 2: start 9623 kept 13099540 cut 930 | dealt 11901899 condemned 1435 kept 11900464 t=17.5315
+275127 LIMIT 2 states=13109203 s=17.5363
+  282189 stage 0: start 1 kept 3 cut 0 | dealt 3 condemned 0 kept 3 t=0.000639896
+  282189 stage 1: start 3 kept 134 cut 0 | dealt 134 condemned 0 kept 134 t=0.00166498
+  282189 stage 2: start 134 kept 146322 cut 0 | dealt 146322 condemned 0 kept 146322 t=0.159462
+  282189 stage 3: start 146322 kept 21374473 cut 110 | dealt 4322531 condemned 696986 kept 3625545 t=6.55947
+282189 LIMIT 3 states=21520932 s=6.56147
+  284919 stage 0: start 1 kept 79 cut 0 | dealt 79 condemned 0 kept 79 t=0.0012921
+  284919 stage 1: start 79 kept 865 cut 0 | dealt 865 condemned 0 kept 865 t=0.00236874
+  284919 stage 2: start 865 kept 150613 cut 0 | dealt 150613 condemned 0 kept 150613 t=0.120806
+  284919 stage 3: start 150613 kept 20785058 cut 331891 | dealt 4547232 condemned 332275 kept 4214957 t=7.47413
+284919 LIMIT 3 states=20936615 s=7.47635
+  286302 stage 0: start 1 kept 351 cut 0 | dealt 351 condemned 0 kept 351 t=0.00184721
+  286302 stage 1: start 351 kept 819 cut 0 | dealt 819 condemned 0 kept 819 t=0.00271329
+  286302 stage 2: start 819 kept 270270 cut 0 | dealt 270270 condemned 0 kept 270270 t=0.287942
+  286302 stage 3: start 270270 kept 8250054 cut 20010 | dealt 8250054 condemned 2610 kept 8247444 t=9.00543
+  286302 stage 4: start 8247444 kept 22529542 cut 540836 | dealt 2470489 condemned 0 kept 2470489 t=12.1105
+286302 LIMIT 4 states=31051036 s=12.1122
+  293166 stage 0: start 1 kept 1 cut 0 | dealt 1 condemned 0 kept 1 t=0.000535802
+  293166 stage 1: start 1 kept 18 cut 0 | dealt 18 condemned 0 kept 18 t=0.00121936
+  293166 stage 2: start 18 kept 141166 cut 0 | dealt 141166 condemned 0 kept 141166 t=0.158653
+  293166 stage 3: start 141166 kept 17364739 cut 0 | dealt 7635271 condemned 0 kept 7635271 t=10.2661
+293166 LIMIT 3 states=17505924 s=10.2698
+  295595 stage 0: start 1 kept 2 cut 0 | dealt 2 condemned 0 kept 2 t=0.00064237
+  295595 stage 1: start 2 kept 4 cut 0 | dealt 4 condemned 0 kept 4 t=0.00105096
+  295595 stage 2: start 4 kept 188 cut 0 | dealt 188 condemned 0 kept 188 t=0.00210752
+  295595 stage 3: start 188 kept 5172 cut 0 | dealt 5172 condemned 0 kept 5172 t=0.00539584
+  295595 stage 4: start 5172 kept 17588545 cut 10326 | dealt 7545835 condemned 134361 kept 7411474 t=12.6121
+295595 LIMIT 4 states=17593911 s=12.6158
+  302608 stage 0: start 1 kept 73 cut 0 | dealt 73 condemned 0 kept 73 t=0.00100765
+  302608 stage 1: start 73 kept 7943 cut 0 | dealt 7943 condemned 0 kept 7943 t=0.00689925
+  302608 stage 2: start 7943 kept 13990026 cut 0 | dealt 11009978 condemned 0 kept 11009978 t=13.8115
+302608 LIMIT 2 states=13998042 s=13.8162
+  323993 stage 0: start 1 kept 8 cut 0 | dealt 8 condemned 0 kept 8 t=0.000803793
+  323993 stage 1: start 8 kept 171 cut 0 | dealt 171 condemned 0 kept 171 t=0.00164777
+  323993 stage 2: start 171 kept 31507 cut 0 | dealt 31507 condemned 0 kept 31507 t=0.0310626
+  323993 stage 3: start 31507 kept 16536612 cut 0 | dealt 8463397 condemned 0 kept 8463397 t=12.1801
+323993 LIMIT 3 states=16568298 s=12.184
+  337946 stage 0: start 1 kept 257 cut 0 | dealt 257 condemned 0 kept 257 t=0.00171039
+  337946 stage 1: start 257 kept 25063 cut 0 | dealt 25063 condemned 0 kept 25063 t=0.018064
+  337946 stage 2: start 25063 kept 14542125 cut 1565789 | dealt 11084950 condemned 627069 kept 10457881 t=14.3306
+337946 LIMIT 2 states=14567445 s=14.335
+  340300 stage 0: start 1 kept 24 cut 0 | dealt 24 condemned 0 kept 24 t=0.001028
+  340300 stage 1: start 24 kept 2406 cut 0 | dealt 2406 condemned 0 kept 2406 t=0.0042263
+  340300 stage 2: start 2406 kept 10359036 cut 0 | dealt 10359036 condemned 0 kept 10359036 t=18.5048
+  340300 stage 3: start 10359036 kept 23394021 cut 0 | dealt 1606023 condemned 0 kept 1606023 t=21.4286
+340300 LIMIT 3 states=33755487 s=21.4302
+  343070 stage 0: start 1 kept 26 cut 0 | dealt 26 condemned 0 kept 26 t=0.000813761
+  343070 stage 1: start 26 kept 156 cut 0 | dealt 156 condemned 0 kept 156 t=0.00137365
+  343070 stage 2: start 156 kept 92296 cut 0 | dealt 92296 condemned 0 kept 92296 t=0.0856081
+  343070 stage 3: start 92296 kept 4043456 cut 0 | dealt 4043456 condemned 0 kept 4043456 t=3.54706
+  343070 stage 4: start 4043456 kept 22258710 cut 1184559 | dealt 2741323 condemned 0 kept 2741323 t=7.29976
+343070 LIMIT 4 states=26394644 s=7.30156
+  343992 stage 0: start 1 kept 61 cut 0 | dealt 61 condemned 0 kept 61 t=0.00106787
+  343992 stage 1: start 61 kept 5128 cut 0 | dealt 5128 condemned 0 kept 5128 t=0.0072244
+  343992 stage 2: start 5128 kept 514832 cut 0 | dealt 514832 condemned 0 kept 514832 t=0.517398
+  343992 stage 3: start 514832 kept 18057324 cut 0 | dealt 6942681 condemned 0 kept 6942681 t=7.8393
+343992 LIMIT 3 states=18577345 s=7.84266
+  347643 stage 0: start 1 kept 3 cut 0 | dealt 3 condemned 0 kept 3 t=0.000661546
+  347643 stage 1: start 3 kept 12 cut 0 | dealt 12 condemned 0 kept 12 t=0.00106599
+  347643 stage 2: start 12 kept 876 cut 0 | dealt 876 condemned 0 kept 876 t=0.00264447
+  347643 stage 3: start 876 kept 69996 cut 0 | dealt 69996 condemned 0 kept 69996 t=0.0474581
+  347643 stage 4: start 69996 kept 19561576 cut 1262572 | dealt 5649223 condemned 210790 kept 5438433 t=8.42367
+347643 LIMIT 4 states=19632463 s=8.42647
+  360116 stage 0: start 1 kept 32 cut 0 | dealt 32 condemned 0 kept 32 t=0.00100927
+  360116 stage 1: start 32 kept 1704 cut 0 | dealt 1704 condemned 0 kept 1704 t=0.00311531
+  360116 stage 2: start 1704 kept 43898 cut 0 | dealt 43898 condemned 0 kept 43898 t=0.0265214
+  360116 stage 3: start 43898 kept 43898 cut 0 | dealt 43898 condemned 0 kept 43898 t=0.0358695
+  360116 stage 4: start 43898 kept 12824913 cut 0 | dealt 12175089 condemned 0 kept 12175089 t=11.74
+360116 LIMIT 4 states=12914445 s=11.7451
+  363814 stage 0: start 1 kept 16 cut 0 | dealt 16 condemned 0 kept 16 t=0.000949505
+  363814 stage 1: start 16 kept 7592 cut 0 | dealt 7592 condemned 0 kept 7592 t=0.0119026
+  363814 stage 2: start 7592 kept 19784820 cut 0 | dealt 5215187 condemned 0 kept 5215187 t=13.5347
+363814 LIMIT 2 states=19792428 s=13.5374
+  403132 stage 0: start 1 kept 3 cut 0 | dealt 3 condemned 0 kept 3 t=0.000643653
+  403132 stage 1: start 3 kept 4616 cut 0 | dealt 4616 condemned 0 kept 4616 t=0.00640324
+  403132 stage 2: start 4616 kept 73856 cut 0 | dealt 73856 condemned 0 kept 73856 t=0.0639414
+  403132 stage 3: start 73856 kept 15157694 cut 1148 | dealt 10074638 condemned 232317 kept 9842321 t=13.4775
+403132 LIMIT 3 states=15236169 s=13.4817
+  405612 stage 0: start 1 kept 1 cut 0 | dealt 1 condemned 0 kept 1 t=0.00055083
+  405612 stage 1: start 1 kept 1101 cut 0 | dealt 1101 condemned 0 kept 1101 t=0.00320307
+  405612 stage 2: start 1101 kept 3982521 cut 0 | dealt 3982521 condemned 0 kept 3982521 t=7.25214
+  405612 stage 3: start 3982521 kept 22900018 cut 0 | dealt 2100027 condemned 0 kept 2100027 t=12.6863
+405612 LIMIT 3 states=26883641 s=12.688
+  405875 stage 0: start 1 kept 240 cut 0 | dealt 240 condemned 0 kept 240 t=0.00146549
+  405875 stage 1: start 240 kept 21482 cut 474 | dealt 21482 condemned 740 kept 20742 t=0.0168669
+  405875 stage 2: start 20742 kept 500238 cut 6528 | dealt 500238 condemned 4620 kept 495618 t=0.352247
+  405875 stage 3: start 495618 kept 1146900 cut 0 | dealt 1146900 condemned 1584 kept 1145316 t=0.841654
+  405875 stage 4: start 1145316 kept 18656986 cut 51875 | dealt 6343032 condemned 0 kept 6343032 t=6.10559
+405875 LIMIT 4 states=20325846 s=6.10921
+  408136 stage 0: start 1 kept 69 cut 0 | dealt 69 condemned 0 kept 69 t=0.00142757
+  408136 stage 1: start 69 kept 1346 cut 0 | dealt 1346 condemned 0 kept 1346 t=0.00290637
+  408136 stage 2: start 1346 kept 1346 cut 0 | dealt 1346 condemned 0 kept 1346 t=0.00375261
+  408136 stage 3: start 1346 kept 183458 cut 8834 | dealt 183458 condemned 54069 kept 129389 t=0.133117
+  408136 stage 4: start 129389 kept 14533980 cut 586544 | dealt 11043989 condemned 577963 kept 10466026 t=13.9521
+408136 LIMIT 4 states=14720199 s=13.9566
+  408177 stage 0: start 1 kept 10 cut 0 | dealt 10 condemned 0 kept 10 t=0.000817418
+  408177 stage 1: start 10 kept 10 cut 0 | dealt 10 condemned 0 kept 10 t=0.00112463
+  408177 stage 2: start 10 kept 472 cut 0 | dealt 472 condemned 0 kept 472 t=0.0024372
+  408177 stage 3: start 472 kept 4248 cut 0 | dealt 4248 condemned 0 kept 4248 t=0.00597886
+  408177 stage 4: start 4248 kept 6404056 cut 77724 | dealt 6404056 condemned 786702 kept 5617354 t=8.3899
+  408177 stage 5: start 5617354 kept 25000024 cut 0 | dealt 0 condemned 0 kept 0 t=11.9141
+408177 LIMIT 5 states=31408820 s=11.9142
+  446627 stage 0: start 1 kept 10 cut 0 | dealt 10 condemned 0 kept 10 t=0.000719865
+  446627 stage 1: start 10 kept 14934 cut 0 | dealt 14934 condemned 0 kept 14934 t=0.0158129
+  446627 stage 2: start 14934 kept 3396352 cut 0 | dealt 3396352 condemned 0 kept 3396352 t=4.39655
+  446627 stage 3: start 3396352 kept 20056718 cut 0 | dealt 4943307 condemned 0 kept 4943307 t=8.50095
+446627 LIMIT 3 states=23468014 s=8.50369
+  448193 stage 0: start 1 kept 11 cut 0 | dealt 11 condemned 0 kept 11 t=0.000964412
+  448193 stage 1: start 11 kept 132 cut 0 | dealt 132 condemned 0 kept 132 t=0.0015808
+  448193 stage 2: start 132 kept 132 cut 0 | dealt 132 condemned 0 kept 132 t=0.00207317
+  448193 stage 3: start 132 kept 132 cut 0 | dealt 132 condemned 0 kept 132 t=0.00238242
+  448193 stage 4: start 132 kept 26664 cut 2640 | dealt 26664 condemned 2079 kept 24585 t=0.0159095
+  448193 stage 5: start 24585 kept 25000005 cut 12017183 | dealt 0 condemned 0 kept 0 t=12.1633
+448193 LIMIT 5 states=25027076 s=12.1634
+  472212 stage 0: start 1 kept 25 cut 0 | dealt 25 condemned 0 kept 25 t=0.000901304
+  472212 stage 1: start 25 kept 100 cut 0 | dealt 100 condemned 0 kept 100 t=0.00134099
+  472212 stage 2: start 100 kept 5184 cut 0 | dealt 5184 condemned 0 kept 5184 t=0.00617805
+  472212 stage 3: start 5184 kept 15492572 cut 12509 | dealt 10759012 condemned 1251564 kept 9507448 t=16.4561
+472212 LIMIT 3 states=15497881 s=16.4603
+  477267 stage 0: start 1 kept 36 cut 0 | dealt 36 condemned 0 kept 36 t=0.000916582
+  477267 stage 1: start 36 kept 3071 cut 0 | dealt 3071 condemned 0 kept 3071 t=0.00400783
+  477267 stage 2: start 3071 kept 15712343 cut 18207 | dealt 9303676 condemned 16011 kept 9287665 t=13.1697
+477267 LIMIT 2 states=15715450 s=13.174
+  494376 stage 0: start 1 kept 8 cut 0 | dealt 8 condemned 0 kept 8 t=0.000807539
+  494376 stage 1: start 8 kept 10092 cut 0 | dealt 10092 condemned 0 kept 10092 t=0.0170205
+  494376 stage 2: start 10092 kept 33112 cut 0 | dealt 33112 condemned 0 kept 33112 t=0.0336894
+  494376 stage 3: start 33112 kept 12988190 cut 7286 | dealt 12012574 condemned 756 kept 12011818 t=12.9769
+494376 LIMIT 3 states=13031402 s=12.9829
+  511123 stage 0: start 1 kept 1119 cut 0 | dealt 1119 condemned 0 kept 1119 t=0.00273239
+  511123 stage 1: start 1119 kept 46558 cut 0 | dealt 46558 condemned 0 kept 46558 t=0.0269367
+  511123 stage 2: start 46558 kept 46558 cut 0 | dealt 46558 condemned 0 kept 46558 t=0.0374728
+  511123 stage 3: start 46558 kept 419022 cut 0 | dealt 419022 condemned 0 kept 419022 t=0.203853
+  511123 stage 4: start 419022 kept 21952684 cut 33019 | dealt 3084348 condemned 37017 kept 3047331 t=5.72103
+511123 LIMIT 4 states=22465941 s=5.72272
+  521697 stage 0: start 1 kept 2 cut 0 | dealt 2 condemned 0 kept 2 t=0.000643442
+  521697 stage 1: start 2 kept 2 cut 0 | dealt 2 condemned 0 kept 2 t=0.000952319
+  521697 stage 2: start 2 kept 440 cut 0 | dealt 440 condemned 0 kept 440 t=0.0024113
+  521697 stage 3: start 440 kept 1555734 cut 0 | dealt 1555734 condemned 0 kept 1555734 t=2.06921
+  521697 stage 4: start 1555734 kept 20296626 cut 3765 | dealt 4716670 condemned 13280 kept 4703390 t=7.47902
+521697 LIMIT 4 states=21852804 s=7.48156
+  534804 stage 0: start 1 kept 348 cut 0 | dealt 348 condemned 0 kept 348 t=0.00142717
+  534804 stage 1: start 348 kept 110342 cut 0 | dealt 110342 condemned 0 kept 110342 t=0.14107
+  534804 stage 2: start 110342 kept 1988690 cut 143439 | dealt 1988690 condemned 499968 kept 1488722 t=1.49173
+  534804 stage 3: start 1488722 kept 17468126 cut 2787448 | dealt 7702681 condemned 170794 kept 7531887 t=8.66457
+534804 LIMIT 3 states=19567506 s=8.66812
+  582882 stage 0: start 1 kept 10 cut 0 | dealt 10 condemned 0 kept 10 t=0.000842453
+  582882 stage 1: start 10 kept 188 cut 0 | dealt 188 condemned 0 kept 188 t=0.00161095
+  582882 stage 2: start 188 kept 74616 cut 0 | dealt 74616 condemned 0 kept 74616 t=0.0656869
+  582882 stage 3: start 74616 kept 17293357 cut 0 | dealt 7706656 condemned 0 kept 7706656 t=12.5041
+582882 LIMIT 3 states=17368171 s=12.5084
+  592223 stage 0: start 1 kept 1 cut 0 | dealt 1 condemned 0 kept 1 t=0.000542854
+  592223 stage 1: start 1 kept 18 cut 0 | dealt 18 condemned 0 kept 18 t=0.00120888
+  592223 stage 2: start 18 kept 3458 cut 0 | dealt 3458 condemned 0 kept 3458 t=0.00507739
+  592223 stage 3: start 3458 kept 785104 cut 3844 | dealt 785104 condemned 9850 kept 775254 t=0.770284
+  592223 stage 4: start 775254 kept 22747023 cut 2313214 | dealt 3561713 condemned 1308723 kept 2252990 t=8.17331
+592223 LIMIT 4 states=23535604 s=8.17498
+  601518 stage 0: start 1 kept 766 cut 0 | dealt 766 condemned 0 kept 766 t=0.00215324
+  601518 stage 1: start 766 kept 64581 cut 0 | dealt 64581 condemned 0 kept 64581 t=0.0424889
+  601518 stage 2: start 64581 kept 16240865 cut 0 | dealt 8759141 condemned 0 kept 8759141 t=10.7154
+601518 LIMIT 2 states=16306212 s=10.7193
+  605170 stage 0: start 1 kept 72 cut 0 | dealt 72 condemned 0 kept 72 t=0.00102063
+  605170 stage 1: start 72 kept 127077 cut 0 | dealt 127077 condemned 0 kept 127077 t=0.105011
+  605170 stage 2: start 127077 kept 18780393 cut 35433 | dealt 6310014 condemned 90395 kept 6219619 t=9.64265
+605170 LIMIT 2 states=18907542 s=9.64563
+  613994 stage 0: start 1 kept 38 cut 0 | dealt 38 condemned 0 kept 38 t=0.000906995
+  613994 stage 1: start 38 kept 76 cut 0 | dealt 76 condemned 0 kept 76 t=0.0013286
+  613994 stage 2: start 76 kept 27984 cut 0 | dealt 27984 condemned 0 kept 27984 t=0.0251601
+  613994 stage 3: start 27984 kept 3828748 cut 0 | dealt 3828748 condemned 0 kept 3828748 t=5.19565
+  613994 stage 4: start 3828748 kept 21176300 cut 3212 | dealt 3836983 condemned 13264 kept 3823719 t=9.43574
+613994 LIMIT 4 states=25033146 s=9.43793
+  629384 stage 0: start 1 kept 3 cut 0 | dealt 3 condemned 0 kept 3 t=0.000636219
+  629384 stage 1: start 3 kept 57 cut 0 | dealt 57 condemned 0 kept 57 t=0.00132834
+  629384 stage 2: start 57 kept 61550 cut 4683 | dealt 36338 condemned 14488 kept 21850 t=0.0369055
+629384 EVENT 2 states=61610 s=0.0371683
+  635074 stage 0: start 1 kept 580 cut 0 | dealt 580 condemned 0 kept 580 t=0.00232663
+  635074 stage 1: start 580 kept 95342 cut 0 | dealt 95342 condemned 0 kept 95342 t=0.113214
+  635074 stage 2: start 95342 kept 15130578 cut 0 | dealt 9869438 condemned 0 kept 9869438 t=13.1637
+635074 LIMIT 2 states=15226500 s=13.168
+  641297 stage 0: start 1 kept 70 cut 0 | dealt 70 condemned 0 kept 70 t=0.00116147
+  641297 stage 1: start 70 kept 560 cut 0 | dealt 560 condemned 0 kept 560 t=0.00206556
+  641297 stage 2: start 560 kept 501970 cut 0 | dealt 501970 condemned 0 kept 501970 t=0.564385
+  641297 stage 3: start 501970 kept 18827950 cut 3518 | dealt 6186000 condemned 13934 kept 6172066 t=8.48095
+641297 LIMIT 3 states=19330550 s=8.48389
+  664806 stage 0: start 1 kept 2 cut 0 | dealt 2 condemned 0 kept 2 t=0.000664712
+  664806 stage 1: start 2 kept 214 cut 0 | dealt 214 condemned 0 kept 214 t=0.0019829
+  664806 stage 2: start 214 kept 214 cut 0 | dealt 214 condemned 0 kept 214 t=0.00250866
+  664806 stage 3: start 214 kept 5994218 cut 301616 | dealt 5994218 condemned 106336 kept 5887882 t=9.05506
+  664806 stage 4: start 5887882 kept 23156828 cut 38136 | dealt 2011768 condemned 168557 kept 1843211 t=12.5271
+664806 LIMIT 4 states=29151476 s=12.5286
+  686456 stage 0: start 1 kept 6 cut 0 | dealt 6 condemned 0 kept 6 t=0.000778585
+  686456 stage 1: start 6 kept 308 cut 0 | dealt 308 condemned 0 kept 308 t=0.00174491
+  686456 stage 2: start 308 kept 543050 cut 13312 | dealt 543050 condemned 94244 kept 448806 t=0.54778
+  686456 stage 3: start 448806 kept 20575804 cut 420778 | dealt 4470098 condemned 45866 kept 4424232 t=6.68677
+686456 LIMIT 3 states=21119168 s=6.68926
+  692173 stage 0: start 1 kept 3 cut 0 | dealt 3 condemned 0 kept 3 t=0.000675662
+  692173 stage 1: start 3 kept 23 cut 0 | dealt 23 condemned 0 kept 23 t=0.00134179
+  692173 stage 2: start 23 kept 1599 cut 0 | dealt 1599 condemned 0 kept 1599 t=0.00347131
+  692173 stage 3: start 1599 kept 56412 cut 0 | dealt 12939 condemned 0 kept 12939 t=0.0166396
+692173 EVENT 3 states=58037 s=0.0168725
+  697989 stage 0: start 1 kept 2 cut 0 | dealt 2 condemned 0 kept 2 t=0.000511205
+  697989 stage 1: start 2 kept 3048 cut 0 | dealt 3048 condemned 0 kept 3048 t=0.00412804
+  697989 stage 2: start 3048 kept 7470370 cut 4590 | dealt 7470370 condemned 451106 kept 7019264 t=11.5979
+  697989 stage 3: start 7019264 kept 7019264 cut 0 | dealt 7019264 condemned 0 kept 7019264 t=13.3192
+  697989 stage 4: start 7019264 kept 22003234 cut 0 | dealt 2996794 condemned 0 kept 2996794 t=16.0511
+697989 LIMIT 4 states=36495918 s=16.0529
+  699389 stage 0: start 1 kept 409 cut 0 | dealt 409 condemned 0 kept 409 t=0.00195984
+  699389 stage 1: start 409 kept 489 cut 0 | dealt 489 condemned 0 kept 489 t=0.00257179
+  699389 stage 2: start 489 kept 98289 cut 0 | dealt 98289 condemned 0 kept 98289 t=0.117703
+  699389 stage 3: start 98289 kept 17008225 cut 0 | dealt 7991794 condemned 0 kept 7991794 t=12.8603
+699389 LIMIT 3 states=17107412 s=12.8645
+  704658 stage 0: start 1 kept 29542 cut 0 | dealt 29542 condemned 0 kept 29542 t=0.0321837
+  704658 stage 1: start 29542 kept 85739 cut 0 | dealt 85739 condemned 18158 kept 67581 t=0.0619456
+  704658 stage 2: start 67581 kept 270134 cut 42478 | dealt 270134 condemned 18425 kept 251709 t=0.163704
+  704658 stage 3: start 251709 kept 22230789 cut 12346771 | dealt 19908888 condemned 17139674 kept 2769214 t=17.0447
+704658 LIMIT 3 states=22616204 s=17.0465
+  746454 stage 0: start 1 kept 16 cut 0 | dealt 16 condemned 0 kept 16 t=0.000924648
+  746454 stage 1: start 16 kept 3356 cut 0 | dealt 3356 condemned 0 kept 3356 t=0.00410745
+  746454 stage 2: start 3356 kept 16208565 cut 48033 | dealt 8808326 condemned 16882 kept 8791444 t=14.6324
+746454 LIMIT 2 states=16211937 s=14.6363
+  760766 stage 0: start 1 kept 63 cut 0 | dealt 63 condemned 0 kept 63 t=0.00103266
+  760766 stage 1: start 63 kept 3106 cut 0 | dealt 3106 condemned 0 kept 3106 t=0.0048695
+  760766 stage 2: start 3106 kept 1708469 cut 0 | dealt 1708469 condemned 0 kept 1708469 t=2.52937
+  760766 stage 3: start 1708469 kept 23347073 cut 2646 | dealt 1655823 condemned 2850 kept 1652973 t=8.07315
+760766 LIMIT 3 states=25058711 s=8.07457
+  794345 stage 0: start 1 kept 12 cut 0 | dealt 12 condemned 0 kept 12 t=0.000755642
+  794345 stage 1: start 12 kept 220 cut 0 | dealt 220 condemned 0 kept 220 t=0.00167613
+  794345 stage 2: start 220 kept 12372 cut 0 | dealt 12372 condemned 0 kept 12372 t=0.0116225
+  794345 stage 3: start 12372 kept 17911125 cut 0 | dealt 7088889 condemned 0 kept 7088889 t=12.5125
+794345 LIMIT 3 states=17923729 s=12.5164
+  821664 stage 0: start 1 kept 54 cut 0 | dealt 54 condemned 0 kept 54 t=0.00114113
+  821664 stage 1: start 54 kept 54 cut 0 | dealt 54 condemned 0 kept 54 t=0.00152242
+  821664 stage 2: start 54 kept 44836 cut 0 | dealt 44836 condemned 278 kept 44558 t=0.0367883
+  821664 stage 3: start 44558 kept 12009766 cut 327661 | dealt 9048883 condemned 915042 kept 8133841 t=9.96499
+821664 EVENT 3 states=12054710 s=9.96853
+  830884 stage 0: start 1 kept 12 cut 0 | dealt 12 condemned 0 kept 12 t=0.000820093
+  830884 stage 1: start 12 kept 47482 cut 0 | dealt 47482 condemned 4 kept 47478 t=0.0412879
+  830884 stage 2: start 47478 kept 1911709 cut 0 | dealt 1911709 condemned 0 kept 1911709 t=1.51657
+  830884 stage 3: start 1911709 kept 21371663 cut 63 | dealt 3628368 condemned 8 kept 3628360 t=6.94384
+830884 LIMIT 3 states=23330866 s=6.94593
+  864587 stage 0: start 1 kept 1 cut 0 | dealt 1 condemned 0 kept 1 t=0.000567912
+  864587 stage 1: start 1 kept 5 cut 0 | dealt 5 condemned 0 kept 5 t=0.00105527
+  864587 stage 2: start 5 kept 342394 cut 0 | dealt 233006 condemned 0 kept 233006 t=0.386225
+864587 EVENT 2 states=342400 s=0.386663
+  895396 stage 0: start 1 kept 28 cut 0 | dealt 28 condemned 0 kept 28 t=0.000960405
+  895396 stage 1: start 28 kept 283 cut 0 | dealt 283 condemned 0 kept 283 t=0.00178298
+  895396 stage 2: start 283 kept 283 cut 0 | dealt 283 condemned 0 kept 283 t=0.00232456
+  895396 stage 3: start 283 kept 4953782 cut 0 | dealt 4953782 condemned 0 kept 4953782 t=6.71869
+  895396 stage 4: start 4953782 kept 21043597 cut 0 | dealt 3956424 condemned 0 kept 3956424 t=10.6754
+895396 LIMIT 4 states=25997973 s=10.6778
+  934700 stage 0: start 1 kept 63 cut 0 | dealt 63 condemned 0 kept 63 t=0.00109797
+  934700 stage 1: start 63 kept 14413 cut 0 | dealt 14413 condemned 0 kept 14413 t=0.0140755
+  934700 stage 2: start 14413 kept 14413 cut 0 | dealt 14413 condemned 0 kept 14413 t=0.017818
+  934700 stage 3: start 14413 kept 115304 cut 0 | dealt 115304 condemned 0 kept 115304 t=0.0770844
+  934700 stage 4: start 115304 kept 17613010 cut 0 | dealt 8338812 condemned 951809 kept 7387003 t=10.0458
+934700 LIMIT 4 states=17757203 s=10.0494
+  948500 stage 0: start 1 kept 4 cut 0 | dealt 4 condemned 0 kept 4 t=0.000697253
+  948500 stage 1: start 4 kept 628 cut 0 | dealt 628 condemned 0 kept 628 t=0.00221725
+  948500 stage 2: start 628 kept 743800 cut 1910 | dealt 743800 condemned 15002 kept 728798 t=0.999577
+  948500 stage 3: start 728798 kept 17551395 cut 157625 | dealt 9858045 condemned 2409427 kept 7448618 t=11.9479
+948500 LIMIT 3 states=18295827 s=11.9513
+  948593 stage 0: start 1 kept 192 cut 0 | dealt 192 condemned 0 kept 192 t=0.00157165
+  948593 stage 1: start 192 kept 33355 cut 0 | dealt 33355 condemned 0 kept 33355 t=0.0257394
+  948593 stage 2: start 33355 kept 1966400 cut 0 | dealt 1966400 condemned 0 kept 1966400 t=1.12543
+  948593 stage 3: start 1966400 kept 1966400 cut 0 | dealt 1966400 condemned 0 kept 1966400 t=1.54454
+  948593 stage 4: start 1966400 kept 23352327 cut 1294978 | dealt 3676890 condemned 2029200 kept 1647690 t=5.36064
+948593 LIMIT 4 states=27318674 s=5.36206
+  954249 stage 0: start 1 kept 15 cut 0 | dealt 15 condemned 0 kept 15 t=0.000911964
+  954249 stage 1: start 15 kept 15 cut 0 | dealt 15 condemned 0 kept 15 t=0.00120998
+  954249 stage 2: start 15 kept 40019 cut 0 | dealt 40019 condemned 0 kept 40019 t=0.0470964
+  954249 stage 3: start 40019 kept 2962823 cut 3466 | dealt 487469 condemned 11270 kept 476199 t=0.985104
+954249 EVENT 3 states=3002872 s=0.985847
+  960072 stage 0: start 1 kept 6 cut 0 | dealt 6 condemned 0 kept 6 t=0.000794144
+  960072 stage 1: start 6 kept 258 cut 0 | dealt 258 condemned 0 kept 258 t=0.00164203
+  960072 stage 2: start 258 kept 73550 cut 0 | dealt 73550 condemned 0 kept 73550 t=0.0844801
+  960072 stage 3: start 73550 kept 16836366 cut 192 | dealt 8278459 condemned 114814 kept 8163645 t=12.723
+960072 LIMIT 3 states=16910180 s=12.7268
+  965906 stage 0: start 1 kept 642 cut 0 | dealt 642 condemned 0 kept 642 t=0.00196381
+  965906 stage 1: start 642 kept 445060 cut 0 | dealt 445060 condemned 0 kept 445060 t=0.391596
+  965906 stage 2: start 445060 kept 20709858 cut 0 | dealt 4290165 condemned 0 kept 4290165 t=6.40207
+965906 LIMIT 2 states=21155560 s=6.40452
+  980445 stage 0: start 1 kept 84 cut 0 | dealt 84 condemned 0 kept 84 t=0.00166209
+  980445 stage 1: start 84 kept 2907 cut 0 | dealt 2907 condemned 0 kept 2907 t=0.00494828
+  980445 stage 2: start 2907 kept 269322 cut 0 | dealt 269322 condemned 0 kept 269322 t=0.190831
+  980445 stage 3: start 269322 kept 21404232 cut 0 | dealt 3959357 condemned 363558 kept 3595799 t=5.74534
+980445 LIMIT 3 states=21676545 s=5.74748
+  990676 stage 0: start 1 kept 157 cut 0 | dealt 157 condemned 0 kept 157 t=0.00117679
+  990676 stage 1: start 157 kept 1318 cut 0 | dealt 1318 condemned 30 kept 1288 t=0.00260143
+  990676 stage 2: start 1288 kept 9012 cut 4969 | dealt 9012 condemned 2912 kept 6100 t=0.00712906
+  990676 stage 3: start 6100 kept 238152 cut 10260 | dealt 238152 condemned 69025 kept 169127 t=0.185506
+  990676 stage 4: start 169127 kept 1693125 cut 909120 | dealt 1693125 condemned 1094615 kept 598510 t=0.939626
+  990676 stage 5: start 598510 kept 25000007 cut 20657223 | dealt 0 condemned 0 kept 0 t=8.34475
+990676 LIMIT 5 states=26941771 s=8.3448
+  996642 stage 0: start 1 kept 18 cut 0 | dealt 18 condemned 0 kept 18 t=0.0008454
+  996642 stage 1: start 18 kept 4904 cut 0 | dealt 4904 condemned 0 kept 4904 t=0.00652639
+  996642 stage 2: start 4904 kept 77610 cut 0 | dealt 77610 condemned 0 kept 77610 t=0.0484008
+  996642 stage 3: start 77610 kept 5771956 cut 0 | dealt 5771956 condemned 19882 kept 5752074 t=3.98972
+  996642 stage 4: start 5752074 kept 21151151 cut 45719 | dealt 3861199 condemned 12327 kept 3848872 t=7.31901
+996642 LIMIT 4 states=27005639 s=7.32108

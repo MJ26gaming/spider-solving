@@ -1,0 +1,202 @@
+1372 structural-earliest=4 chain-earliest=4
+3471 structural-earliest=2 chain-earliest=4
+4318 structural-earliest=0 chain-earliest=2
+23330 structural-earliest=0 chain-earliest=3
+28522 structural-earliest=6 chain-earliest=6 LOST
+  column 0 never moves (bottom to top, * = from the stock): 8S 6C 5D 8S KH 
+  column 1 never moves (bottom to top, * = from the stock): 9D 7D KS QH AS JS 7D* 
+  column 2 never moves (bottom to top, * = from the stock): JS 2S TH AH 7H* 
+  column 3 never moves (bottom to top, * = from the stock): KD 8H 6H JD 3C 7C* KH* 
+  column 4 never moves (bottom to top, * = from the stock): 2D AD TS 8D 7S 
+  column 5 never moves (bottom to top, * = from the stock): 9C 9D 9S TD KD 
+  column 6 never moves (bottom to top, * = from the stock): 3C 8H 7C 4D AS KC* 
+  column 7 never moves (bottom to top, * = from the stock): QD JC AD 7H 7S 
+  column 8 never moves (bottom to top, * = from the stock): AC QD 4C KS 
+  column 9 never moves (bottom to top, * = from the stock): 8D 4H 8C 8C KC 
+  frozen cards 54 of 104; ranks of movable cards: A 2 3 4 5 6 9 T J Q
+31539 structural-earliest=2 chain-earliest=3
+31909 structural-earliest=3 chain-earliest=3
+32756 structural-earliest=2 chain-earliest=3
+34630 structural-earliest=4 chain-earliest=4
+37021 structural-earliest=0 chain-earliest=1
+40528 structural-earliest=3 chain-earliest=3
+42359 structural-earliest=0 chain-earliest=2
+46725 structural-earliest=1 chain-earliest=3
+47098 structural-earliest=3 chain-earliest=3
+61473 structural-earliest=2 chain-earliest=3
+69635 structural-earliest=2 chain-earliest=2
+79838 structural-earliest=0 chain-earliest=3
+89133 structural-earliest=3 chain-earliest=3
+89168 structural-earliest=0 chain-earliest=2
+90487 structural-earliest=1 chain-earliest=3
+94902 structural-earliest=0 chain-earliest=3
+99845 structural-earliest=2 chain-earliest=4
+102132 structural-earliest=0 chain-earliest=1
+108190 structural-earliest=2 chain-earliest=3
+112609 structural-earliest=1 chain-earliest=2
+113475 structural-earliest=0 chain-earliest=0
+117707 structural-earliest=2 chain-earliest=2
+129297 structural-earliest=3 chain-earliest=3
+133917 structural-earliest=2 chain-earliest=3
+135347 structural-earliest=4 chain-earliest=4
+135722 structural-earliest=2 chain-earliest=3
+137156 structural-earliest=0 chain-earliest=2
+142841 structural-earliest=2 chain-earliest=3
+149493 structural-earliest=1 chain-earliest=2
+152207 structural-earliest=0 chain-earliest=0
+166589 structural-earliest=0 chain-earliest=4
+174416 structural-earliest=0 chain-earliest=2
+175279 structural-earliest=1 chain-earliest=2
+175650 structural-earliest=2 chain-earliest=3
+179879 structural-earliest=2 chain-earliest=3
+180075 structural-earliest=0 chain-earliest=2
+183642 structural-earliest=1 chain-earliest=1
+185125 structural-earliest=3 chain-earliest=3
+187034 structural-earliest=1 chain-earliest=2
+187384 structural-earliest=3 chain-earliest=3
+189715 structural-earliest=1 chain-earliest=2
+210173 structural-earliest=0 chain-earliest=2
+211072 structural-earliest=4 chain-earliest=4
+230375 structural-earliest=2 chain-earliest=2
+232401 structural-earliest=0 chain-earliest=3
+233465 structural-earliest=0 chain-earliest=2
+238965 structural-earliest=0 chain-earliest=3
+239471 structural-earliest=3 chain-earliest=3
+242516 structural-earliest=4 chain-earliest=4
+242758 structural-earliest=0 chain-earliest=2
+253776 structural-earliest=0 chain-earliest=0
+266265 structural-earliest=0 chain-earliest=0
+274983 structural-earliest=3 chain-earliest=3
+275127 structural-earliest=0 chain-earliest=2
+282189 structural-earliest=1 chain-earliest=3
+284919 structural-earliest=1 chain-earliest=2
+286302 structural-earliest=2 chain-earliest=2
+293166 structural-earliest=2 chain-earliest=3
+295174 structural-earliest=0 chain-earliest=2
+295595 structural-earliest=0 chain-earliest=4
+300092 structural-earliest=1 chain-earliest=1
+302608 structural-earliest=2 chain-earliest=2
+317938 structural-earliest=0 chain-earliest=2
+323993 structural-earliest=1 chain-earliest=3
+326548 structural-earliest=1 chain-earliest=2
+329882 structural-earliest=0 chain-earliest=0
+337946 structural-earliest=0 chain-earliest=2
+340300 structural-earliest=0 chain-earliest=2
+343070 structural-earliest=3 chain-earliest=3
+343992 structural-earliest=2 chain-earliest=3
+346693 structural-earliest=0 chain-earliest=2
+347022 structural-earliest=4 chain-earliest=4
+347643 structural-earliest=4 chain-earliest=4
+360116 structural-earliest=3 chain-earliest=4
+363814 structural-earliest=5 chain-earliest=5
+386143 structural-earliest=3 chain-earliest=3
+386158 structural-earliest=2 chain-earliest=3
+390500 structural-earliest=0 chain-earliest=2
+403132 structural-earliest=2 chain-earliest=3
+405612 structural-earliest=1 chain-earliest=2
+405875 structural-earliest=1 chain-earliest=1
+408136 structural-earliest=0 chain-earliest=3
+408177 structural-earliest=5 chain-earliest=5
+437022 structural-earliest=0 chain-earliest=2
+446627 structural-earliest=0 chain-earliest=2
+448193 structural-earliest=3 chain-earliest=5
+448443 structural-earliest=3 chain-earliest=3
+452305 structural-earliest=0 chain-earliest=2
+459237 structural-earliest=4 chain-earliest=4
+462272 structural-earliest=0 chain-earliest=0
+472212 structural-earliest=0 chain-earliest=3
+477267 structural-earliest=1 chain-earliest=2
+493329 structural-earliest=6 chain-earliest=6 LOST
+  column 0 never moves (bottom to top, * = from the stock): 5D JS 
+  column 1 never moves (bottom to top, * = from the stock): 5S 3H 7H JD KH* 
+  column 2 never moves (bottom to top, * = from the stock): QH 7S TH 5H 9H 6H JH* 
+  column 3 never moves (bottom to top, * = from the stock): TD 8C QS QD 5S JC JC* 
+  column 4 never moves (bottom to top, * = from the stock): 4D AH JH KS* KD* 
+  column 5 never moves (bottom to top, * = from the stock): 9S 6H 4S QS 6S 3D* 9D* JS* 
+  column 6 never moves (bottom to top, * = from the stock): TD 2S 8D QD 6C KC* KD* 
+  column 7 never moves (bottom to top, * = from the stock): 5H 2S 2H KC KS* 
+  column 8 never moves (bottom to top, * = from the stock): 7D QC QH QC 3C JD* 
+  column 9 never moves (bottom to top, * = from the stock): 4H 7S KH 
+  frozen cards 55 of 104; ranks of movable cards: A 2 3 4 5 6 7 8 9 T
+494376 structural-earliest=4 chain-earliest=4
+511123 structural-earliest=0 chain-earliest=2
+511529 structural-earliest=1 chain-earliest=3
+521697 structural-earliest=5 chain-earliest=5
+533237 structural-earliest=1 chain-earliest=2
+534804 structural-earliest=2 chain-earliest=2
+535609 structural-earliest=3 chain-earliest=3
+555641 structural-earliest=4 chain-earliest=4
+558704 structural-earliest=0 chain-earliest=1
+575908 structural-earliest=2 chain-earliest=3
+580907 structural-earliest=3 chain-earliest=3
+582882 structural-earliest=1 chain-earliest=3
+592223 structural-earliest=1 chain-earliest=3
+601518 structural-earliest=1 chain-earliest=2
+605170 structural-earliest=2 chain-earliest=2
+613994 structural-earliest=0 chain-earliest=3
+614167 structural-earliest=0 chain-earliest=2
+623603 structural-earliest=1 chain-earliest=4
+629384 structural-earliest=2 chain-earliest=2
+631331 structural-earliest=3 chain-earliest=3
+633128 structural-earliest=6 chain-earliest=6 LOST
+  column 0 never moves (bottom to top, * = from the stock): 3S 9D TC JC QH KS 
+  column 1 never moves (bottom to top, * = from the stock): TS QC TH TC 2S KH 
+  column 2 never moves (bottom to top, * = from the stock): 9C 
+  column 3 never moves (bottom to top, * = from the stock): TD AD TH 9S 
+  column 4 never moves (bottom to top, * = from the stock): 7C KD TD 9H KD* KC* 9S* 
+  column 5 never moves (bottom to top, * = from the stock): TS 8H 9H 
+  column 6 never moves (bottom to top, * = from the stock): 7S 5H JC 2C 6H KS* 
+  column 7 never moves (bottom to top, * = from the stock): 4C 2H 7D 5D KH 
+  column 8 never moves (bottom to top, * = from the stock): JS 7H AC AC KC* 
+  column 9 never moves (bottom to top, * = from the stock): 8S 2S 9D 9C* 
+  frozen cards 47 of 104; ranks of movable cards: A 2 3 4 5 6 7 8 J Q
+635074 structural-earliest=5 chain-earliest=5
+639252 structural-earliest=0 chain-earliest=2
+641297 structural-earliest=2 chain-earliest=3
+645900 structural-earliest=0 chain-earliest=1
+646273 structural-earliest=2 chain-earliest=2
+664806 structural-earliest=2 chain-earliest=4
+667318 structural-earliest=0 chain-earliest=3
+670283 structural-earliest=3 chain-earliest=3
+676632 structural-earliest=4 chain-earliest=4
+686456 structural-earliest=0 chain-earliest=1
+688333 structural-earliest=3 chain-earliest=4
+692173 structural-earliest=1 chain-earliest=3
+697989 structural-earliest=1 chain-earliest=3
+699389 structural-earliest=0 chain-earliest=3
+704658 structural-earliest=0 chain-earliest=2
+711114 structural-earliest=1 chain-earliest=3
+714244 structural-earliest=0 chain-earliest=2
+744761 structural-earliest=1 chain-earliest=2
+746454 structural-earliest=1 chain-earliest=2
+760470 structural-earliest=1 chain-earliest=4
+760766 structural-earliest=0 chain-earliest=2
+785282 structural-earliest=1 chain-earliest=1
+787189 structural-earliest=2 chain-earliest=2
+794345 structural-earliest=4 chain-earliest=4
+813942 structural-earliest=0 chain-earliest=3
+817827 structural-earliest=1 chain-earliest=1
+821664 structural-earliest=0 chain-earliest=3
+830884 structural-earliest=0 chain-earliest=3
+839089 structural-earliest=0 chain-earliest=2
+859120 structural-earliest=3 chain-earliest=4
+864083 structural-earliest=4 chain-earliest=4
+864587 structural-earliest=2 chain-earliest=2
+869470 structural-earliest=0 chain-earliest=2
+873456 structural-earliest=1 chain-earliest=2
+892544 structural-earliest=1 chain-earliest=3
+894578 structural-earliest=1 chain-earliest=2
+895396 structural-earliest=0 chain-earliest=0
+903122 structural-earliest=0 chain-earliest=2
+921184 structural-earliest=2 chain-earliest=3
+933307 structural-earliest=0 chain-earliest=3
+934700 structural-earliest=2 chain-earliest=4
+948500 structural-earliest=2 chain-earliest=3
+948593 structural-earliest=1 chain-earliest=2
+954249 structural-earliest=0 chain-earliest=2
+960072 structural-earliest=0 chain-earliest=3
+965906 structural-earliest=0 chain-earliest=1
+970730 structural-earliest=3 chain-earliest=3
+980445 structural-earliest=2 chain-earliest=3
+990676 structural-earliest=0 chain-earliest=1
+996642 structural-earliest=1 chain-earliest=3
