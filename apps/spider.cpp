@@ -148,8 +148,8 @@ static int cmdBench(const Args& a) {
     auto q = [](auto& v, double p) { return v.empty() ? 0.0 : v[std::min(v.size() - 1, std::size_t(p * double(v.size())))]; };
     std::printf("n=%lld", total);
     for (auto& [k, v] : tally) std::printf(" %s=%d", k.c_str(), v);
-    std::printf(" rate=%.4f wall=%.2fs cpu=%.2fs p50=%.4f p90=%.4f p99=%.4f p999=%.4f len50=%.0f nodes/s=%.3g gen/s=%.3g\n", double(tally["SOLVED"]) / double(total), wall, cpu,
-                q(times, .5), q(times, .9), q(times, .99), q(times, .999), q(len, .5), exp / cpu, gen / cpu);
+    std::printf(" rate=%.4f wall=%.2fs cpu=%.2fs p50=%.4f p90=%.4f p99=%.4f p999=%.4f len50=%.0f nodes/s=%.3g gen/s=%.3g gen/deal=%.3g\n", double(tally["SOLVED"]) / double(total), wall, cpu,
+                q(times, .5), q(times, .9), q(times, .99), q(times, .999), q(len, .5), exp / cpu, gen / cpu, gen / double(total));
     return tally["ERROR"] ? 1 : 0;
 }
 

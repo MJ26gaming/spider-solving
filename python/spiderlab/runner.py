@@ -179,3 +179,59 @@ def run(path, name, workers=8, memory_mb=1024, nice=15, wall_limit=None, max_sta
     con.commit()
     if not quiet:
         print(f"[{name}] {outcome} wall={time.time() - t0:.1f}s cpu={cpu:.1f}s", file=sys.stderr)
+
+
+def run_gpu(path, name, slots_total=1 << 19, wall_limit=None):
+    """Run a 'gpubeam' experiment: each stage is one beam width, applied to the deals still unresolved."""
+    con = db.connect(path)
+    e = con.execute("SELECT * FROM experiments WHERE name=?", (name,)).fetchone()
+    if not e or not e["solver_args"].startswith("gpubeam"):
+        raise SystemExit(f"no GPU experiment {name}")
+    con.execute("UPDATE experiments SET state='running' WHERE id=?", (e["id"],))
+    sess = con.execute("INSERT INTO sessions(experiment,started,workers,outcome) VALUES(?,strftime('%Y-%m-%dT%H:%M:%SZ','now'),1,'running')", (e["id"],)).lastrowid
+    con.commit()
+    commit, t0, halt = git_commit(), time.time(), []
+    for s in (signal.SIGINT, signal.SIGTERM):
+        signal.signal(s, lambda *_: halt.append("interrupted"))
+    indices = json.loads(e["indices"]) if e["indices"] else range(e["start"], e["start"] + e["count"])
+    for stage, width in enumerate(json.loads(e["budgets"])):
+        skip = {r[0] for r in con.execute("SELECT idx FROM attempts WHERE experiment=? AND (stage=? OR (stage<? AND status IN ('SOLVED','PROVEN_UNSOLVABLE')))", (e["id"], stage, stage))}
+        todo = [i for i in indices if i not in skip]
+        if not todo or halt:
+            continue
+        slots = max(1, slots_total // int(width))
+        proc = subprocess.Popen([str(ROOT / "build-gpu/gpubeam"), "--width", str(int(width)), "--slots", str(slots), *shlex.split(e["solver_args"])[1:]],
+                                stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, start_new_session=True)
+        source, finished, tally = decks(e["dataset"], todo), 0, collections.Counter()
+        while finished < len(todo) and not halt:
+            batch = [x for _, x in zip(range(slots), source)]
+            proc.stdin.write("".join(f"{i} {d}\n" for i, d in batch))
+            proc.stdin.flush()
+            if len(batch) < slots:
+                proc.stdin.close()
+            for i, d in batch:
+                line = proc.stdout.readline()
+                if not line:
+                    raise SystemExit("gpubeam stopped unexpectedly; completed batches are saved, resume to continue")
+                r = json.loads(line)
+                assert int(r["id"]) == i
+                con.execute("INSERT OR IGNORE INTO deals VALUES(?,?,?,?,?)", (e["dataset"], i, d, e["generator"], e["ruleset"]))
+                con.execute("INSERT OR IGNORE INTO attempts(experiment,dataset,idx,stage,budget,status,verified,method,moves,solution,width,best_done,deepest_stage,wall,gpu,git_commit)"
+                            " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (e["id"], e["dataset"], i, stage, width, r["status"], int(r["verified"]), r["method"], r["moves"], r["solution"] or None,
+                                                                    r["width"], r["best_done"], r["stage"], r["wall"], r["gpu"], commit))
+                tally[r["status"]] += 1
+            con.commit()
+            finished += len(batch)
+            print(f"[{name}] width {width}: {finished}/{len(todo)} {dict(tally)} elapsed={time.time() - t0:.0f}s", flush=True)
+            if con.execute("SELECT state FROM experiments WHERE id=?", (e["id"],)).fetchone()[0] == "pausing":
+                halt.append("paused")
+            if wall_limit and time.time() - t0 > wall_limit:
+                halt.append("wall limit")
+        if not proc.stdin.closed:
+            proc.stdin.close()
+        proc.wait()
+    outcome = halt[0] if halt else "finished"
+    con.execute("UPDATE experiments SET state=? WHERE id=?", ("paused" if halt else "finished", e["id"]))
+    con.execute("UPDATE sessions SET ended=strftime('%Y-%m-%dT%H:%M:%SZ','now'), wall=?, outcome=? WHERE id=?", (time.time() - t0, outcome, sess))
+    con.commit()
+    print(f"[{name}] {outcome} wall={time.time() - t0:.1f}s")

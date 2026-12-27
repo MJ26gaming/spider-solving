@@ -33,6 +33,10 @@ def main():
     q = s.add_parser("pause", help="ask a running experiment to stop after in-flight deals"); q.add_argument("name")
     q = s.add_parser("retry", help="new experiment over a dataset's unresolved deals"); q.add_argument("name"); q.add_argument("--dataset", default="dev")
     q.add_argument("--budgets", default="600"); q.add_argument("--solver-args", default="--algo portfolio"); runopts(q)
+    q = s.add_parser("gpu", help="create (or, with no --count, resume) a GPU beam experiment; budgets are beam widths"); q.add_argument("name")
+    q.add_argument("--dataset", default="dev"); q.add_argument("--start", type=int, default=0); q.add_argument("--count", type=int)
+    q.add_argument("--unresolved", action="store_true", help="take the dataset's unresolved deals"); q.add_argument("--widths", default="1000,8000")
+    q.add_argument("--solver-args", default=""); q.add_argument("--states", type=int, default=1 << 19, help="total beam states held on the GPU"); q.add_argument("--wall-limit", type=float)
     s.add_parser("list", help="experiments and progress")
     q = s.add_parser("unresolved", help="persistent queue of unresolved deals"); q.add_argument("--dataset", default="dev"); q.add_argument("--show", type=int, default=0)
     q = s.add_parser("verify", help="re-verify every stored solution with the Python verifier"); q.add_argument("--dataset"); q.add_argument("--limit", type=int, default=-1)
@@ -53,6 +57,15 @@ def main():
                           [float(b) for b in a.budgets.split(",")], a.solver_args, idx)
         con.close()
         runner.run(a.db, a.name, a.workers, a.memory_mb, a.nice, a.wall_limit, a.max_stage)
+    elif a.cmd == "gpu":
+        if a.count or a.unresolved:
+            con, idx = db.connect(a.db), None
+            if a.unresolved:
+                idx = [r[0] for r in con.execute("SELECT idx FROM classification WHERE dataset=? AND status='UNKNOWN' ORDER BY idx", (a.dataset,))]
+            runner.create(con, a.name, a.dataset, a.start if idx is None else 0, a.count if idx is None else len(idx), [int(w) for w in a.widths.split(",")],
+                          ("gpubeam " + a.solver_args).strip(), idx)
+            con.close()
+        runner.run_gpu(a.db, a.name, a.states, a.wall_limit)
     elif a.cmd == "pause":
         con = db.connect(a.db)
         con.execute("UPDATE experiments SET state='pausing' WHERE name=? AND state='running'", (a.name,))

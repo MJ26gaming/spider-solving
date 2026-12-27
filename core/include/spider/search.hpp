@@ -33,7 +33,7 @@ struct Result {
 struct BeamConfig {
     int width = 256;
     int depth = 90;          // move cap per stock stage
-    int patience = 12;       // levels without improvement of the deal pool before moving on
+    int patience = 8;        // levels without improvement of the deal pool before moving on
     int endDepth = 260, endPatience = 45;
     int noise = 0;           // amplitude of deterministic per-state score noise
     std::uint64_t seed = 0;

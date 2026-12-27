@@ -258,8 +258,8 @@ TEST(Solver, ConstructedPositions) {
     EXPECT_EQ(solve(initialPosition(generateDeck("t", 0)), c, tiny).status, Status::UNKNOWN);
 }
 TEST(Structural, KnownDealsAndGeneralAgreement) {
-    EXPECT_FALSE(proveStructurally(plspiderDeck(1)).unwinnable);
-    RecordProperty("g14934", proveStructurally(plspiderDeck(14934)).unwinnable);
-    RecordProperty("g1748", proveStructurally(plspiderDeck(1748)).unwinnable);
-    std::printf("structural: 14934=%d 1748=%d\n", proveStructurally(plspiderDeck(14934)).unwinnable, proveStructurally(plspiderDeck(1748)).unwinnable);
+    // Independently argued to be lost by plspider's author; every other game of that corpus is won.
+    EXPECT_TRUE(proveStructurally(plspiderDeck(1748)).unwinnable);
+    EXPECT_TRUE(proveStructurally(plspiderDeck(14934)).unwinnable);
+    for (int g : {1, 2, 10957, 12177, 24560}) EXPECT_FALSE(proveStructurally(plspiderDeck(g)).unwinnable);
 }

@@ -65,10 +65,13 @@ def verify(deck, solution):
     return None if gone == 8 and not any(up) and not any(down) and not rows else f"only {gone} sequences"
 
 
-def structural_loss(deck):
-    """Naive recomputation of the fixpoint in docs/proofs.md. True means provably unwinnable."""
-    c = [(R.index(deck[i]) + 1, deck[i + 1]) for i in range(0, 208, 2)]
-    column = [i % 10 if i < 54 else (i - 54) % 10 for i in range(104)]
+def structural_loss(deck, cols=10, tableau=54, king=13):
+    """Naive recomputation of the fixpoint in docs/proofs.md. True means provably unwinnable.
+
+    The size parameters exist so that tests can compare it with brute force on reduced games."""
+    n = len(deck) // 2
+    c = [(R.index(deck[i]) + 1, deck[i + 1]) for i in range(0, 2 * n, 2)]
+    column = [i % cols if i < tableau else (i - tableau) % cols for i in range(n)]
     moved = set()
 
     def tail(i, above):
@@ -76,7 +79,7 @@ def structural_loss(deck):
         chain = [i] + [j for j in above[i] if j not in moved]
         gaps = set()
         for a, b in zip(chain, chain[1:]):
-            if c[a][1] != c[b][1] or c[b][0] >= c[a][0] or (b < 54 and c[b][0] != c[a][0] - 1):
+            if c[a][1] != c[b][1] or c[b][0] >= c[a][0] or (b < tableau and c[b][0] != c[a][0] - 1):
                 return None
             gaps |= set(range(c[b][0] + 1, c[a][0]))
         return gaps, set(range(1, c[chain[-1]][0]))
@@ -84,7 +87,7 @@ def structural_loss(deck):
     def mobile(suit):
         return {c[j][0] for j in moved if c[j][1] == suit}
 
-    for size in range(54, 105, 10):
+    for size in range(tableau, n + 1, cols):
         above = {i: [j for j in range(i + 1, size) if column[j] == column[i]] for i in range(size)}
         while True:
             reach = {c[i][0] for i in range(size) if i in moved or all(j in moved for j in above[i])}
@@ -96,10 +99,10 @@ def structural_loss(deck):
             if new <= moved:
                 break
             moved |= new
-        if any(all(i in moved for i in range(size) if column[i] == k) for k in range(10)):
+        if any(all(i in moved for i in range(size) if column[i] == k) for k in range(cols)):
             return False
         for i in range(size):
-            if c[i][0] == 13 and i not in moved:
+            if c[i][0] == king and i not in moved:
                 t = tail(i, above)
                 if t and t[0] | t[1] <= mobile(c[i][1]):
                     return False

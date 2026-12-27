@@ -30,6 +30,8 @@ def build(path, name, out):
     u, cpu, exp = n - k - p, sum(d["cpu"] for d in deals.values()), sum(d["exp"] for d in deals.values())
     walls, nodes = [d["wall"] for d in solved], [d["exp"] for d in solved]
     budgets = json.loads(e["budgets"])
+    gpu = e["solver_args"].startswith("gpubeam")
+    unit = "Beam width" if gpu else "Budget (s)"
     L = [f"# Experiment `{name}`", "",
          f"Dataset `{e['dataset']}`, {n} of {e['count']} deals attempted, state `{e['state']}`. Ruleset `{e['ruleset']}`, generator `{e['generator']}`.",
          f"Solver `{e['solver_args']}` at commit `{e['git_commit']}`, build `{e['build']}`.", ""]
@@ -40,7 +42,7 @@ def build(path, name, out):
           f"- Winnability, exact one-sided 95% lower bound (unknowns counted as losses): **{stats.lower_bound(k, n):.4%}**",
           f"- Winnability, exact one-sided 95% upper bound (from proven losses only): **{stats.upper_bound(n - p, n):.4%}**",
           "- Unknown deals are unresolved, not unwinnable.", "", "## Solve rate by budget", "",
-          "| Budget (s) | Attempted | Solved at this stage | Cumulative solved | Rate |", "|---:|---:|---:|---:|---:|"]
+          f"| {unit} | Attempted | Solved at this stage | Cumulative solved | Rate |", "|---:|---:|---:|---:|---:|"]
     curve, c = [], 0
     for i, b in enumerate(budgets):
         a = [r for r in rows if r["stage"] == i]
@@ -49,9 +51,13 @@ def build(path, name, out):
         curve.append((b, len(a), s, c, c / n))
         L.append(f"| {b} | {len(a)} | {s} | {c} | {c / n:.4%} |")
     L += ["", "## Cost", "", "| Measure | Value |", "|---|---:|"]
-    for q in (.5, .9, .95, .99, .999):
+    for q in () if gpu else (.5, .9, .95, .99, .999):  # GPU deals are solved in batches; per-deal time is not meaningful
         L.append(f"| Solve time P{100 * q:g} (s, all stages, unknowns censored) | {fmt(stats.quantile(walls, q, u))} |")
-    if k:
+    if gpu and k:
+        g = con.execute("SELECT SUM(gpu) FROM attempts WHERE experiment=?", (e["id"],)).fetchone()[0]
+        L += [f"| GPU wall time (h) | {g / 3600:.3f} |", f"| Solutions per GPU hour | {k / g * 3600:,.0f} |",
+              f"| Median solution length (moves) | {stats.quantile([d['moves'] for d in solved], .5)} |"]
+    elif k:
         L += [f"| Nodes expanded per CPU second | {exp / cpu:,.0f} |", f"| Median nodes per solution | {stats.quantile(nodes, .5):,} |",
               f"| Median solution length (moves) | {stats.quantile([d['moves'] for d in solved], .5)} |",
               f"| Largest search memory (MiB) | {max((r['peak_memory'] or 0) for r in rows) / 2**20:.0f} |",

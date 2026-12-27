@@ -248,7 +248,7 @@ int main(int argc, char** argv) {
     for (int i = 1; i + 1 < argc; i += 2) opt[std::string(argv[i]).substr(2)] = argv[i + 1];
     auto geti = [&](const char* k, long d) { return opt.contains(k) ? std::stol(opt[k]) : d; };
     const int W = int(geti("width", 4096)), slots = int(geti("slots", std::max(1L, (1L << 20) / W)));
-    const int maxDepth = int(geti("depth", 90)), patience = int(geti("patience", 12)), endDepth = int(geti("end-depth", 260)), endPatience = int(geti("end-patience", 45));
+    const int maxDepth = int(geti("depth", 90)), patience = int(geti("patience", 8)), endDepth = int(geti("end-depth", 260)), endPatience = int(geti("end-patience", 45));
     const double memLimit = 13.0 * (1ull << 30);
     auto weights = opt.contains("weights") ? spider::loadWeights(opt["weights"]) : spider::defaultWeights();
     auto tables = spider::expandWeights(weights);
