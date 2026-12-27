@@ -8,7 +8,7 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
-from spiderlab import db, stats, verify  # noqa: E402
+from spiderlab import checkloss, db, stats, verify  # noqa: E402
 
 SPIDER = str(ROOT / "build/spider")
 R = verify.R
@@ -115,6 +115,31 @@ class Tests(unittest.TestCase):
                 with self.assertRaises(sqlite3.IntegrityError):
                     con.execute(q)
             con.close()
+
+    LOST_459237 = "6C4S2D6D5D2C3H4S8S9SQCQS8C4D2HQD9C2C8H2S6C8HJCKH3C5S3CQSJHKCQH5C7H9D9D3D8C2D2H5CJC4DADTD2S7DKDKCTC6DKD7HAHAS3DQD7S4HTS7S3SQCAC6STCAC7D5HKSJHQH5H6H9H5DJS7CJD7CTHAD4H9HTHAS6S3SJS9CKSTS4C8D8SAHTD5S8DKH9S6H3H4CJD"
+    LOST_813942 = "THTD7S2D9D4H8D6C8C3C4C5D2H8C8H6DJHJDTC2CTS4DAC2S2S3D8D5DAH5C3D2DQH8STCAD8S8H4H3HQS2C6S5H4CKD6HTD7D5CKCKSQH3S5SAS5HAD7CAS9C9C5SQCKHKC7CAHQDJS7HQSQDAC7H9H4S4D4S9HJC2HJC9S6HTSTHKS6S6CKH7DJH3H9DJD3SJS9S6D7SQC3CKD"
+
+    def test_loss_by_enumeration(self):
+        for deck in (self.LOST_459237, self.LOST_813942):
+            self.assertFalse(verify.structural_loss(deck))  # needs the enumeration
+            self.assertTrue(checkloss.check(deck, log=lambda *a, **k: None).startswith("LOST"))
+
+    def test_enumeration_never_condemns_a_deal_that_opens(self):
+        for i in range(12):
+            self.assertTrue(checkloss.check(verify.generate("dev", i), log=lambda *a, **k: None).startswith("EVENT"))
+
+    def test_two_versions_of_the_structural_rule_agree(self):
+        rng, lost = random.Random(1), 0
+        decks = [l.split()[2] for l in open(ROOT / "reports/shuffle/xo.txt") if l.startswith("structural")][:40]
+        for d in decks * 3:
+            c = [d[i:i + 2] for i in range(0, 208, 2)]
+            for _ in range(rng.randint(0, 4)):
+                i, j = rng.randrange(104), rng.randrange(104)
+                c[i], c[j] = c[j], c[i]
+            x = checkloss.stuck(*checkloss.parse("".join(c)))
+            self.assertEqual(x, verify.structural_loss("".join(c)))
+            lost += x
+        self.assertTrue(20 < lost < 120)
 
 
 if __name__ == "__main__":

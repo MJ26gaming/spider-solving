@@ -65,12 +65,34 @@ run; both are tested with necessary conditions only, and either one ends the att
 **Status.** Written argument, not machine-checked. Every position of 9,551 completely decided small games (44.4M positions) was compared with backward reachability: 6.40M condemned, 62,943 of them by
 this rule alone, none wrongly. A further 5,808 games were too large and are excluded. No position on 20,279 winning lines is condemned. Mutation tests: `audit/mutate.py chain`.
 
-**Strength.** It condemns no initial deal among 1,000,000 random ones beyond the structural losses (491,985 of these hit the limit of 3,000 abstract states and are undecided).
+**Strength.** As a bound it is stronger: run with only k stock rows, it proves that no event happens before deal k + 1. On all 999,831 first-run wins of the primary study this bound (3,000 states) never exceeds the
+stage at which the winning line really opened a column; it is above zero in 251,987 of them.
+
+As a loss proof it condemns no initial deal among 1,000,000 random ones beyond the structural losses (491,985 of these hit the limit of 3,000 abstract states and are undecided).
 
 ## Hybrid search (`--algo proof`)
 
 Exhaustive search that does not expand positions condemned by either certificate. In tests on reduced games (four and five ranks, up to two stock
 deals) it always agreed with unpruned search. It has not yet closed any full-size deal that the structural certificate alone cannot.
+
+## Enumeration to the first event
+
+`tools/enumerate.cpp`; independent checker `python/spiderlab/checkloss.py`.
+
+**Claim.** Let E be the set of positions reachable by legal play without passing an event. If no legal move from E causes an event, no event is ever possible, so no run is ever completed and
+the deal is lost. A win needs eight runs, and the first of them would itself be an event, so winning "during" the move that first empties a column is covered: that move is the event.
+Automatic removal of a run is part of the move that completes it, also inside a stock deal; both programs test for it after every card of a deal.
+
+**Method.** Walk E one stock stage at a time, generating every legal move. Drop a position only if the structural rule proves that no event can follow it; its successors then cannot matter either.
+Kept positions are compared byte for byte. The capacity and chain rules are not used in the recorded proofs, so these rest on one written lemma (the structural rule applied to a position) plus plain enumeration.
+
+**Why it succeeds where earlier attempts failed.** Two things explode: positions within a stage, and stages. In a deal that is really lost by lack of a column, the stock rows kill
+almost every branch: in 813942 only 975, 1,047, 5,004, 972 and finally 0 positions survive the five deals. A search that is not told this wanders through tens of millions of doomed positions.
+
+**What it cannot do.** It says nothing about deals where some line does empty a column and still loses. That needs an argument about play after the first event.
+
+**Status.** The checker shares no code with the C++ programs: own parser, move generator, position set, order of search and version of the structural rule. It confirms every loss listed in
+`reports/phase3/`. Controls: `tests/test_python.py` and the phase report.
 
 ## Exhaustive search
 
@@ -86,11 +108,12 @@ fingerprints. All of these return UNKNOWN.
 
 ## Three kinds of evidence
 
-| | Structural | Capacity | Chain | Exhaustive |
-|---|---|---|---|---|
-| Written mathematical argument | yes | yes | yes | not needed |
-| Compared with brute force on small games | yes | yes | yes | reference engine |
-| Certificate checked by an independent program | yes (set M, Python) | no | no | second enumeration, small cases only |
-| Formal, machine-checked proof | no | no | no | no |
+| | Structural | Enumeration to first event | Capacity | Chain | Exhaustive |
+|---|---|---|---|---|---|
+| Written mathematical argument | yes | yes (short) | yes | yes | not needed |
+| Compared with brute force on small games | yes | through the structural rule | yes | yes | reference engine |
+| Compared with real wins at full size | no position on 20,279 lines condemned | see phase report | same lines | same lines; its stage bound holds on 999,831 more | |
+| Confirmed by an independent program | yes (set M, Python) | yes (Python) | no | no | second enumeration, small cases only |
+| Formal, machine-checked proof | no | no | no | no | no |
 
-Not reaching an empty column in a search is none of these. The deals 7539, 2464 and 1832, which no beam had ever opened, do have lines that empty a column (`audit/twophase.cpp`).
+Not reaching an empty column in a search is none of these. No beam ever opened a column in 7539, 2464, 2309 or validation 1832. All four can open one, and 7539 and 1832 have since been won.

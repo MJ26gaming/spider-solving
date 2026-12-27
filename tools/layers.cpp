@@ -1,5 +1,5 @@
 // Exact stage-by-stage enumeration up to the first event (empty column or completed run), pruned by the impossibility rules.
-// layers MAXSTATES THREADS CHAINLIMIT < lines "id deck".  Verdicts: LOST (proof), EVENT (a real line reaches an event), LIMIT (nothing known).
+// layers MAXSTATES THREADS CHAINLIMIT [CAPACITYLIMIT=200] < lines "id deck".  Verdicts: LOST (proof), EVENT (a real line reaches an event), LIMIT (nothing known).
 #include <atomic>
 #include <chrono>
 #include <iostream>
@@ -22,8 +22,8 @@ struct Set {
     std::vector<std::unordered_set<Packed, PHash>> part{N}; std::unique_ptr<std::mutex[]> mu{new std::mutex[N]};
     bool add(const Packed& p) { const auto h = PHash{}(p) >> 54; std::lock_guard g(mu[h]); return part[h].insert(p).second; }
 };
-int main(int, char** a) {
-    const std::size_t limit = std::size_t(atoll(a[1])); const int T = atoi(a[2]); const std::size_t cl = std::size_t(atoll(a[3]));
+int main(int argc, char** a) {
+    const std::size_t limit = std::size_t(atoll(a[1])); const int T = atoi(a[2]); const std::size_t cl = std::size_t(atoll(a[3])), cap = argc > 4 ? std::size_t(atoll(a[4])) : 200;
     std::string id, d;
     while (std::cin >> id >> d) {
         const auto t0 = std::chrono::steady_clock::now();
@@ -45,7 +45,7 @@ int main(int, char** a) {
                         const Card* col[10]; int len[10];
                         for (int c = 0; c < 10; ++c) { col[c] = b->card[c]; len[c] = b->len[c]; }
                         const Card* stk = p.stock.data() + b->dealt * 10; const int rows = b->dealsLeft();
-                        return provablyStuck<10, 13>(col, len, stk, rows) || capacityProof<10, 13>(col, len, stk, rows, 200).unwinnable || (cl && chainProof<10, 13>(col, len, stk, rows, cl).unwinnable);
+                        return provablyStuck<10, 13>(col, len, stk, rows) || (cap && capacityProof<10, 13>(col, len, stk, rows, cap).unwinnable) || (cl && chainProof<10, 13>(col, len, stk, rows, cl).unwinnable);
                     };
                     for (std::size_t i; (i = at.fetch_add(64)) < frontier.size() && !event && !full;) for (std::size_t j = i; j < std::min(i + 64, frontier.size()); ++j) {
                         b->load(frontier[j]);

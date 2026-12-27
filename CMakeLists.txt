@@ -55,7 +55,7 @@ endif()
 add_executable(audit_rules EXCLUDE_FROM_ALL audit/audit.cpp)
 target_link_libraries(audit_rules spidercore Threads::Threads)
 
-foreach(t archive twophase firstempty layers scan2 chain_try)
+foreach(t archive twophase firstempty layers scan2 chain_try explain enumerate)
   add_executable(${t} tools/${t}.cpp)
   target_link_libraries(${t} spidercore spiderverify Threads::Threads)
 endforeach()
