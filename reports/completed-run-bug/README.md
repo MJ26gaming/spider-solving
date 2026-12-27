@@ -38,6 +38,7 @@ A comment in the code said that runs were "not tracked here". It was found when 
 
 - **Second invariant, proposed by a reviewer: for every suit and rank, tableau + stock + completed runs of the suit = 2.** It finds a substituted or duplicated card that leaves the total at 104. Always checked in `Board::position`, `Position::parse`, `solve`, at GPU upload and for every state the GPU keeps (cost 0.3%, `--census 0` switches it off).
   At every processor load and save only when built with `SPIDER_DIAGNOSTIC`, because it reads all cards there (7 to 16% of the search time); the sanitizer job of the automated tests uses that build. A packed board stores only the number of completed runs, so there the check is: each suit misses the same number of copies of every rank, and these numbers add up to the completed runs. That is equivalent.
+- Second bug, found on 2026-12-27 while comparing methods: after the repair, `tools/archivew.cpp` counted completed runs twice when it filed a milestone line of a beam, and wrote outside an array from five runs on. Two of the 115 runs of a comparison crashed. Repaired and run under address sanitizer. Every published win of that program had been replayed by other programs, and no published pass had crashed (41 of 41 and 129 of 129 deals reported).
 
 ## Tests
 

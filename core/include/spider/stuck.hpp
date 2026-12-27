@@ -12,7 +12,7 @@
 #endif
 namespace spider {
 template <int NC, int NR, int CAP = 112>  // CAP: most cards a column can hold after all deals
-SPIDER_HD bool provablyStuck(const Card* const* column, const int* length, const Card* stock, int rows, bool (*movable)[CAP] = nullptr, int* firstStage = nullptr) {
+SPIDER_HD bool provablyStuck(const Card* const* column, const int* length, const Card* stock, int rows, bool (*movable)[CAP] = nullptr, int* firstStage = nullptr, const std::uint8_t* hidden = nullptr) {  // hidden: face-down cards per column; if given, the order rule (docs/proofs.md) is used too
     Card card[NC][CAP];
     bool own[NC][CAP] = {};
     auto moved = movable ? movable : own;  // moved[c][i]: stack card i of column c may have left its place
@@ -27,8 +27,9 @@ SPIDER_HD bool provablyStuck(const Card* const* column, const int* length, const
         if (firstStage) *firstStage = stage;  // if the rule is inconclusive: no event before this many further rows
         if (stage) for (int c = 0; c < NC; ++c) card[c][n[c]++] = stock[(stage - 1) * NC + c];
         // Can unmoved card `a` (stack index ia) lie in a suited run above unmoved card x?
-        auto rides = [&](int c, int ia, Card x) {
+        auto rides = [&](int c, int ia, int ix, Card x) {
             const Card a = card[c][ia];
+            if (hidden && ia < length[c] && ix < hidden[c]) return false;  // order rule: x is turned up only after a has left
             if (suitOf(a) != suitOf(x) || rankOf(a) >= rankOf(x)) return false;
             if (rankOf(a) == rankOf(x) - 1) return true;
             if (ia < length[c]) return false;  // already lying directly on x
@@ -44,7 +45,7 @@ SPIDER_HD bool provablyStuck(const Card* const* column, const int* length, const
                 for (int i = n[c] - 1; i >= 0; --i) {
                     if (moved[c][i]) continue;
                     const Card x = card[c][i];
-                    if (above >= 0 && !rides(c, above, x)) break;
+                    if (above >= 0 && !rides(c, above, i, x)) break;
                     if (above < 0) lowest = rankOf(x);
                     if (rankOf(x) == NR) {  // a king stays put, but a run might be completed on it
                         const std::uint32_t need = (1u << lowest) - 2;

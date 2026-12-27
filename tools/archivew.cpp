@@ -93,7 +93,7 @@ int main(int argc, char** a) {
                     std::lock_guard g(mu); ++beams;
                     const auto full = [&](const std::vector<Move>& tail) { std::vector<Move> l; for (auto j = roots[i]; j > 0; j = node[std::size_t(j)].parent) l.push_back(node[std::size_t(j)].m); std::reverse(l.begin(), l.end()); l.insert(l.end(), tail.begin(), tail.end()); return l; };
                     if (const int e = r.stats.maxEmpty; e && !r.stats.emptyLine.empty() && beamEmpty[e].empty()) beamEmpty[e] = full(r.stats.emptyLine);
-                    if (const int n = r.stats.bestDone + node[std::size_t(roots[i])].s.done; r.stats.bestDone && !r.stats.runLine.empty() && beamRun[n].empty()) beamRun[n] = full(r.stats.runLine);
+                    if (const int n = r.stats.bestDone; n > node[std::size_t(roots[i])].s.done && !r.stats.runLine.empty() && beamRun[n].empty()) beamRun[n] = full(r.stats.runLine);
                     best.maxEmpty = std::max(best.maxEmpty, r.stats.maxEmpty); best.leastHidden = std::min(best.leastHidden, r.stats.leastHidden); best.bestDone = std::max(best.bestDone, r.stats.bestDone);
                     if (r.status == Status::SOLVED && !won) {
                         won = true; stop = true;

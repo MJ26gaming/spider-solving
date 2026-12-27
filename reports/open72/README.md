@@ -10,6 +10,18 @@
 **Three deals are proven lost: 300092, 266265 and 990676.** 990676 is the first that can empty a column and still cannot be won (`docs/proofs.md`, listing through events). 266265 follows from the order rule in `docs/proofs.md` applied to its first position (`order_266265.txt`): no column can ever be emptied. The rest of this paragraph is about 300092 (`lost.txt`). No column can ever be emptied and no run completed, so the deal cannot be won and all milestones about empty columns and runs are unreachable. (Whether all its cards can be turned face up is not covered by the proof and stays unknown.) Two programs reached this separately: `tools/firstevent.cpp` (`exact_300092.txt`, support rule on all 18,897,414 positions of the last stage) and `certify/losscheck.c` (`losscheck_300092.txt`, all 288 parts accepted, supply rule). They share the method of listing positions up to the first event, but no code, and use different rules for the last stage.
 Milestones come from different kinds of search with different effort per deal; the counts must not be read as rates.
 
+## Deal 363814: two empty columns against completed runs
+
+The question was whether keeping empty columns, rather than spending them on runs, would help. All 189 distinct positions along the stored lines to one and two empty columns and to one and two runs were continued by GPU beams of width 16,000, under nine sets of evaluation weights (a completed run and an empty column each made cheaper or dearer).
+
+| Weights | Starts that reach 0 / 1 / 2 runs | Won |
+|---|---|---:|
+| Ordinary; empty columns worth 2, 4 or 8 times as much; runs worth twice as much | 92 / 38 / 59 | 0 |
+| Runs worth 0.3 times as much or nothing, with or without dearer empty columns | 92 / 72 / 25 | 0 |
+
+**Dearer empty columns changed nothing, cheaper runs made things worse.** What decides is the position held when the fourth stock row is dealt: from there on, the two-run line gives two runs under the ordinary weights and the two-column line gives one.
+**All these lines are dead ends, provably.** By the support certificate with the order rule (`tools/lineloss.cpp`), the first-column line is lost from move 25 of 35 at the latest, the two-column line from move 37 of 56 and the two-run line from move 68 of 91. A win of this deal, if there is one, must leave these lines earlier. The deal itself is undecided.
+
 ## Chained search on the GPU
 
 Starting positions reached by the archive search on the processor (up to about 1,500 per deal, 75,104 in all) were each continued by a full beam on the GPU.

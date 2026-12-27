@@ -7,6 +7,7 @@
 // 9th argument THROUGH=1: play goes on after an event; only a win stops it (WIN). LOST then means: every line of play ends in positions that the rules condemn or that have no moves. The support rule is also applied inside the last stage.
 // 10th argument MEMO (million entries, roughly 200 MB each; needs THROUGH and ORDER): the support rule is applied to every start of a stage when it is produced, only survivors are stored, and verdicts on abstract states are shared between positions (support_memo.hpp).
 // 11th argument FROM (default 4): with MEMO, starts of earlier stages are not tested.
+// 12th argument START: file written by an earlier run to FOLDER (its uncondemned starts of the last stage); only the last stage is done. The two outputs together are the proof.
 // Verdicts: LOST-NO-EVENT proof that no event is possible; LOST proof that the deal cannot be won; EVENT s with the position; LIMIT s: a block exceeded MAXBLOCK positions or the next stage MAXNEXT; nothing known from there on.
 #include <algorithm>
 #include <atomic>
@@ -16,6 +17,7 @@
 #include <memory>
 #include <mutex>
 #include <random>
+#include <sstream>
 #include <thread>
 #include <unordered_set>
 #include "spider/board.hpp"
@@ -41,7 +43,9 @@ int main(int argc, char** a) {
     while (std::cin >> id >> deck) {
         const auto t0 = std::chrono::steady_clock::now(); const auto p = initialPosition(parseDeck(deck)); std::string verdict; SupportMemo<10, 13> memo(std::max<std::size_t>(cacheSize, 1)); std::atomic<std::size_t> total{0}; std::size_t mayEvent = 0; std::atomic<std::size_t> tested{0}, over{0};
         std::vector<std::string> layer; { B b; b.init(p.stock, none); b.load(p); Packed s; b.saveCanonical(s); layer.push_back(shrink(s)); }
-        for (int stage = 0; stage <= 5 && verdict.empty(); ++stage) {
+        int first = 0; if (argc > 12) { layer.clear(); first = 5; std::ifstream f(a[12]); std::string w, d2, l; f >> w >> d2; if (d2 != deck) return 3; std::getline(f, l); std::getline(f, l);
+            while (std::getline(f, l)) { std::string x(20, 0), cards; int c = 0; std::istringstream in(l); for (std::string col; std::getline(in, col, '/'); ++c) { const auto bar = col.find('|'); x[std::size_t(10 + c)] = char(std::stoi(col.substr(0, bar))); x[std::size_t(c)] = char((col.size() - bar - 1) / 2); for (std::size_t k = bar + 1; k + 1 < col.size(); k += 2) cards.push_back(char(parseCard(col.substr(k, 2)))); } layer.push_back(x + cards); } }
+        for (int stage = first; stage <= 5 && verdict.empty(); ++stage) {
             if (cacheSize && stage) {} else if (support && stage) {
                 std::atomic<std::size_t> i{0}, lost{0}, limit{0}, states{0}, ev{0}; const std::size_t before = layer.size(); std::vector<char> gone(before);
                 { std::vector<std::jthread> pool; for (int k = 0; k < T; ++k) pool.emplace_back([&] { for (std::size_t j; (j = i++) < before;) {
@@ -54,7 +58,7 @@ int main(int argc, char** a) {
                 if (layer.empty()) { verdict = sampled ? "ESTIMATE no survivors in the sample" : mayEvent || through ? "LOST" : "LOST-NO-EVENT"; break; }
             }
             if (cacheSize && stage == 5) {  // last stage: one set of positions for all threads, so that nothing is walked twice. At most MAXBLOCK positions.
-                constexpr int M = 1024; std::vector<std::unordered_set<std::string, Hash>> seen(M); std::vector<std::mutex> lock(M); std::mutex mu; std::vector<const std::string*> todo; std::atomic<std::size_t> count{0}, cut{0}, over5{0}; std::atomic<int> stop{0}, idle{0}; std::string where;
+                constexpr int M = 1024; std::vector<std::unordered_set<std::string, Hash>> seen(M); std::vector<std::mutex> lock(M); std::mutex mu; std::vector<const std::string*> todo; std::atomic<std::size_t> count{0}, cut{0}, over5{0}, done5{0}; std::atomic<int> stop{0}, idle{0}; std::string where;
                 const auto add = [&](std::string&& x, std::vector<const std::string*>& mine) { const auto h = Hash{}(x) >> 54; std::lock_guard g(lock[h]); auto [it, f] = seen[h].insert(std::move(x)); if (f) { mine.push_back(&*it); ++count; } };
                 const std::size_t starts = layer.size(); for (auto& x : layer) add(std::string(x), todo);
                 { std::vector<std::jthread> pool; for (int k = 0; k < T; ++k) pool.emplace_back([&] {
@@ -62,7 +66,8 @@ int main(int argc, char** a) {
                     while (!stop) {
                         if (mine.empty()) { std::lock_guard g(mu); if (!todo.empty()) { if (resting) { resting = false; --idle; } const std::size_t n = std::min<std::size_t>(todo.size(), 64); mine.assign(todo.end() - std::ptrdiff_t(n), todo.end()); todo.resize(todo.size() - n); } else { if (!resting) { resting = true; ++idle; } if (idle == T) return; } }
                         if (mine.empty()) { std::this_thread::sleep_for(std::chrono::microseconds(200)); continue; }
-                        if (mine.size() > 4096) { std::lock_guard g(mu); todo.insert(todo.end(), mine.begin(), mine.end() - 64); mine.erase(mine.begin(), mine.end() - 64); }
+                        if (mine.size() > 4096 || (idle && mine.size() > 1)) { std::lock_guard g(mu); const auto half = mine.size() > 4096 ? std::ptrdiff_t(64) : std::ptrdiff_t(mine.size() / 2); todo.insert(todo.end(), mine.begin(), mine.end() - half); mine.erase(mine.begin(), mine.end() - half); }
+                        if (const std::size_t d = ++done5; d % 100000 == 0) std::cerr << "  " + id + " stage 5 handled " + std::to_string(d) + " met " + std::to_string(count) + " condemned " + std::to_string(cut) + " over limit " + std::to_string(over5) + " memo " + std::to_string(memo.size()) + " t=" + std::to_string(std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count()) + "\n";
                         const std::string* x = mine.back(); mine.pop_back(); b->load(grow(*x, 5));
                         if (b->done == 8) { std::lock_guard g(mu); if (!stop.exchange(1)) where = "won position"; break; }
                         const Fate f = memo(*b, long(support), kings); if (f == Fate::LOST) { ++cut; continue; } over5 += f == Fate::UNKNOWN;
