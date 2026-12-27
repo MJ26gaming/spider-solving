@@ -8,8 +8,9 @@
 #include "spider/support.hpp"
 namespace spider {
 struct Closure { bool complete = false, win = false; std::size_t states = 0, stuck = 0, unsupported = 0; int empties = 0, runs = 0, hidden = 99, stage = 0; bool lost() const { return complete && !win; } };
-// limit: most positions kept; support: state limit of the support rule (0: not used). Positions dropped by a rule still count for the milestones.
-inline Closure closure(const Position& p, std::size_t limit, std::size_t support) {
+// rules = false: nothing is dropped, so the answer rests on the move generator and byte comparison alone. limit: most positions kept; support: state limit of the support rule (0: not used). Positions dropped by a rule still count for the milestones.
+// starts: list the play from all of these together; p must then be the original deal.
+inline Closure closure(const Position& p, std::size_t limit, std::size_t support, bool rules = true, const std::vector<Packed>* starts = nullptr) {
     static const EvalTables none = expandWeights(Weights{});
     thread_local auto b = std::make_unique<Board<>>(); thread_local std::vector<Packed> st; thread_local std::vector<std::uint32_t> table;
     b->init(p.stock, none); b->load(p); st.clear(); table.assign(1024, 0);
@@ -22,13 +23,14 @@ inline Closure closure(const Position& p, std::size_t limit, std::size_t support
         st.push_back(s); table[j] = std::uint32_t(st.size());
         if (st.size() * 2 > table.size()) { table.assign(table.size() * 2, 0); for (std::uint32_t i = 0; i < st.size(); ++i) { std::size_t q = hashOf(st[i]) & (table.size() - 1); while (table[q]) q = (q + 1) & (table.size() - 1); table[q] = i + 1; } }
     };
-    visit(); Move mv[Board<>::kMaxMoves + 1]; Undo u;
+    if (starts) for (const auto& s : *starts) { b->load(s); visit(); } else visit();
+    Move mv[Board<>::kMaxMoves + 1]; Undo u;
     for (std::size_t i = 0; i < st.size() && !r.win; ++i) {
         r.states = st.size(); if (st.size() > limit) return r;
         b->load(Packed(st[i])); const Card* col[10]; int len[10], e = 0; for (int c = 0; c < 10; ++c) { col[c] = b->card[c]; len[c] = b->len[c]; e += !len[c]; }
         r.empties = std::max(r.empties, e); r.runs = std::max(r.runs, int(b->done)); r.hidden = std::min(r.hidden, b->hiddenTotal()); r.stage = std::max(r.stage, int(b->dealt));
         const Card* stk = p.stock.data() + b->dealt * 10;
-        if (!e && provablyStuck<10, 13>(col, len, stk, b->dealsLeft())) { ++r.stuck; continue; }
+        if (rules && !e && provablyStuck<10, 13>(col, len, stk, b->dealsLeft())) { ++r.stuck; continue; }
         if (support && supportProof<10, 13>(col, len, stk, b->dealsLeft(), support).lost) { ++r.unsupported; continue; }
         int n = b->moves(mv, true); if (b->canDeal()) mv[n++] = Move::deal();
         for (int m = 0; m < n; ++m) { b->make(mv[m], u); visit(); b->unmake(u); }
