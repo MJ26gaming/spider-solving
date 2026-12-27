@@ -70,14 +70,28 @@ def structural_loss(deck):
     c = [(R.index(deck[i]) + 1, deck[i + 1]) for i in range(0, 208, 2)]
     column = [i % 10 if i < 54 else (i - 54) % 10 for i in range(104)]
     moved = set()
+
+    def tail(i, above):
+        """Ranks a suited run based on unmoved card i must take from movable cards, or None if impossible."""
+        chain = [i] + [j for j in above[i] if j not in moved]
+        gaps = set()
+        for a, b in zip(chain, chain[1:]):
+            if c[a][1] != c[b][1] or c[b][0] >= c[a][0] or (b < 54 and c[b][0] != c[a][0] - 1):
+                return None
+            gaps |= set(range(c[b][0] + 1, c[a][0]))
+        return gaps, set(range(1, c[chain[-1]][0]))
+
+    def mobile(suit):
+        return {c[j][0] for j in moved if c[j][1] == suit}
+
     for size in range(54, 105, 10):
         above = {i: [j for j in range(i + 1, size) if column[j] == column[i]] for i in range(size)}
         while True:
             reach = {c[i][0] for i in range(size) if i in moved or all(j in moved for j in above[i])}
             new = set()
             for i in set(range(size)) - moved:
-                free = all(j in moved or (c[j][1] == c[i][1] and c[j][0] < c[i][0]) for j in above[i])
-                if free and c[i][0] + 1 in reach:
+                t = tail(i, above)
+                if t and t[0] <= mobile(c[i][1]) and c[i][0] + 1 in reach:
                     new |= {i, *above[i]}
             if new <= moved:
                 break
@@ -85,9 +99,8 @@ def structural_loss(deck):
         if any(all(i in moved for i in range(size) if column[i] == k) for k in range(10)):
             return False
         for i in range(size):
-            if c[i][0] == 13:
-                own = {j for j in above[i] if c[j][1] == c[i][1] and c[j][0] < 13}
-                if all(j in moved or j in own for j in above[i]):
-                    if {c[j][0] for j in own | {m for m in moved if c[m][1] == c[i][1]}} >= set(range(1, 13)):
-                        return False
+            if c[i][0] == 13 and i not in moved:
+                t = tail(i, above)
+                if t and t[0] | t[1] <= mobile(c[i][1]):
+                    return False
     return True

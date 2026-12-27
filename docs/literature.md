@@ -32,7 +32,7 @@ means the claim comes from a search engine's digest and has not been checked.
   independent confirmation.
 - They state it is very likely that almost all unresolved Spider instances are winnable, but do not prove it.
 - Related single-deck results: Spiderette 99.620% +/- 0.018%, Will o' the Wisp 99.9240% +/- 0.0027%,
-  Simple Simon solved to within a few parts in 10^5.
+  Simple Simon 974,476 of 1,000,000 won with 57 unresolved.
 
 So before this project the evidence was: one fixed set of 32,000 LCG deals with heavy per-deal effort, and
 one independent random sample that establishes only about 97%. ">99.9% of random deals" was plausible but

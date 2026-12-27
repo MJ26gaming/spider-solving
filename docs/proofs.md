@@ -8,13 +8,15 @@ its original stack position before an event. For stock stage s = 0..5, with stag
 stock cards on it), repeat until nothing changes:
 
 - *Reachable destinations*: every card in `M` (it might be anywhere), and every card whose stack-mates above it are all in `M`.
-- A card `x` can start a move if every card above it in its stack is in `M`, or has the same suit and lower rank
-  (it might travel with `x`). If a reachable destination of rank `x + 1` exists, `x` and everything above it join `M`.
+- A card `x` can start a move if the cards above it that are not in `M` could lie on it as one suited run. Such a card was
+  never moved, so if it was dealt in the tableau it still lies on the card it was dealt on, which must be the next higher of its suit.
+  If it is a stock card, missing ranks between it and the next unmoved card below may be filled by cards of `M` of that suit.
+  If a reachable destination of rank `x + 1` exists, `x` and everything above it join `M`.
 
 `M` persists from stage to stage. Each rule only ever ignores constraints (who occupies which destination, covering by stock
 cards, ordering), so by induction on moves `M` contains every card that really can move before an event. An event is
-*possible* at stage s if some column's whole stack is in `M`, or if for some king everything above it is in `M` or of its suit and all
-twelve lower ranks of that suit are in `M` or above it in its stack. If no event is possible at any stage, no run is ever
+*possible* at stage s if some column's whole stack is in `M`, or if for some king the unmoved cards above it could form one
+suited run on it, as above, and every other lower rank of that suit is in `M`. If no event is possible at any stage, no run is ever
 completed, so the deal cannot be won.
 
 The certificate is the set `M`. It is found in C++ (`core/src/structural.cpp`) and recomputed by a separately written naive

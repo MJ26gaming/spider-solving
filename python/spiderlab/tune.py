@@ -38,6 +38,7 @@ def main():
     ap.add_argument("--start", type=int, default=0, help="first training index")
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--spider", default=str(ROOT / "build/spider"))
+    ap.add_argument("--gpu", help="path of gpubeam; evaluate on the GPU instead")
     a = ap.parse_args()
     rng = np.random.default_rng(a.seed)
     base = read(a.init)
@@ -47,6 +48,12 @@ def main():
 
     def rate(x, start):
         write(tmp, base + scale * x)
+        if a.gpu:
+            deals = subprocess.run([a.spider, "generate", "--dataset", "train", "--start", str(start), "--count", str(a.deals)],
+                                   capture_output=True, text=True, check=True).stdout
+            err = subprocess.run([a.gpu, "--width", str(a.width), "--slots", str(a.deals), "--weights", str(tmp)], input=deals,
+                                 capture_output=True, text=True, check=True).stderr
+            return float(re.search(r"rate=([\d.]+)", err)[1])
         out = subprocess.run([a.spider, "bench", "--dataset", "train", "--start", str(start), "--count", str(a.deals),
                               "--threads", str(a.threads), "--algo", "beam", "--width", str(a.width), "--seconds", "20",
                               "--weights", str(tmp)], capture_output=True, text=True, check=True).stdout
