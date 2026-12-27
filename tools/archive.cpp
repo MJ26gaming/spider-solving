@@ -1,6 +1,6 @@
 // Archive search for deals that defeat the beam: archive SECONDS BEAMWIDTH THREADS [K] [MAXNODES] < "id deck"
 // Positions are filed in cells (stock stage, hidden cards left, empty columns, completed runs), at most K per rank signature. Expansion picks cells at random and
-// prefers tidy positions; in turns, ordinary beams try to win from positions sampled from cells reached after the first emptied column.
+// prefers tidy positions, or positions with one column nearly cleared; positions proven stuck are dropped. In turns, ordinary beams try to win from positions sampled from cells reached after the first emptied column.
 #include <algorithm>
 #include <atomic>
 #include <chrono>
@@ -16,11 +16,12 @@
 #include "spider/board.hpp"
 #include "spider/reference.hpp"
 #include "spider/search.hpp"
+#include "spider/stuck.hpp"
 #include "spider/verifier.hpp"
 using namespace spider;
 static const EvalTables kNoWeights = expandWeights(Weights{});
-struct Node { Packed s; std::int32_t parent; Move m; bool tried = false; };
-struct Cell { std::map<int, std::vector<std::int32_t>> open; std::vector<std::int32_t> all; long picks = 0; };
+struct Node { Packed s; std::int32_t parent; Move m; bool tried = false, expanded = false; };
+struct Cell { std::map<int, std::vector<std::int32_t>> open[2]; long left = 0; std::vector<std::int32_t> all; long picks = 0; };
 int main(int argc, char** a) {
     const double secs = atof(a[1]); const int width = atoi(a[2]), threads = atoi(a[3]), K = argc > 4 ? atoi(a[4]) : 2; const std::size_t maxNodes = argc > 5 ? std::size_t(atoll(a[5])) : 20000000;
     std::string id, d;
@@ -30,24 +31,29 @@ int main(int argc, char** a) {
         const auto p = initialPosition(parseDeck(d));
         auto b = std::make_unique<Board<>>(); b->init(p.stock, kNoWeights); b->load(p);
         std::vector<Node> node; std::unordered_set<std::uint64_t> seen; std::unordered_map<std::uint64_t, int> per; std::map<std::uint32_t, Cell> cells;
-        int maxEmpty = 0, leastHidden = 99, maxRuns = 0, firstEvent = -1; std::size_t perStage[6] = {};
+        int maxEmpty = 0, leastHidden = 99, maxRuns = 0, firstEvent = -1; std::size_t perStage[6] = {}, stuck = 0;
         const auto visit = [&](std::int32_t parent, Move m) {
             Packed s; b->save(s);
             std::uint64_t h = 0; { std::uint64_t w[16]; std::memcpy(w, &s, 128); for (auto x : w) h = mix64(h ^ x) + 0x9e37; }
             if (!seen.insert(h).second) return;
-            std::uint64_t sig = b->dealt + 8 * b->done; int seg = 0, hid = 0, empty = 0;
+            std::uint64_t sig = b->dealt + 8 * b->done; int seg = 0, hid = 0, empty = 0, low = 99;
             for (int c = 0; c < 10; ++c) {
                 const int t = b->hidden[c], n = b->len[c]; hid += t; empty += !n;
                 int e = n; while (e - 1 > t && rankOf(b->card[c][e - 2]) == rankOf(b->card[c][e - 1]) + 1) --e;
                 std::uint64_t q = std::uint64_t(t + 64); for (int i = t; i < e; ++i) q = mix64(q ^ std::uint64_t(rankOf(b->card[c][i])));
                 sig = b->dealsLeft() ? mix64(sig ^ q) : sig + mix64(q);  // column order is irrelevant once the stock is gone
-                for (int i = t; i < n; ++i) seg += i == t || b->card[c][i - 1] != b->card[c][i] + 1;
+                int own = 5 * t; for (int i = t; i < n; ++i) { const bool br = i == t || b->card[c][i - 1] != b->card[c][i] + 1; seg += br; own += 3 * br; }
+                if (n && !(n == 1 && rankOf(b->card[c][0]) == 13)) low = std::min(low, own);
             }
             if (++per[sig] > K) return;
+            if (!empty) {
+                const Card* col[10]; int len[10]; for (int c = 0; c < 10; ++c) { col[c] = b->card[c]; len[c] = b->len[c]; }
+                if (provablyStuck<10, 13>(col, len, p.stock.data() + b->dealt * 10, b->dealsLeft())) { ++stuck; return; }
+            }
             ++perStage[b->dealt]; maxEmpty = std::max(maxEmpty, empty); leastHidden = std::min(leastHidden, hid); maxRuns = std::max(maxRuns, int(b->done));
             if (firstEvent < 0 && (empty || b->done)) firstEvent = b->dealt;
             auto& cell = cells[std::uint32_t(b->dealt << 16 | hid << 8 | empty << 4 | b->done)];
-            cell.open[seg].push_back(std::int32_t(node.size())); cell.all.push_back(std::int32_t(node.size()));
+            cell.open[0][seg].push_back(std::int32_t(node.size())); cell.open[1][low * 4 + seg].push_back(std::int32_t(node.size())); ++cell.left; cell.all.push_back(std::int32_t(node.size()));
             node.push_back({s, parent, m});
         };
         visit(-1, {});
@@ -56,11 +62,14 @@ int main(int argc, char** a) {
             for (int round = 0; round < 400 && node.size() < maxNodes; ++round) {
                 // choose a cell: the least picked of a few random open ones
                 Cell* pick = nullptr;
-                for (int t = 0; t < 6; ++t) { auto it = cells.begin(); std::advance(it, rng() % cells.size()); if (!it->second.open.empty() && (!pick || it->second.picks < pick->picks)) pick = &it->second; }
+                for (int t = 0; t < 6; ++t) { auto it = cells.begin(); std::advance(it, rng() % cells.size()); if (it->second.left && (!pick || it->second.picks < pick->picks)) pick = &it->second; }
                 if (!pick) continue;
                 ++pick->picks;
-                for (int burst = 0; burst < 64 && !pick->open.empty(); ++burst) {
-                    auto it = pick->open.begin(); auto& v = it->second; const std::size_t j = rng() % v.size(); const auto i = v[j]; v[j] = v.back(); v.pop_back(); if (v.empty()) pick->open.erase(it);
+                auto& open = pick->open[rng() & 1];
+                for (int burst = 0; burst < 64 && !open.empty(); ++burst) {
+                    auto it = open.begin(); auto& v = it->second; const std::size_t j = rng() % v.size(); const auto i = v[j]; v[j] = v.back(); v.pop_back(); if (v.empty()) open.erase(it);
+                    if (node[std::size_t(i)].expanded) { --burst; continue; }
+                    node[std::size_t(i)].expanded = true; --pick->left;
                     b->load(Packed(node[std::size_t(i)].s)); Undo u; Move mv[Board<>::kMaxMoves + 1]; int n = b->moves(mv, true); if (b->canDeal()) mv[n++] = Move::deal();
                     for (int m = 0; m < n; ++m) { b->make(mv[m], u); visit(i, mv[m]); b->unmake(u); }
                 }
@@ -90,7 +99,7 @@ int main(int argc, char** a) {
             pool.clear();
         }
         const bool ok = won && verifySolution(d, movesText(line)).ok;
-        std::cout << id << (won ? ok ? " WON" : " INVALID" : " open") << " s=" << el() << " states=" << node.size() << " cells=" << cells.size() << " beams=" << beams << " first-event-stage=" << firstEvent
+        std::cout << id << (won ? ok ? " WON" : " INVALID" : " open") << " s=" << el() << " states=" << node.size() << " stuck=" << stuck << " cells=" << cells.size() << " beams=" << beams << " first-event-stage=" << firstEvent
                   << " max-empty=" << std::max(maxEmpty, best.maxEmpty) << " least-hidden=" << std::min(leastHidden, best.leastHidden) << " max-runs=" << std::max(maxRuns, best.bestDone) << " by-stage=";
         for (auto x : perStage) std::cout << x << ',';
         std::cout << std::endl;
