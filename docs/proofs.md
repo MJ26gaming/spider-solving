@@ -101,6 +101,77 @@ sorting columns once the stock is exhausted, when column identity no longer matt
 deal is unwinnable. Independent evidence is a second enumeration with the reference engine (`spider exhaust`), which
 uses a different representation, move generator and state set.
 
+## Four different statements
+
+Keep these apart; each arrow is used somewhere and holds, and none of the converses does.
+
+| | Statement about a position P |
+|---|---|
+| (a) | no line from P ever empties a column |
+| (b) | no line from P ever completes a suited run |
+| (c) | no line from P ever does either ("no event") |
+| (d) | no line from P wins |
+
+- (c) is (a) and (b) together, by definition.
+- (b) implies (d): a win completes eight runs. (c) implies (b), so (c) implies (d).
+- **(a) alone implies (d) as well**, for a different reason: a win leaves all columns empty.
+- (d) implies none of the others. The constructed deals below reach four empty columns and two runs and are lost.
+- The structural, capacity and chain rules and the enumeration to the first event prove (c). The support rule and `closure` prove (d) only. Reports must say which.
+- All are statements about every line from P. That some reachable position is lost says nothing about the deal: any winnable deal has lost positions.
+
+"No column can be emptied" is therefore proven for the eight research losses, and it is what the methods were able to look for. It is not evidence that all losses are of this kind.
+
+## Support certificate
+
+`core/include/spider/support.hpp`. Works on any position, with or without empty columns, and proves (d).
+
+**Setting.** Call a card *unmoved* if no player move has ever moved it: it lies in its root column, or where its stock row put it. Unmoved cards of a column leave from the top down, since a move takes everything above
+the lowest card moved. All other cards still in play are *moved*.
+
+**Law.** In every position reached, each moved card lies on a card of the next rank or on a floor (the bottom place of a column whose bottom root card has left), and each such place carries at most one card.
+Later stock rows may cover a moved card but do not lift it. A stock card never lies on a floor, because a row is dealt only onto occupied columns.
+
+**Abstract state.** Unmoved root cards per column, unmoved stock cards per column, rows dealt, runs completed per suit. Let A(r) be the number of moved cards of rank r, U(r) the number of unmoved cards of rank r that can carry
+a moved card (the last unmoved root card of a column, and every unmoved stock card), E the number of floors. The law forces
+
+    sum over r of max(0, A(r) - A(r+1) - U(r+1)) <= E      (kings need a floor each).
+
+**Steps.** For each kind of real step the abstraction allows it whenever these necessary conditions hold just after it:
+
+1. *Stock row*: at least as many moved cards as floors (no column may be empty).
+2. *Unmoved cards leave a column*: let z be the lowest of them. They and the moved cards between and above them form one suited run from z down to some t. Just after the move the card t is open and the place under z is open,
+   so the inequality must hold with one place fewer at each. The card under a stock card may be any moved card or the next unmoved one.
+3. *A run is completed*: every rank of the suit is moved or among the cards on top of that column, the king too, and the place under the king is open afterwards. A moved king stands on a floor.
+
+Moves that only rearrange moved cards do not change the abstract state. Every real line therefore has an image. If no state with all runs completed can be reached, the position is lost.
+
+**Tests.** Every position of all 8,109,360 deals of seven tiny games (92.6 million positions) and of random larger ones was compared with the truth: no position from which the game can be won was condemned. The rule caught 86 to 99.7% of the lost positions,
+a quarter of its catches beyond the structural rule. At full size it is much weaker: it ignores suits in chains of moved cards, and with ten columns there is usually room.
+
+## Dead stock: lost deals that reach every milestone
+
+`python/spiderlab/deadstock.py` holds the lemma, its proof and its checker. If the stock has no ace, no stock row holds two adjacent ranks, no stock card lands on the next card of its suit from the row before, and the first row satisfies one more
+condition (c) on suited stretches, then **no move is possible after the first stock row**, so the deal is lost whatever happens before.
+
+A first version of this lemma was wrong. It ignored that a dealt card can land on the next card of its suit and then travel together with it. The milestone search won nine deals it called lost, which is how the error was found. Conditions (b) and (c) repair it.
+
+## A sufficient condition for victory
+
+`core/include/spider/finish.hpp`.
+
+**Theorem.** Let the stock be used up and all cards face up. Suppose every column is a single chain, meaning that each card is one rank below the card under it, in any mix of suits, and at least one column is empty. Then the position can be won.
+
+*Proof.* Let q runs remain, so there are q cards of each rank, and for each suit as many of rank k as of rank k + 1. Claim for k = 1..12: we can reach a position in which every card of rank k is the head of a suited run k, k-1, ..., ace.
+For k = 1 there is nothing to do. Suppose it holds for k. Each card of rank k + 1 either carries one of the q runs or is open. A run that is not on such a card heads its column (all columns are chains); the numbers are equal, so an open card of rank
+k + 1 exists, and the run moves onto it as one unit. This empties a column, never fills one. Now all q cards of rank k + 1 carry a run. If some card x carries a run of the wrong suit then, because the numbers per suit agree, some run of the
+suit of x lies on another card y that it does not match. Three unit moves through the empty column exchange the two runs, after which x is right and no right pair was broken. After at most q - 1 exchanges all agree, which is the claim for k + 1. At k = 12
+the runs lie on kings of their suit, and each is complete and leaves. All columns stay chains throughout and the empty column is empty again after every exchange. QED
+
+**Corollary (positions with breaks).** A chain of m suited pieces can be carried to an open card of the next rank if m <= 2^e, and to an empty column if m <= 2^(e-1), with e empty columns. So if repeatedly carrying the last chain of a column
+leads to the form of the theorem, the position is won. The program `Finisher::finish` does this greedily; success is a proof with an explicit line, failure means nothing.
+
+**Tests.** 350,000 random positions of the theorem's form: all won by the construction, replayed by the reference engine. Lines completed by the finisher are replayed from the initial deal by the verifier.
+
 ## What is never a proof
 
 Time-outs, node or memory limits, empty beams, exhausted DFS (its visited table is lossy) and any search using 64-bit

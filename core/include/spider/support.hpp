@@ -13,11 +13,13 @@ struct SupportResult { bool lost = false, limit = false; std::size_t states = 0;
 
 template <int NC, int NR>
 class Support {
+public:
     struct S {
         std::uint8_t h[NC] = {}, m[NC] = {}, stage = 0, comp[4] = {};  // h: unmoved root cards; m: unmoved stock cards, bit = row
         bool operator==(const S& o) const { return !std::memcmp(this, &o, sizeof(S)); }
     };
     struct H { std::size_t operator()(const S& s) const { const auto* p = reinterpret_cast<const std::uint8_t*>(&s); std::uint64_t h = 1469598103934665603ull; for (std::size_t i = 0; i < sizeof(S); ++i) h = (h ^ p[i]) * 1099511628211ull; return h ^ h >> 29; } };
+private:
     const Card* const* col; const Card* stock; int rows; int rootCount[4][16] = {}, need[4] = {};
     int act[4][16], A[16], U[16], free_ = 0;
 
@@ -50,15 +52,23 @@ public:
         for (int u = 0; u < 4; ++u) need[u] = rootCount[u][NR];
         for (int i = 0; i < rows * NC; ++i) if (rankOf(stock[i]) == NR) ++need[suitOf(stock[i])];
     }
+    const S& start() const { return root; }
     SupportResult run(std::size_t limit) {
         SupportResult r; std::unordered_set<S, H> seen; std::vector<S> todo;
         const auto push = [&](const S& s) { if (seen.insert(s).second) todo.push_back(s); };
         push(root);
         while (!todo.empty()) {
             const S s = todo.back(); todo.pop_back();
-            counts(s);
-            if (s.stage == rows && std::equal(need, need + 4, s.comp)) { r.states = seen.size(); return r; }  // cannot be excluded
             if (seen.size() > limit) { r.limit = true; r.states = seen.size(); return r; }
+            if (expand(s, push)) { r.states = seen.size(); return r; }  // a win cannot be excluded
+        }
+        r.lost = true; r.states = seen.size();
+        return r;
+    }
+    // Calls push for every successor of s; true if s is a won state. Every step deals a row, frees cards or completes a run, so the graph has no cycles.
+    template <class Push> bool expand(const S& s, Push&& push) {
+            counts(s);
+            if (s.stage == rows && std::equal(need, need + 4, s.comp)) return true;
             // Stock row. Every cleared column must hold a moved card.
             if (s.stage < rows) {
                 int moved = 0; for (int k = 1; k <= NR; ++k) moved += A[k];
@@ -113,9 +123,7 @@ public:
                 S n = s; ++n.comp[u]; if (floors() <= free_ - 1) push(n);
                 for (int k = 1; k <= NR; ++k) { ++act[u][k]; ++A[k]; }
             }
-        }
-        r.lost = true; r.states = seen.size();
-        return r;
+            return false;
     }
 private:
     S root;
