@@ -81,3 +81,14 @@ Larger duplicate tables remove crowding but win nothing. `reports/gpu-profile/`.
 **Archive variants, 60 s per deal on the 72 open deals.** Filing by rank pattern: 4 wins. By suits, by hidden cards and key cards, coarse, any of the four, or rank pattern with a bias to advanced positions: none. Longer second pass of the first, 120 s: none.
 
 **Memory limit reached.** Side jobs filled the 24 GiB project limit and the kernel stopped several of them; the replication was not affected. Side jobs now have their own lower limit.
+
+**Archive with the support rule as a filter** (`tools/archive4.cpp`), 120 s per deal on 68 open deals: 1 win, 534804. All archive passes of this phase, by nominal time:
+
+| Pass | CPU hours | Wins | Wins per CPU hour |
+|---|---:|---:|---:|
+| Rank pattern, 60 s, 72 deals | 1.2 | 4 | 3.3 |
+| Five other measures, 60 s, 72 deals each | 6.0 | 0 | 0 |
+| Rank pattern, 120 s, 68 deals | 2.3 | 0 | 0 |
+| Rank pattern with filter, 120 s, 68 deals | 2.3 | 1 | 0.4 |
+
+Returns are falling. The next method starts GPU beams from archive positions.

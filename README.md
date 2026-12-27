@@ -18,7 +18,7 @@ Every win is a move list checked by separate programs. Every claimed impossibili
 | 95% lower bound for the share of winnable deals | **99.9808%** | |
 | 95% interval (lower side from wins, upper side from proven losses) | 99.9804% to 99.99994% | |
 
-**Exploratory work on the same million deals.** 999,924 won, 8 proven unwinnable, 68 unknown; 95% lower bound 99.9908%. This classifies a sample that was already fixed, so the bound is valid. It says nothing about the strength of the frozen solver.
+**Exploratory work on the same million deals.** 999,925 won, 8 proven unwinnable, 67 unknown; 95% lower bound 99.9909%. This classifies a sample that was already fixed, so the bound is valid. It says nothing about the strength of the frozen solver.
 
 **Unknown means unknown.** Failed searches are not counted as evidence that a deal is lost.
 

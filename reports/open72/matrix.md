@@ -46,7 +46,7 @@
 | 405875 | unknown | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
 | 408177 | 44 | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
 | 446627 | unknown | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
-| 534804 | 41 | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
+| 534804 | 41 | 66 | 156 | 102 | 112 | 164 | 5 | 166 |
 | 592223 | 30 | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
 | 601518 | unknown | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
 | 605170 | unknown | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
@@ -72,4 +72,4 @@
 | 965906 | unknown | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
 | 990676 | unknown | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
 | 996642 | unknown | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
-| **reached** | **32** | **8** | **4** | **5** | **4** | **4** | **72** | **4** |
+| **reached** | **32** | **9** | **5** | **6** | **5** | **5** | **72** | **5** |
