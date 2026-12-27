@@ -7,7 +7,7 @@
 - `witnesses.csv`: those lines with their decks. Each was replayed by `python/spiderlab/milestones.py`, which shares no code with the searches.
 - `open72.txt`: the 72 deals. `open_c.txt`: those still undecided after the archive passes. `open_now.txt`: those undecided now (written by `tools/update_counts.py`). `e3/`: the two three-empty positions. `runs/`: raw output of each pass.
 
-**One deal is proven lost: 300092** (`lost.txt`). No column can ever be emptied and no run completed, so the deal cannot be won and all milestones about empty columns and runs are unreachable. (Whether all its cards can be turned face up is not covered by the proof and stays unknown.) Two programs reached this separately: `tools/firstevent.cpp` (`exact_300092.txt`, support rule on all 18,897,414 positions of the last stage) and `certify/losscheck.c` (`losscheck_300092.txt`, all 288 parts accepted, supply rule). They share the method of listing positions up to the first event, but no code, and use different rules for the last stage.
+**Two deals are proven lost: 300092 and 266265.** 266265 follows from the order rule in `docs/proofs.md` applied to its first position (`order_266265.txt`): no column can ever be emptied. The rest of this paragraph is about 300092 (`lost.txt`). No column can ever be emptied and no run completed, so the deal cannot be won and all milestones about empty columns and runs are unreachable. (Whether all its cards can be turned face up is not covered by the proof and stays unknown.) Two programs reached this separately: `tools/firstevent.cpp` (`exact_300092.txt`, support rule on all 18,897,414 positions of the last stage) and `certify/losscheck.c` (`losscheck_300092.txt`, all 288 parts accepted, supply rule). They share the method of listing positions up to the first event, but no code, and use different rules for the last stage.
 Milestones come from different kinds of search with different effort per deal; the counts must not be read as rates.
 
 ## Chained search on the GPU
@@ -36,7 +36,7 @@ Later passes with the same method, from lines stored in the meantime (from the t
 | 60,000 | 125 | 10 s | none |
 | 60,000 | 557, from the repaired archive search and the first row on | 62 s | none |
 
-The repaired archive search itself (`runs/archive_fixed.txt`, 41 deals, 120 s each) won none. Both methods have stopped yielding on the 29 deals still open.
+The repaired archive search itself (`runs/archive_fixed.txt`, 41 deals, 120 s each) won none. Both methods have stopped yielding on the deals still open.
 
 **The first two tables: 26 deals in about 0.7 GPU hours**, not counting the processor time for the starting positions. Lines that reach milestones gave far more wins per start than archive positions in general. All lines were replayed twice (`gpulines.py`, `certify/wincheck.py`). The frozen beam of width 1,000,000 had failed on all of them from the first position.
 

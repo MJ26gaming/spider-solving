@@ -2,6 +2,7 @@
 #include <fstream>
 #include <random>
 #include <set>
+#include "spider/support.hpp"
 #include "spider/exact.hpp"
 #include "spider/reference.hpp"
 #include "spider/verifier.hpp"
@@ -353,6 +354,13 @@ TEST(Conservation, CensusFindsSubstitutions) {  // total right, one card wrong
         EXPECT_THROW(b->census("test"), std::logic_error); b->card[c][0] = keep; }
     }
     EXPECT_GT(caught, 50);
+}
+TEST(OrderRule, Deal266265AndWinningLines) {
+    const auto condemned = [](const Board<>& b, const std::vector<Card>& stock, bool order) { const Card* c[10]; int n[10]; for (int i = 0; i < 10; ++i) c[i] = b.card[i], n[i] = b.len[i];
+        return Support<10, 13>(c, n, stock.data() + 10 * b.dealt, b.dealsLeft(), order ? b.hidden : nullptr).stuck(); };
+    auto b = std::make_unique<Board<>>(); { const auto p = initialPosition(parseDeck("2D9DQS4H3HASKS9H8C6S3D3SAD3SQCKHJH3C3H7D8D2S5C3DKD7STS2D4H3C7SQD2HKC6DAHQCTHKS2C5S6C8S6C7H7DJS8CJDTSQH4SJCAC2S7H2C5DTC6H9CKC5D6S9H4C4CQHAS4D8S7C6H8H9SKH4D8HADQD9S8D5HTC5SKDAC5HTDAH9DJCTDJDJHJS7C6DQS2H5C9C4STH")); b->init(p.stock, kNone); b->load(p); EXPECT_TRUE(condemned(*b, p.stock, true)); EXPECT_FALSE(condemned(*b, p.stock, false)); }
+    for (const auto& w : wonGames()) { const auto p = initialPosition(w.deck); b->init(p.stock, kNone); b->load(p); Undo u;
+        for (Move m : w.line) { bool event = b->done; for (int c = 0; c < 10; ++c) event |= !b->len[c]; if (event) break; ASSERT_FALSE(condemned(*b, p.stock, true)); b->make(m, u); } }
 }
 TEST(Solver, ConstructedPositions) {
     // One move from winning.

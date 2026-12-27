@@ -28,6 +28,30 @@ The same argument applies to any position, not only the initial deal, reading "d
 Validation: no published win among plspider's 31,998 games is contradicted; 2,075 reduced games condemned by the Python version were
 all confirmed lost by brute force.
 
+## Order rule
+
+`python/spiderlab/ordercheck.py`; in C++ the optional last argument of `Support` in `core/include/spider/support.hpp`. It sharpens the structural certificate and the support certificate.
+
+The structural certificate lets unmoved tableau cards leave together if they form a suited stretch. For face-down cards that is too generous.
+
+**Lemma.** Let z be a card that is face down now, and let y be the card lying directly on it now. No move ever lifts z together with y while y is still unmoved.
+*Proof.* A move lifts face-up cards only. A face-down card turns up only when it becomes the last card of its column, so y has left it before z is turned up. After that y counts as moved. ∎
+
+So the unmoved cards that leave in one unit contain at most one card that was face down at the start, and then no unmoved tableau card above it. In the first position only the last card of each column is face up, so tableau cards leave **one at a time**.
+If y comes back onto z, it does so as a moved card, and the certificate already gives moved cards full freedom. The induction of the structural certificate therefore goes through with this restriction: M still contains every card that can move before an event. The same holds for the support certificate, step 2 and 3, also after events.
+
+**Deal 266265 of the primary study is lost by this rule**, applied to its first position only. `reports/open72/order_266265.txt` lists every card that might ever move. The core of it: every 3 stays covered, or face down, at every stage, so no 2 can ever move; kings never move before an event. Each column keeps at least one card, and no king can collect its suit, because no 2 is free.
+
+**Tests.**
+
+| Test | Size | Errors |
+|---|---:|---:|
+| First positions of both studies: a won deal condemned | 2,000,000 deals | 0 |
+| Positions on winning lines: condemned | 2,682,378 (15,000 lines) | 0 |
+| Small games solved completely: "cannot be won" or "no event possible" claimed wrongly | 25.3 million positions | 0 |
+
+In the two million first positions the rule condemns seven deals, the structural certificate six; the seventh is 266265. In the small games it condemns 74,518 positions beyond the support certificate, 0.3% of all.
+
 ## Capacity certificate
 
 Refines the above by counting. Before the first event every moved card rests on its own card of the next rank, so at any time the

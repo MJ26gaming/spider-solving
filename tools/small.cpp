@@ -22,7 +22,7 @@ using namespace spider;
 static const EvalTables kNoWeights = expandWeights(Weights{});
 enum { E1, E2, E3, R1, R2, X, XS, S, NM };
 static const char* const kName[NM] = {"E1", "E2", "E3", "R1", "R2", "X", "XS", "S"};
-struct Tally { std::uint64_t games = 0, large = 0, won = 0, reach[NM] = {}, lost[NM] = {}, positions = 0, dead = 0, bySupport = 0, supportBeyond = 0, wrong = 0; std::string example[NM]; };
+struct Tally { std::uint64_t games = 0, large = 0, won = 0, reach[NM] = {}, lost[NM] = {}, positions = 0, dead = 0, bySupport = 0, supportBeyond = 0, wrong = 0, orderBeyond = 0, noEvent = 0; std::string example[NM]; };
 struct PHash { std::size_t operator()(const Packed& p) const { std::uint64_t w[16], h = 0; std::memcpy(w, &p, 128); for (auto x : w) h = mix64(h ^ x) + 0x9e37; return h; } };
 
 template <int NC, int NR>
@@ -57,10 +57,16 @@ void game(const std::vector<Card>& d, int runs, int per, std::size_t limit, Tall
     t.won += win[0];
     for (int m = 0; m < NM; ++m) if (mask >> m & 1) { ++t.reach[m]; if (!win[0] && t.lost[m]++ == 0) t.example[m] = p.text(); }
     if (!rules) return;
+    std::vector<char> ahead(st.size());  // an emptied column or completed run lies ahead (or is there)
+    for (std::uint32_t i = 0; i < st.size(); ++i) { bool e = st[i].done; for (int c = 0; c < NC; ++c) e |= !st[i].len[c]; if (e) ahead[i] = 1, todo.push_back(i); }
+    while (!todo.empty()) { auto i = todo.back(); todo.pop_back(); for (auto k = head[i]; k < head[i + 1]; ++k) if (!ahead[from[k]]) { ahead[from[k]] = 1; todo.push_back(from[k]); } }
     for (std::uint32_t i = 0; i < st.size(); ++i) {
         b->load(st[i]); const Card* col[NC]; int len[NC]; for (int c = 0; c < NC; ++c) { col[c] = b->card[c]; len[c] = b->len[c]; }
         const Card* stk = p.stock.data() + b->dealt * NC;
         const bool x = provablyStuck<NC, NR>(col, len, stk, b->dealsLeft()), y = supportProof<NC, NR>(col, len, stk, b->dealsLeft(), 100000).lost;
+        const auto o = supportProof<NC, NR>(col, len, stk, b->dealsLeft(), 100000, b->hidden); const bool z = o.lost, quiet = z && !o.event; t.orderBeyond += z && !y; t.noEvent += quiet;  // with the order rule
+        bool full = !b->done; for (int c = 0; c < NC; ++c) full &= len[c] > 0;
+        if (((z && win[i]) || (y && !z) || (quiet && full && ahead[i])) && t.wrong++ == 0) std::printf("ORDER RULE WRONG lost=%d win=%d quiet=%d %s\n", z, win[i], quiet, b->position().text().c_str());
         ++t.positions; t.dead += !win[i]; t.bySupport += y; t.supportBeyond += y && !x;
         if ((x || y) && win[i] && t.wrong++ == 0) std::printf("COUNTEREXAMPLE structural=%d support=%d %s\n", x, y, b->position().text().c_str());
     }
@@ -70,7 +76,7 @@ struct Shape { int nc, nr, runs, suits, per; Fn fn; };
 template <int NC, int NR> constexpr Shape sh(int runs, int suits, int per) { return {NC, NR, runs, suits, per, game<NC, NR>}; }
 static std::vector<Card> pack(const Shape& s) { std::vector<Card> d; for (int r = 0; r < s.runs; ++r) for (int k = 1; k <= s.nr; ++k) d.push_back(makeCard(r % s.suits, k)); return d; }
 static void merge(Tally& a, const Tally& b) {
-    a.games += b.games; a.large += b.large; a.won += b.won; a.positions += b.positions; a.dead += b.dead; a.bySupport += b.bySupport; a.supportBeyond += b.supportBeyond; a.wrong += b.wrong;
+    a.games += b.games; a.large += b.large; a.won += b.won; a.positions += b.positions; a.dead += b.dead; a.bySupport += b.bySupport; a.supportBeyond += b.supportBeyond; a.wrong += b.wrong; a.orderBeyond += b.orderBeyond; a.noEvent += b.noEvent;
     for (int m = 0; m < NM; ++m) { a.reach[m] += b.reach[m]; if (!a.lost[m]) a.example[m] = b.example[m]; a.lost[m] += b.lost[m]; }
 }
 int main(int argc, char** a) {
@@ -110,13 +116,13 @@ int main(int argc, char** a) {
         });
         pool.clear();
     }
-    std::printf("| Columns | Ranks | Runs/suits | Deep | Rows | Deals decided | Too large | Won |"); for (auto* n : kName) std::printf(" %s: lost/reached |", n); std::printf(" Positions | Lost | Support | beyond structural | Wrong |\n|"); for (int i = 0; i < 13 + NM; ++i) std::printf("---:|"); std::puts("");
+    std::printf("| Columns | Ranks | Runs/suits | Deep | Rows | Deals decided | Too large | Won |"); for (auto* n : kName) std::printf(" %s: lost/reached |", n); std::printf(" Positions | Lost | Support | beyond structural | Wrong | Order rule beyond support | No event claimed |\n|"); for (int i = 0; i < 15 + NM; ++i) std::printf("---:|"); std::puts("");
     std::uint64_t wrong = 0;
     for (std::size_t j = 0; j < shapes.size(); ++j) {
         const auto& s = shapes[j]; const auto& t = sum[j]; wrong += t.wrong;
         std::printf("| %d | %d | %d/%d | %d | %d | %lu | %lu | %lu |", s.nc, s.nr, s.runs, s.suits, s.per, (s.runs * s.nr - s.nc * s.per) / s.nc, t.games - t.large, t.large, t.won);
         for (int m = 0; m < NM; ++m) std::printf(" %lu/%lu |", t.lost[m], t.reach[m]);
-        std::printf(" %lu | %lu | %lu | %lu | %lu |\n", t.positions, t.dead, t.bySupport, t.supportBeyond, t.wrong);
+        std::printf(" %lu | %lu | %lu | %lu | %lu | %lu | %lu |\n", t.positions, t.dead, t.bySupport, t.supportBeyond, t.wrong, t.orderBeyond, t.noEvent);
     }
     for (std::size_t j = 0; j < shapes.size(); ++j) for (int m = 0; m < NM; ++m) if (sum[j].lost[m]) std::printf("EX %d %d %d %s %s\n", shapes[j].nc, shapes[j].nr, shapes[j].runs, kName[m], sum[j].example[m].c_str());
     std::printf("wrong=%lu\n", wrong);

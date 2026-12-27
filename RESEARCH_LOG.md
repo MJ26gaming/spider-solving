@@ -123,3 +123,8 @@ stopped by recorded positions and beams instead, every repeat finished so far ma
 **First exploratory work on the replication's 153 open deals:** 21 won (GPU beams from milestone lines again), 3 proven lost (188191, 280257, 988922), 129 unknown. `reports/replication-open/`. The frozen replication result does not change.
 
 **Repaired archive search on the open primary deals:** 41 deals, no win; 557 new GPU starts from its lines, no win. The method is exhausted there for now.
+
+**266265 is lost, and the proof is short.** The only open primary deal without a line to an empty column cannot have one. While reading its layout I took a face-down card for a face-up one and "found" a four-move win of a column; the exact listings disagreed, and they were right. The same slip was built into my rules: they let face-down cards leave a column together.
+Corrected, the structural rule condemns 266265 at once (`docs/proofs.md`, order rule). Of two million first positions it adds exactly this one.
+
+**Replication, exploratory:** the repaired archive search won 57 of 129 open deals and GPU beams from its lines 14 more: 999,936 won, 6 lost, 58 unknown.

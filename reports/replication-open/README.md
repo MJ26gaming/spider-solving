@@ -6,11 +6,11 @@
 | | Won | Proven lost | Unknown |
 |---|---:|---:|---:|
 | Frozen replication | 999,844 | 3 | 153 |
-| With this exploratory work | 999,865 | 6 | 129 |
+| With this exploratory work | 999,936 | 6 | 58 |
 
-Won (21): 62899, 111386, 132579, 170526, 174186, 208279, 236746, 311152, 394820, 457179, 480669, 514886, 543105, 557521, 652256, 660826, 755843, 811284, 906594, 926363, 929138.
+Won (92): 16621, 33479, 49722, 62899, 65923, 88276, 92383, 111386, 130011, 130886, 132579, 140557, 170526, 174186, 177523, 208279, 236746, 298753, 311152, 311688, 325532, 326613, 332835, 332851, 344287, 349095, 352260, 354960, 384208, 384704, 385736, 387150, 394820, 417233, 420136, 426671, 427914, 432984, 437837, 445711, 457179, 469102, 476625, 480669, 514886, 526374, 543105, 552938, 557521, 573752, 587209, 593130, 599866, 601058, 609779, 611903, 634751, 641886, 648548, 652256, 655848, 660826, 681466, 698924, 700492, 712464, 721373, 729133, 732706, 755843, 766034, 773794, 781980, 788646, 811284, 820323, 859672, 878265, 891706, 895968, 898329, 905365, 906594, 906763, 918627, 926363, 929138, 935034, 944774, 952689, 961584, 981343.
 Proven lost (3): 188191, 280257, 988922.
-Deals of the 153 with a stored line to a first empty column: 83; to a completed run: 31. Every win passes both.
+Deals of the 153 with a stored line to a first empty column: 140; to a completed run: 106. Every win passes both.
 <!-- end -->
 
 ## Methods, in order
@@ -18,6 +18,9 @@ Deals of the 153 with a stored line to a first empty column: 83; to a completed 
 1. `tools/miles.cpp`, width 1,000, looking for milestones (`runs/miles1000.txt`).
 2. GPU beams of width 20,000 from every position along those lines, from the third stock row on (3,335 starts, 78 deals, 200 s), then from the second (614 starts, 62 deals, 38 s): `runs/gpu20000.txt`, `runs/gpu20000_b.txt`.
 3. Exact listing up to the first event (`tools/firstevent.cpp`, at most 3,000,000 positions per block and per next stage, 120 s) for the 70 deals without a known empty column or completed run: `firstevent.txt`. `LIMIT` and `TIME` mean nothing is known.
+
+4. The repaired archive search, 120 s on four threads for each of the 129 deals then open (`runs/archive.txt`): 57 won.
+5. GPU beams of width 20,000 from its milestone lines, 6,955 starts, 359 s (`runs/gpu20000_c.txt`): 14 more.
 
 ## Three losses
 

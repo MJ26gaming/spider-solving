@@ -22,6 +22,7 @@ public:
     struct H { std::size_t operator()(const S& s) const { const auto* p = reinterpret_cast<const std::uint8_t*>(&s); std::uint64_t h = 1469598103934665603ull; for (std::size_t i = 0; i < sizeof(S); ++i) h = (h ^ p[i]) * 1099511628211ull; return h ^ h >> 29; } };
 private:
     const Card* const* col; const Card* stock; int rows; int rootCount[4][16] = {}, need[4] = {};
+    int down[NC] = {};  // face-down root cards per column; 0: not used (weaker, still sound)
     int act[4][16], A[16], U[16], free_ = 0, need_ = 0, slack[16];
 
     void counts(const S& s) {
@@ -44,9 +45,9 @@ private:
     }
     // Before the first event, the structural rule (stuck.hpp) applied to the abstract state: moved cards count as set free from the start. True: no column can ever be emptied and no run completed.
     bool noEvent(const S& s) const {
-        struct Item { Card k; bool dealt; }; Item keep[NC][120]; int m[NC]; std::uint32_t freed[4] = {}, any = 0;
+        struct Item { Card k; bool dealt; int at; }; Item keep[NC][120]; int m[NC]; std::uint32_t freed[4] = {}, any = 0;
         for (int u = 0; u < 4; ++u) for (int r = 1; r <= NR; ++r) if (act[u][r] > 0) freed[u] |= 1u << r, any |= 1u << r;
-        for (int c = 0; c < NC; ++c) { m[c] = 0; for (int i = 0; i < s.h[c]; ++i) keep[c][m[c]++] = {col[c][i], false}; for (int j = 0; j < s.stage; ++j) if (s.m[c] >> j & 1) keep[c][m[c]++] = {stock[j * NC + c], true}; }
+        for (int c = 0; c < NC; ++c) { m[c] = 0; for (int i = 0; i < s.h[c]; ++i) keep[c][m[c]++] = {col[c][i], false, i}; for (int j = 0; j < s.stage; ++j) if (s.m[c] >> j & 1) keep[c][m[c]++] = {stock[j * NC + c], true, 99}; }
         for (int row = s.stage;; ++row) {
             for (bool again = true; again;) {
                 again = false; std::uint32_t landing = any; for (int c = 0; c < NC; ++c) if (m[c]) landing |= 1u << rankOf(keep[c][m[c] - 1].k);
@@ -54,7 +55,7 @@ private:
                     int cut = -1;
                     for (int i = m[c] - 1; i >= 0; --i) {
                         const Card x = keep[c][i].k; const int r = rankOf(x);
-                        if (i + 1 < m[c]) { const auto& y = keep[c][i + 1]; if (suitOf(y.k) != suitOf(x) || rankOf(y.k) >= r) break; const std::uint32_t gap = (1u << r) - (2u << rankOf(y.k)); if (gap && (!y.dealt || (freed[suitOf(x)] & gap) != gap)) break; }
+                        if (i + 1 < m[c]) { const auto& y = keep[c][i + 1]; if (!y.dealt && keep[c][i].at < down[c]) break; if (suitOf(y.k) != suitOf(x) || rankOf(y.k) >= r) break; const std::uint32_t gap = (1u << r) - (2u << rankOf(y.k)); if (gap && (!y.dealt || (freed[suitOf(x)] & gap) != gap)) break; }
                         if (r == NR) { const std::uint32_t below = (1u << rankOf(keep[c][m[c] - 1].k)) - 2; if ((freed[suitOf(x)] & below) == below) return false; break; }
                         if (landing >> (r + 1) & 1) cut = i;
                     }
@@ -63,7 +64,7 @@ private:
             }
             for (int c = 0; c < NC; ++c) if (!m[c]) return false;
             if (row == rows) return true;
-            for (int c = 0; c < NC; ++c) keep[c][m[c]++] = {stock[row * NC + c], true};
+            for (int c = 0; c < NC; ++c) keep[c][m[c]++] = {stock[row * NC + c], true, 99};
         }
     }
     // Something of a rank in `ranks` lies open and, at the same time, one of rank `x`.
@@ -73,12 +74,16 @@ private:
     }
 public:
     // column: root position bottom to top; stock: rows still to come. goal: runs needed is implied by the cards present.
-    Support(const Card* const* column, const int* length, const Card* stk, int nrows) : col(column), stock(stk), rows(nrows) {
+    Support(const Card* const* column, const int* length, const Card* stk, int nrows, const std::uint8_t* hidden = nullptr) : col(column), stock(stk), rows(nrows) {
+        // Order rule: a face-down card is turned up only after the card on it has left, so no two of them, and no face-down card with the root card on it, leave in one unit.
+        if (hidden) for (int c = 0; c < NC; ++c) down[c] = hidden[c];
         for (int c = 0; c < NC; ++c) rootFull &= length[c] > 0;
         for (int c = 0; c < NC; ++c) { root.h[c] = std::uint8_t(length[c]); for (int i = 0; i < length[c]; ++i) ++rootCount[suitOf(col[c][i])][rankOf(col[c][i])]; }
         for (int u = 0; u < 4; ++u) need[u] = rootCount[u][NR];
         for (int i = 0; i < rows * NC; ++i) if (rankOf(stock[i]) == NR) ++need[suitOf(stock[i])];
     }
+    // Structural rule on the first position alone: true if no column can ever be emptied and no run completed. False if there is an empty column already.
+    bool stuck() { counts(root); return rootFull && noEvent(root); }
     const S& start() const { return root; }
     SupportResult run(std::size_t limit) {
         SupportResult r; std::unordered_set<S, H> seen; std::vector<S> todo;
@@ -106,17 +111,18 @@ public:
             }
             for (int c = 0; c < NC; ++c) {
                 // Unmoved cards of the column from the top down. Those that could belong to one suited run are peeled off one by one.
-                S n = s; int have = free_, low = 0, suit = -1, peeled[NR + 1], np = 0;
+                S n = s; int have = free_, low = 0, suit = -1, peeled[NR + 1], np = 0; bool rootGone = false;
                 while (n.h[c] || n.m[c]) {
                     const bool dealt = n.m[c]; const int j = dealt ? 31 - __builtin_clz(n.m[c]) : 0;
                     const Card z = dealt ? stock[j * NC + c] : col[c][n.h[c] - 1]; const int zr = rankOf(z), zs = suitOf(z);
+                    if (!dealt && rootGone && n.h[c] <= down[c]) break;
                     if (np) {  // must continue the run upwards; gaps are filled by moved cards of the suit
                         if (zs != suit || zr <= low) break;
                         bool ok = true; const int prev = rankOf(Card(peeled[np - 1])); for (int k = prev + 1; k < zr; ++k) ok &= act[suit][k] > 0;
                         if (!ok) break;
                     } else suit = zs;
                     low = zr; peeled[np++] = z;
-                    if (dealt) n.m[c] ^= std::uint8_t(1 << j); else --n.h[c];
+                    if (dealt) n.m[c] ^= std::uint8_t(1 << j); else --n.h[c], rootGone = true;
                     ++act[zs][zr]; ++A[zr]; --U[zr];
                     const bool floor = !dealt && !n.h[c];
                     if (floor) ++have;
@@ -162,5 +168,5 @@ private:
     S root; bool rootFull = true;
 };
 template <int NC, int NR>
-SupportResult supportProof(const Card* const* column, const int* length, const Card* stock, int rows, std::size_t limit) { return Support<NC, NR>(column, length, stock, rows).run(limit); }
+SupportResult supportProof(const Card* const* column, const int* length, const Card* stock, int rows, std::size_t limit, const std::uint8_t* hidden = nullptr) { return Support<NC, NR>(column, length, stock, rows, hidden).run(limit); }
 }  // namespace spider
