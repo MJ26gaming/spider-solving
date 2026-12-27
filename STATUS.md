@@ -13,6 +13,6 @@
 
 ## Next
 
-1. Archive search repeated after the completed-run bug (`reports/completed-run-bug/`), then GPU beams from the new lines, on the open deals of the primary study.
+1. The 29 open primary deals: archive search and GPU beams from milestone lines have stopped yielding (`reports/open72/`); a different method is needed.
 2. Unpruned enumeration of deal 5740341719 (see `packages/`).
-3. Exploratory work on the 153 undecided replication deals, stored apart from the frozen run (`reports/replication-open/`).
+3. Archive search, then GPU beams, on the 129 replication deals still open, stored apart from the frozen run (`reports/replication-open/`).

@@ -34,6 +34,9 @@ Later passes with the same method, from lines stored in the meantime (from the t
 | 60,000 | 5,132 | 622 s | 4318, 102132, 337946, 343070, 613994, 864587, 895396 |
 | 60,000 | 1,097 | 135 s | 295595, 601518, 605170, 948500 |
 | 60,000 | 125 | 10 s | none |
+| 60,000 | 557, from the repaired archive search and the first row on | 62 s | none |
+
+The repaired archive search itself (`runs/archive_fixed.txt`, 41 deals, 120 s each) won none. Both methods have stopped yielding on the 29 deals still open.
 
 **The first two tables: 26 deals in about 0.7 GPU hours**, not counting the processor time for the starting positions. Lines that reach milestones gave far more wins per start than archive positions in general. All lines were replayed twice (`gpulines.py`, `certify/wincheck.py`). The frozen beam of width 1,000,000 had failed on all of them from the first position.
 

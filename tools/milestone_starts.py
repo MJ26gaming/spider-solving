@@ -1,5 +1,5 @@
 """Starting lines for gpubeam: every position along the stored milestone lines of the open deals, from stock row MINROWS on, minus those already used.
-python tools/milestone_starts.py MINROWS OUT USED... < nothing"""
+python tools/milestone_starts.py MINROWS OUT USED..."""
 import glob
 import pathlib
 import random
