@@ -21,7 +21,7 @@ public:
     struct H { std::size_t operator()(const S& s) const { const auto* p = reinterpret_cast<const std::uint8_t*>(&s); std::uint64_t h = 1469598103934665603ull; for (std::size_t i = 0; i < sizeof(S); ++i) h = (h ^ p[i]) * 1099511628211ull; return h ^ h >> 29; } };
 private:
     const Card* const* col; const Card* stock; int rows; int rootCount[4][16] = {}, need[4] = {};
-    int act[4][16], A[16], U[16], free_ = 0;
+    int act[4][16], A[16], U[16], free_ = 0, need_ = 0, slack[16];
 
     void counts(const S& s) {
         std::memset(act, 0, sizeof act); std::memset(A, 0, sizeof A); std::memset(U, 0, sizeof U); free_ = 0;
@@ -34,11 +34,12 @@ private:
         }
         for (int u = 0; u < 4; ++u) for (int r = 1; r <= NR; ++r) A[r] += act[u][r];
     }
-    // floors needed when one place on a card of rank x and one on a card of rank y must stay open (0: none)
+    // Floors needed by the law, and how many places on cards of each rank would then stay open. Call after every change of A or U.
+    void weigh() { need_ = A[NR]; for (int r = 1; r < NR; ++r) { slack[r + 1] = A[r + 1] + U[r + 1] - A[r]; need_ += std::max(0, -slack[r + 1]); } slack[1] = 100; }
+    // Floors needed when one card of rank x and another card of rank y must lie open (0: none).
     int floors(int x = 0, int y = 0) const {
-        int f = A[NR];
-        for (int r = 1; r < NR; ++r) f += std::max(0, A[r] - std::max(0, A[r + 1] + U[r + 1] - (x == r + 1) - (y == r + 1)));
-        return f;
+        if (x && x == y) return need_ + (slack[x] <= 0 ? 2 : slack[x] == 1);
+        return need_ + (x && slack[x] <= 0) + (y && slack[y] <= 0);
     }
     // Before the first event, the structural rule (stuck.hpp) applied to the abstract state: moved cards count as set free from the start. True: no column can ever be emptied and no run completed.
     bool noEvent(const S& s) const {
@@ -117,6 +118,7 @@ public:
                     const bool floor = !dealt && !n.h[c];
                     if (floor) ++have;
                     if (!dealt && n.h[c]) ++U[rankOf(col[c][n.h[c] - 1])];
+                    weigh();
                     // what lies right under z: a known card, the floor, or for a dealt card some moved card or the next unmoved one
                     std::uint32_t below = 0;
                     if (dealt) { for (int q = 1; q <= NR; ++q) if (A[q]) below |= 1u << q; }
@@ -132,6 +134,7 @@ public:
                         bool all = true; for (int k = 1; k <= NR; ++k) all &= act[suit][k] > 0;
                         if (all) {
                             for (int k = 1; k <= NR; ++k) { --act[suit][k]; --A[k]; }
+                            weigh();
                             S q = n; ++q.comp[suit];
                             if (zr != NR || floor ? floors() <= have - 1 : anyOpen(below, 0, have)) push(q);
                             for (int k = 1; k <= NR; ++k) { ++act[suit][k]; ++A[k]; }
@@ -146,6 +149,7 @@ public:
                 bool all = true; for (int k = 1; k <= NR; ++k) all &= act[u][k] > 0;
                 if (!all) continue;
                 for (int k = 1; k <= NR; ++k) { --act[u][k]; --A[k]; }
+                weigh();
                 S n = s; ++n.comp[u]; if (floors() <= free_ - 1) push(n);
                 for (int k = 1; k <= NR; ++k) { ++act[u][k]; ++A[k]; }
             }

@@ -66,3 +66,7 @@
 794345 open s=60 states=1500148 stuck=28160 cells=38 beams=360 first-event-stage=5 max-empty=1 least-hidden=35 max-runs=0 by-stage=12,220,12330,261785,544180,681621,
 830884 open s=60.1971 states=1500129 stuck=65075 cells=96 beams=2177 first-event-stage=5 max-empty=2 least-hidden=18 max-runs=0 by-stage=12,21765,78848,149519,166272,1083713,
 864587 open s=60.0525 states=1500031 stuck=44169 cells=41 beams=3506 first-event-stage=5 max-empty=1 least-hidden=35 max-runs=0 by-stage=1,5,181566,379622,486887,451950,
+948500 open s=60.0084 states=1500000 stuck=258233 cells=46 beams=4427 first-event-stage=5 max-empty=1 least-hidden=32 max-runs=0 by-stage=4,628,147473,365328,413879,572688,
+948593 open s=60 states=1500037 stuck=249339 cells=64 beams=2703 first-event-stage=4 max-empty=1 least-hidden=30 max-runs=0 by-stage=192,30555,206884,120181,574664,567561,
+965906 open s=60.0136 states=1500006 stuck=9722 cells=75 beams=2893 first-event-stage=5 max-empty=1 least-hidden=30 max-runs=0 by-stage=642,95608,299642,260079,245295,598740,
+990676 open s=60.0591 states=1500080 stuck=449660 cells=36 beams=4018 first-event-stage=5 max-empty=1 least-hidden=36 max-runs=0 by-stage=157,1269,7616,145568,333721,1011749,
