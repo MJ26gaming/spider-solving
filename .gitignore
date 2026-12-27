@@ -2,6 +2,7 @@ build*/
 .venv/
 __pycache__/
 data/*
+!data/losses_explore.txt
 !data/README.md
 !data/regression
 *.db*

@@ -23,6 +23,24 @@ The certificate is the set `M`. It is found in C++ (`core/src/structural.cpp`) a
 Python version (`verify.py:structural_loss`). plspider game 1748 is proven unwinnable this way.
 The test is one-sided: failing it says nothing.
 
+The same argument applies to any position, not only the initial deal, reading "dealt in the tableau" as "now lying in the column".
+
+Validation: no published win among plspider's 31,998 games is contradicted; 2,075 reduced games condemned by the Python version were
+all confirmed lost by brute force.
+
+## Capacity certificate
+
+Refines the above by counting. Before the first event every moved card rests on its own card of the next rank, so at any time the
+number of moved cards of rank r is at most the number of exposed cards of rank r + 1. A state of the abstraction is: which cards of each
+column, and which dealt stock cards, have never moved, plus the stage. Transitions are a stock deal, or moving the top unmoved group of a
+column, allowed if the count still holds and if cards lying on the group's lowest card had somewhere else to go. Every real line of play up to the
+first event maps to a path of the abstraction, so if its closure contains no possible event the position is lost.
+
+## Hybrid search (`--algo proof`)
+
+Exhaustive search that does not expand positions condemned by either certificate. In tests on reduced games (four and five ranks, up to two stock
+deals) it always agreed with unpruned search. It has not yet closed any full-size deal that the structural certificate alone cannot.
+
 ## Exhaustive search
 
 `--algo exact` explores every legal move, stores full 128-byte states and compares them byte for byte. The only reduction is

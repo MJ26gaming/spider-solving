@@ -26,6 +26,22 @@ def git_commit():
     return r.stdout.strip() or "unknown"
 
 
+def code_id():
+    """Identity of the solver sources, so that later changes to reports or docs do not break a freeze."""
+    dirty = subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain", "--", "core", "gpu", "apps", "configs/weights_v1.txt"], capture_output=True, text=True, check=True).stdout
+    if dirty.strip():
+        raise SystemExit("commit all solver changes first:\n" + dirty)
+    return subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD:core", "HEAD:gpu", "HEAD:apps"], capture_output=True, text=True, check=True).stdout.split()
+
+
+def freeze(budgets, solver_args, count):
+    if FROZEN.exists():
+        raise SystemExit(f"already frozen: {FROZEN.read_text()}")
+    FROZEN.write_text(json.dumps({"budgets": budgets, "solver_args": solver_args, "count": count, "code": code_id(), "git_commit": git_commit(),
+                                  "frozen_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, indent=1) + "\n")
+    print(FROZEN.read_text())
+
+
 def hardware():
     cpu = next((l.split(":")[1].strip() for l in open("/proc/cpuinfo") if l.startswith("model name")), platform.processor())
     return json.dumps({"cpu": cpu, "threads": os.cpu_count(), "kernel": platform.release()})
@@ -42,8 +58,8 @@ def create(con, name, dataset, start, count, budgets, solver_args, indices=None)
         if not FROZEN.exists():
             raise SystemExit("held-out data is locked: configs/frozen_methodology.json does not exist (see docs/methodology.md)")
         f = json.loads(FROZEN.read_text())
-        if [f["budgets"], f["solver_args"], f["git_commit"]] != [budgets, solver_args, commit]:
-            raise SystemExit(f"configuration differs from the frozen methodology: {f}")
+        if [f["budgets"], f["solver_args"], f["count"], f["code"]] != [budgets, solver_args, count, code_id()]:
+            raise SystemExit(f"configuration or solver code differs from the frozen methodology: {f}")
     info = json.loads(subprocess.run([str(SPIDER), "info"], capture_output=True, text=True, check=True).stdout)
     con.execute("INSERT INTO experiments(name,dataset,start,count,indices,budgets,solver_args,weights,git_commit,build,generator,ruleset,hardware)"
                 " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",

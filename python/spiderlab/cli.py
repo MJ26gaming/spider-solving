@@ -37,6 +37,8 @@ def main():
     q.add_argument("--dataset", default="dev"); q.add_argument("--start", type=int, default=0); q.add_argument("--count", type=int)
     q.add_argument("--unresolved", action="store_true", help="take the dataset's unresolved deals"); q.add_argument("--widths", default="1000,8000")
     q.add_argument("--solver-args", default=""); q.add_argument("--states", type=int, default=1 << 19, help="total beam states held on the GPU"); q.add_argument("--wall-limit", type=float)
+    q = s.add_parser("freeze", help="fix the methodology and unlock the held-out datasets for exactly this configuration")
+    q.add_argument("--widths"); q.add_argument("--budgets"); q.add_argument("--solver-args", default=""); q.add_argument("--count", type=int, default=1_000_000)
     s.add_parser("list", help="experiments and progress")
     q = s.add_parser("unresolved", help="persistent queue of unresolved deals"); q.add_argument("--dataset", default="dev"); q.add_argument("--show", type=int, default=0)
     q = s.add_parser("verify", help="re-verify every stored solution with the Python verifier"); q.add_argument("--dataset"); q.add_argument("--limit", type=int, default=-1)
@@ -66,6 +68,13 @@ def main():
                           ("gpubeam " + a.solver_args).strip(), idx)
             con.close()
         runner.run_gpu(a.db, a.name, a.states, a.wall_limit)
+    elif a.cmd == "freeze":
+        if bool(a.widths) == bool(a.budgets):
+            sys.exit("give either --widths (GPU) or --budgets (CPU)")
+        if a.widths:
+            runner.freeze([int(w) for w in a.widths.split(",")], ("gpubeam " + a.solver_args).strip(), a.count)
+        else:
+            runner.freeze([float(b) for b in a.budgets.split(",")], a.solver_args or "--algo portfolio", a.count)
     elif a.cmd == "pause":
         con = db.connect(a.db)
         con.execute("UPDATE experiments SET state='pausing' WHERE name=? AND state='running'", (a.name,))
@@ -77,7 +86,7 @@ def main():
     elif a.cmd == "unresolved":
         con = db.connect(a.db, True)
         for r in con.execute("SELECT * FROM classification WHERE dataset=? AND status='UNKNOWN' ORDER BY cpu DESC", (a.dataset,)).fetchall():
-            print(r["idx"], f"attempts={r['attempts']} cpu={r['cpu']:.1f}s max_budget={r['max_budget']} best_done={r['best_done']}")
+            print(r["idx"], f"attempts={r['attempts']} cpu={r['cpu'] or 0:.1f}s max_budget={r['max_budget']} best_done={r['best_done']}")
             if a.show:
                 subprocess.run([str(runner.SPIDER), "show", "--deck", fetch_deal(con, a.dataset, r["idx"])], check=True)
     elif a.cmd == "verify":

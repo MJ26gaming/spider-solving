@@ -8,7 +8,7 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 option(SPIDER_NATIVE "Tune for the build machine (results are identical; portable by default)" OFF)
 option(SPIDER_SANITIZE "ASan and UBSan" OFF)
-add_compile_options(-Wall -Wextra -Wshadow -Wno-stringop-overflow)  # GCC 16 vectorizer false positives; ASan covers it
+add_compile_options(-Wall -Wextra -Wshadow $<$<CXX_COMPILER_ID:GNU>:-Wno-stringop-overflow>)  # GCC 16 vectorizer false positives; ASan covers it
 if(SPIDER_NATIVE)
   add_compile_options(-march=native)
 endif()
