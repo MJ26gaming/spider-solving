@@ -26,7 +26,7 @@ def main(path, name, hw, out, losses=None):
     assert set(lost) <= set(unresolved)
     k, p = n - len(unresolved), len(lost)
     u = n - k - p
-    L = [f"# Primary study `{name}`", "", f"{n:,} of {N:,} deals of dataset `{e['dataset']}`, commit `{e['git_commit']}`, state `{e['state']}`.", ""]
+    L = [f"# Frozen study `{name}`", "", f"{n:,} of {N:,} deals of dataset `{e['dataset']}`, commit `{e['git_commit']}`, state `{e['state']}`.", ""]
     if n < N or e["state"] != "finished":
         L += ["**INCOMPLETE: interim numbers.**", ""]
     L += ["| Outcome | Deals | Share |", "|---|---:|---:|", f"| Verified winning | {k:,} | {k / n:.4%} |", f"| Proven unwinnable | {p:,} | {p / n:.4%} |", f"| Unknown | {u:,} | {u / n:.4%} |", "",
@@ -52,17 +52,22 @@ def main(path, name, hw, out, losses=None):
     import time
     span = [(calendar.timegm(time.strptime(s["started"], "%Y-%m-%dT%H:%M:%SZ")), calendar.timegm(time.strptime(s["ended"], "%Y-%m-%dT%H:%M:%SZ"))) for s in ss if s["ended"]]
     rows = [r for r in rows if any(a <= float(r["unix"]) <= b for a, b in span)]
-    col = lambda q: [float(r[q]) for r in rows if r[q] not in ("", "None")]
+    col = lambda q: [float(r[q]) for r in rows if r.get(q) not in ("", "None", None)]
     mean = lambda v: sum(v) / len(v)
     L += ["", "## Resources", "", "| Measure | Value |", "|---|---:|", f"| Wall time | {wall / 3600:.2f} h in {len(ss)} session(s) |", f"| Deals per second, overall | {n / wall:.0f} |"]
     if rows:
         t = [float(r["unix"]) for r in rows]
         wt = col("gpu_watts")
         kwh = sum((b - a) * (x + y) / 2 for a, b, x, y in zip(t, t[1:], wt, wt[1:]) if b - a < 60) / 3.6e6
-        L += [f"| GPU busy, mean | {mean(col('gpu_percent')):.0f}% |", f"| CPU busy, mean (whole machine, includes my parallel analysis work) | {mean(col('cpu_percent')):.0f}% |",
-              f"| VRAM in use, peak (whole GPU) | {max(col('vram_used_gib')):.1f} GiB |", f"| Solver host memory, peak | {max(col('solver_rss_gib')):.2f} GiB |",
-              f"| System memory in use, peak | {max(col('mem_used_gib')):.1f} GiB |", f"| Database growth | {(max(col('db_bytes')) - min(col('db_bytes'))) / 2**30:.2f} GiB |",
-              f"| GPU board energy (power sensor, 5 s samples) | {kwh:.2f} kWh, mean {mean(wt):.0f} W |", "| CPU and system energy | not measured |", f"| Verified wins per GPU kWh | {k / kwh:,.0f} |"]
+        L.append(f"| GPU busy, mean | {mean(col('gpu_percent')):.0f}% |")
+        if col("cpu_percent"):
+            L += [f"| CPU busy, mean (whole machine, includes my parallel analysis work) | {mean(col('cpu_percent')):.0f}% |", f"| Solver host memory, peak | {max(col('solver_rss_gib')):.2f} GiB |",
+                  f"| System memory in use, peak | {max(col('mem_used_gib')):.1f} GiB |", f"| Database growth | {(max(col('db_bytes')) - min(col('db_bytes'))) / 2**30:.2f} GiB |"]
+        if col("anon_gib"):
+            L += [f"| Memory allocated by all project processes together, peak (kernel accounting, includes analysis work beside the run) | {max(col('anon_gib')):.1f} GiB |",
+                  f"| The same with file cache, peak; hard limit 24 GiB | {max(col('current_gib')):.1f} GiB |", f"| Processes stopped by the limit | {int(max(col('oom_kills')) - min(col('oom_kills')))} |"]
+        L += [f"| VRAM in use, peak (whole GPU) | {max(col('vram_used_gib') or col('vram_gib')):.1f} GiB |",
+              f"| GPU board energy (power sensor samples) | {kwh:.2f} kWh, mean {mean(wt):.0f} W |", "| CPU and system energy | not measured |", f"| Verified wins per GPU kWh | {k / kwh:,.0f} |"]
     ln = [r[0] for r in con.execute("SELECT moves FROM attempts WHERE experiment=? AND status='SOLVED'", (eid,))]
     ln.sort()
     q = lambda x: ln[min(len(ln) - 1, int(x * len(ln)))]

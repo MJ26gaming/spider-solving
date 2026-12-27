@@ -69,7 +69,7 @@ int main(int argc, char** a) {
         };
         visit(-1, {});
         std::mt19937 rng(seed); std::vector<Move> line; std::size_t beams = 0; bool won = false; Stats best; best.leastHidden = 99;
-        while (!won && el() < secs) {
+        const auto explore = [&] {
             for (int round = 0; round < 400 && node.size() < maxNodes; ++round) {
                 // choose a cell: the least picked of a few random open ones
                 Cell* pick = nullptr;
@@ -85,6 +85,23 @@ int main(int argc, char** a) {
                     for (int m = 0; m < n; ++m) { b->make(mv[m], u); visit(i, mv[m]); b->unmake(u); }
                 }
             }
+        };
+        if (!width) {  // explore only, then print THREADS starting lines per deal for the GPU beam: "id#k deck moves"
+            while (el() < secs && node.size() < maxNodes) explore();
+            std::vector<Cell*> good; for (auto& [k, c] : cells) if ((k >> 4 & 15) || (k & 15)) good.push_back(&c);
+            if (good.empty()) for (auto& [k, c] : cells) if (int(k >> 16) >= 3) good.push_back(&c);
+            std::unordered_set<std::int32_t> used;
+            for (int t = 0, tries = 0; t < threads && tries < 20 * threads && !good.empty(); ++tries) {
+                std::int32_t i = -1; int bv = -1 << 30;
+                for (int z = 0; z < bias; ++z) { Cell* c = good[rng() % good.size()]; const auto k = c->all[rng() % c->all.size()]; const Packed& w = node[std::size_t(k)].s; int v = 40 * w.done; for (int y = 0; y < 10; ++y) v += 12 * !w.len[y] - 2 * w.hidden[y]; v -= 6 * w.dealt; if (v > bv) bv = v, i = k; }
+                if (!used.insert(i).second) continue;
+                std::vector<Move> l; for (auto j = i; j > 0; j = node[std::size_t(j)].parent) l.push_back(node[std::size_t(j)].m); std::reverse(l.begin(), l.end());
+                auto x = movesText(l); std::replace(x.begin(), x.end(), ' ', ','); std::cout << id << '#' << t++ << ' ' << d << ' ' << x << '\n';
+            }
+            std::cout.flush(); continue;
+        }
+        while (!won && el() < secs) {
+            explore();
             // beams from the archive: random cells after the first event, else any cell
             std::vector<std::int32_t> roots; std::vector<Cell*> good;
             for (auto& [k, c] : cells) if ((k >> 4 & 15) || (k & 15)) good.push_back(&c);

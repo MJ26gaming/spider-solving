@@ -304,7 +304,7 @@ int main(int argc, char** argv) {
 
     std::vector<Slot> sl(S);
     std::vector<std::string> ids(S), decks(S);
-    std::vector<int> stage(S), depth(S), stale(S), best(S);
+    std::vector<int> stage(S), depth(S), stale(S), best(S); std::vector<std::vector<spider::Move>> before(S);
     std::vector<double> took(S);
     double totalSec = 0, children = 0; long solved = 0, deals = 0, dropped = 0, levels = 0;
     // --profile 1: synchronise after every phase and add up the time spent in it. --clear-all 1: the frozen study's clearing of every slot.
@@ -323,11 +323,14 @@ int main(int argc, char** argv) {
             if (!(in >> ids[n] >> decks[n])) continue;
             const auto deck = spider::parseDeck(decks[n]);
             const auto pos = spider::initialPosition(deck);
-            State s{}; int w = 0;
-            for (int c = 0; c < 10; ++c) { for (auto k : pos.columns[c]) s.cards[w++] = k; s.len[c] = u8(pos.columns[c].size()); s.hidden[c] = u8(pos.hidden[c]); }
+            // Optional: moves already played, separated by commas; the beam starts from there.
+            std::string played; in >> played; std::replace(played.begin(), played.end(), ',', ' ');
+            State s{}; const auto prefix = spider::parseMoves(played);
+            { static const auto none = spider::expandWeights(spider::Weights{}); auto bd = std::make_unique<spider::Board<>>(); spider::Undo undo; bd->init(pos.stock, none); bd->load(pos); for (auto m : prefix) bd->make(m, undo); spider::Packed q; bd->save(q); static_assert(sizeof(State) == sizeof q); std::memcpy(&s, &q, sizeof q); }
+            before[n] = prefix;
             Slot x{}; std::copy(pos.stock.begin(), pos.stock.end(), x.stock);
             x.active = 1; x.poolBest = -1; sl[n] = x;
-            stage[n] = depth[n] = stale[n] = 0; best[n] = -1;
+            depth[n] = stale[n] = 0; stage[n] = s.dealt; sl[n].stage = s.dealt; best[n] = -1;
             init.push_back(s); initSlot.push_back(u32(n)); minus.push_back(NONE);
             ++n;
         }
@@ -438,6 +441,7 @@ int main(int argc, char** argv) {
                 for (u32* p = &tr[size_t(i) * MAXPATH]; *p != NONE; ++p) mv.push_back(spider::Move::unpack(std::uint16_t(*p)));
                 std::reverse(mv.begin(), mv.end());
                 mv.push_back(spider::Move::unpack(std::uint16_t(sl[i].winMove)));
+                mv.insert(mv.begin(), before[i].begin(), before[i].end());
                 ok = spider::verifySolution(decks[i], spider::movesText(mv)).ok;
             }
             std::string note = batchNote;
