@@ -92,7 +92,8 @@ __device__ inline void rebuild(const State& s, State& o, int f, int d, int n, co
     for (; w < 104; ++w) o.cards[w] = 0;
 }
 
-__global__ void expandK(Dev d, int n) {
+// MODE 0: the search. For profiling only: 1 = generate, score and hash children without touching any table; 2 = also look them up.
+template <int MODE> __global__ void expandK(Dev d, int n) {
     const int i = blockIdx.x * blockDim.x + threadIdx.x;
     if (i >= n) return;
     const u32 si = d.curSlot[i];
@@ -107,7 +108,7 @@ __global__ void expandK(Dev d, int n) {
     for (int c = 0; c < 10; ++c) { top[c] = v.c[c].top; base[c] = u8(v.c[c].len ? v.c[c].top + v.c[c].run - 1 : 0); }
     u64* tmp = d.tmp + size_t(si) * (size_t(d.tmpMask) + 1);
     const u64* perm = d.perm + size_t(si) * (size_t(d.permMask) + 1);
-    Cand buf[8]; int nb = 0; u32 gen = 0;
+    Cand buf[8]; int nb = 0; u32 gen = 0; u64 sink = 0;
     auto flush = [&] {
         if (!nb) return;
         const u32 at = atomicAdd(&d.counters[0], u32(nb));
@@ -138,19 +139,22 @@ __global__ void expandK(Dev d, int n) {
                     for (int c = 0; c < 10; ++c) { tp[c] = q.c[c].top; bs[c] = u8(q.c[c].len ? q.c[c].top + q.c[c].run - 1 : 0); }
                     sc = q.cardSum + t.w[o.dealt].empty[q.empties] + mobility(t.w[o.dealt], tp, bs);
                     h = q.hash;
-                    atomicMax(&S.done, u32(o.done));
-                    if (o.done == 8) {
+                    if (!MODE) atomicMax(&S.done, u32(o.done));
+                    if (!MODE && o.done == 8) {
                         if (atomicCAS(&S.won, 0u, 1u) == 0) { S.winParent = d.curNode[i]; S.winMove = u32(f << 8 | to << 4 | k); }
                         return;
                     }
                 } else { sc = childScore(t, s, v, top, base, f, to, k); h = childHash(t, s, v, f, to, k); }
                 h += !h;
+                if (MODE == 1) { sink += h + u64(sc); continue; }
+                if (MODE == 2) { sink += u64(sc) + contains(perm, d.permMask, h) + 2 * contains(tmp, d.tmpMask, h); continue; }
                 if (contains(perm, d.permMask, h) || !insert(tmp, d.tmpMask, h, &d.counters[7])) continue;
                 buf[nb++] = {h, binOf(d, sc), u32(i), u32(f << 8 | to << 4 | k), 0};
                 if (nb == 8) flush();
             }
         }
     }
+    if (MODE) { if (sink == 0x123456789abcdefull) atomicAdd(&d.counters[6], 1u); return; }
     flush();
     atomicAdd(&d.counters[2], gen);
     if (s.dealt < 5 && !v.empties) {
@@ -244,6 +248,11 @@ __global__ void clearK(Dev d, const u32* list, size_t n, size_t words) {
     const size_t si = list[i / words], w = i % words;
     if (w < BINS / 2) reinterpret_cast<u64*>(d.candHist + si * BINS)[w] = 0; else d.tmp[si * (size_t(d.tmpMask) + 1) + w - BINS / 2] = 0;
 }
+// Clear `words` 8-byte words of the listed slots in a table with that many words per slot.
+__global__ void wipeK(u64* table, const u32* list, size_t n, size_t words) {
+    const size_t i = size_t(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < n) table[list[i / words] * words + i % words] = 0;
+}
 __global__ void traceK(const Node* node, const u32* starts, int n, u32* out) {
     const int i = blockIdx.x * blockDim.x + threadIdx.x;
     if (i >= n) return;
@@ -275,7 +284,7 @@ int main(int argc, char** argv) {
     d.W = W; d.binLo = int(geti("bin-lo", -14000)); d.binShift = int(geti("bin-shift", 3));
     d.frontierCap = u32(std::min<size_t>(size_t(slots) * W * 2, 1u << 30));
     d.candCap = u32(std::min<size_t>(size_t(slots) * W * size_t(geti("fanout", 24)), 1u << 31));
-    d.tmpMask = std::bit_ceil(u32(W) * 24) - 1; d.permMask = std::bit_ceil(u32(W) * 100) - 1;
+    d.tmpMask = std::bit_ceil(u32(W) * u32(geti("tmp", 24))) - 1; d.permMask = std::bit_ceil(u32(W) * u32(geti("perm", 100))) - 1;
     d.poolCap = u32(W) * 4;
     const size_t F = d.frontierCap, S = size_t(slots);
     auto dt = dalloc<Tables>(1, mem); up(dt, T.get(), 1); d.t = dt;
@@ -299,9 +308,9 @@ int main(int argc, char** argv) {
     std::vector<double> took(S);
     double totalSec = 0, children = 0; long solved = 0, deals = 0, dropped = 0, levels = 0;
     // --profile 1: synchronise after every phase and add up the time spent in it. --clear-all 1: the frozen study's clearing of every slot.
-    const bool profile = geti("profile", 0), clearAll = geti("clear-all", 0);
-    enum { LOAD, UPLOAD, CLEAR, EXPAND, SELECT, MATERIALIZE, READBACK, HOST, POOL, TRACE, OUTPUT, PHASES };
-    const char* phaseName[PHASES] = {"load", "upload", "clear", "expand", "select", "materialize", "readback", "host", "pool", "trace", "output"};
+    const bool profile = geti("profile", 0), clearAll = geti("clear-all", 0), oneByOne = geti("wipe-each", 0), split = geti("profile", 0) == 2;
+    enum { LOAD, UPLOAD, CLEAR, EXPAND, SELECT, MATERIALIZE, READBACK, HOST, POOL, TRACE, OUTPUT, XGEN, XLOOK, PHASES };
+    const char* phaseName[PHASES] = {"load", "upload", "clear", "expand", "select", "materialize", "readback", "host", "pool", "trace", "output", "[generate]", "[+lookup]"};
     double phase[PHASES] = {}; double slotLevels = 0, aliveLevels = 0, frontierSum = 0; long lowLevels = 0; double lowTime = 0;
     auto lapAt = std::chrono::steady_clock::now();
     const auto lap = [&](int k) { if (!profile) return; CHECK(hipDeviceSynchronize()); const auto t = std::chrono::steady_clock::now(); phase[k] += std::chrono::duration<double>(t - lapAt).count(); lapAt = t; };
@@ -346,8 +355,10 @@ int main(int argc, char** argv) {
                 clearK<<<GRID(on.size() * words)>>>(d, list, on.size() * words, words);
             }
             lap(CLEAR);
-            expandK<<<GRID(frontier)>>>(d, int(frontier));
+            if (split) { expandK<1><<<GRID(frontier)>>>(d, int(frontier)); lap(XGEN); }
+            expandK<0><<<GRID(frontier)>>>(d, int(frontier));
             lap(EXPAND);
+            if (split) { expandK<2><<<GRID(frontier)>>>(d, int(frontier)); lap(XLOOK); }
             selectK<<<GRID(n)>>>(d, n);
             lap(SELECT);
             u32 cnt[NC_];
@@ -378,18 +389,22 @@ int main(int argc, char** argv) {
             lap(HOST);
             if (!comp.empty() || !go.empty()) {
                 up(d.slot, sl.data(), size_t(n));
-                for (u32 i : comp) CHECK(hipMemset(d.poolHist + size_t(i) * BINS, 0, BINS * 4));
+                const auto wipe = [&](void* table, const std::vector<u32>& who, size_t words) {  // `list` already holds `who`
+                    if (oneByOne) for (u32 i : who) CHECK(hipMemset((u64*)table + size_t(i) * words, 0, words * 8));
+                    else wipeK<<<GRID(who.size() * words)>>>((u64*)table, list, who.size() * words, words);
+                };
                 if (!comp.empty()) {
                     up(list, comp.data(), comp.size()); up(sides, compSide.data(), comp.size());
+                    wipe(d.poolHist, comp, BINS / 2);
                     poolK<<<GRID(comp.size() * d.poolCap)>>>(d, list, int(comp.size()), 1, sides);
                     CHECK(hipDeviceSynchronize());
                 }
                 if (!go.empty()) {
-                    for (u32 i : go) CHECK(hipMemset(d.perm + size_t(i) * (size_t(d.permMask) + 1), 0, (size_t(d.permMask) + 1) * 8));
                     up(list, go.data(), go.size()); up(sides, goSide.data(), go.size());
+                    wipe(d.perm, go, size_t(d.permMask) + 1);
                     poolK<<<GRID(go.size() * d.poolCap)>>>(d, list, int(go.size()), 0, sides);
                     CHECK(hipDeviceSynchronize());
-                    for (u32 i : go) CHECK(hipMemset(d.poolHist + size_t(i) * BINS, 0, BINS * 4));
+                    wipe(d.poolHist, go, BINS / 2);
                 }
                 down(sl.data(), d.slot, size_t(n));
                 for (u32 i : go) { sl[i].poolCut = 0; sl[i].poolCount = 0; }
