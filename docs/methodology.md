@@ -21,9 +21,16 @@ Primary quantity: `p`, the probability that a random deal is winnable. With `n` 
 Both are valid however deals fail, because verification makes `k` and `l` undercounts. No extrapolation of failure rates is used.
 Solve-time quantiles treat unresolved deals as right-censored; a quantile that falls in the censored part is reported as undetermined.
 
-Proposed primary configuration (checked once on `validation`, 2026-12-26): GPU beam, default weights, widths
-200, 2000, 16384, 131072, 1000000, n = 1,000,000. Beam results vary slightly between runs because ties are broken by arrival
-order; every counted win is verified, so this affects efficiency, not validity.
+## Primary study, declared before the first research deal was generated
+
+- **Configuration:** GPU beam, default weights, `--fanout 40`, widths 200, 2000, 16384, 131072, 1000000, batch of 1,000,000 states, `research` deals 0 to 999,999.
+- **Win:** a line accepted by the C++ verifier before storage and by the Python checker afterwards, on a deck regenerated from its index.
+- **Loss:** a deal left unresolved by the solver and condemned by the structural or capacity (2,000 states) rule as of the freeze.
+- **Everything else is unknown.** Rates by width describe this solver only.
+- **Bounds:** exact Clopper-Pearson. One-sided 95% and 99% lower bounds count unknowns as losses. The one-sided upper bound uses proven losses only.
+  The simultaneous 95% interval joins a 97.5% lower bound from wins with a 97.5% upper bound from losses (Bonferroni, so coverage is at least 95%).
+- **Later work** on unresolved deals is stored as `exploratory` and reported in separate rows. Its bounds stay valid for winnability, because classification
+  of a fixed sample by any sound method leaves the sample unselected; it says nothing about solver performance.
 
 Freeze procedure:
 
