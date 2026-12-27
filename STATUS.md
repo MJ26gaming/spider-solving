@@ -5,6 +5,7 @@
 | `research` | **frozen primary study** | 1,000,000 | 999,831 | 3 | 166 |
 | `research` | with exploratory work | 1,000,000 | 999,962 | 9 | 29 |
 | `replication` | **frozen replication** | 1,000,000 | 999,844 | 3 | 153 |
+| `replication` | with exploratory work (`reports/replication-open/`) | 1,000,000 | 999,865 | 6 | 129 |
 | `structural-billion` | screen, structural rule only | 1,000,000,000 | not searched | 2,618 | |
 | `xo`, 5 to 6 billion | screen, structural rule and a targeted proof search | 1,000,000,000 | not searched | 2,689 | |
 | `validation` | development, all runs | 10,000 | 10,000 | 0 | 0 |

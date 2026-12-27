@@ -32,6 +32,7 @@ def run(j):
 
 
 small = {i: (LOSS / f"{i}.cert").read_text().splitlines() for i in (28522, 459237, 493329, 633128, 813942)}
+small |= {i: (ROOT / f"certify/losses-replication/{i}.cert").read_text().splitlines() for i in (188191, 988922)}
 for i, c in small.items():
     case(f"{i} intact", c, True)
 c = small[813942]

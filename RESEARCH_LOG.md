@@ -119,3 +119,5 @@ stopped by recorded positions and beams instead, every repeat finished so far ma
 **Per-card invariant:** tableau + stock + completed runs of the suit = 2 for every card. `reports/completed-run-bug/README.md`.
 
 **300092 is lost**, by two programs: no column can be emptied and no run completed. **Eleven more open deals won** by GPU beams from milestone lines: 999,962 won, 9 lost, 29 unknown.
+
+**First exploratory work on the replication's 153 open deals:** 21 won (GPU beams from milestone lines again), 3 proven lost (188191, 280257, 988922), 129 unknown. `reports/replication-open/`. The frozen replication result does not change.

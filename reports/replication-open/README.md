@@ -1,0 +1,39 @@
+# The 153 deals left open by the replication
+
+**Exploratory.** The frozen replication stays as published in `reports/replication-main/`; its database is read-only and was not touched. These numbers must not be mixed with the preregistered comparison: the methods here were developed on the primary study.
+
+<!-- table -->
+| | Won | Proven lost | Unknown |
+|---|---:|---:|---:|
+| Frozen replication | 999,844 | 3 | 153 |
+| With this exploratory work | 999,865 | 6 | 129 |
+
+Won (21): 62899, 111386, 132579, 170526, 174186, 208279, 236746, 311152, 394820, 457179, 480669, 514886, 543105, 557521, 652256, 660826, 755843, 811284, 906594, 926363, 929138.
+Proven lost (3): 188191, 280257, 988922.
+Deals of the 153 with a stored line to a first empty column: 83; to a completed run: 31. Every win passes both.
+<!-- end -->
+
+## Methods, in order
+
+1. `tools/miles.cpp`, width 1,000, looking for milestones (`runs/miles1000.txt`).
+2. GPU beams of width 20,000 from every position along those lines, from the third stock row on (3,335 starts, 78 deals, 200 s), then from the second (614 starts, 62 deals, 38 s): `runs/gpu20000.txt`, `runs/gpu20000_b.txt`.
+3. Exact listing up to the first event (`tools/firstevent.cpp`, at most 3,000,000 positions per block and per next stage, 120 s) for the 70 deals without a known empty column or completed run: `firstevent.txt`. `LIMIT` and `TIME` mean nothing is known.
+
+## Three losses
+
+In each no column can ever be emptied and no run completed. The frozen structural rule had not seen them, because it judges only the first position.
+
+| Deal | Positions walked | Checked by |
+|---|---:|---|
+| 188191 | 164 | two C++ listings, Python (`checkloss.py`), C (`certify/losscheck.c`) |
+| 988922 | 1,812 | the same |
+| 280257 | 51,773,543 | two C++ listings, C (`losscheck_280257.txt`, all 120 parts). Too long for the Python program |
+
+The C++ programs share the board code; the C and Python programs share no code with them or with each other. All four use the same structural rule (`docs/proofs.md`). Certificates: `certify/losses-replication/`; that of 280257 (75 MB) is not in Git. To make it again:
+
+    build/enumerate 60000000 6 0 FOLDER < deal.txt        # about 6 GB of memory, 26 s; sha256 1e218b65e9dbddddccc790c58a18839606ba4948e69aa2f5de36569df529c6c7
+    seq 0 119 | xargs -P 9 -I{} ./losscheck -p {}/120 FOLDER/280257.cert      # 23 s
+
+Of the 70 deals listed, 3 are lost, 5 can reach an event, 61 hit a size limit and 1 the time limit.
+
+`wins.txt` holds the winning lines for `certify/wincheck.py`; `open_now.txt` the deals still undecided.
