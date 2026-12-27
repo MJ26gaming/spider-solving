@@ -103,6 +103,8 @@ public:
                     const int n = b_.moves(mv_, false);
                     B::Cached k;
                     b_.cache(k);
+                    st.maxEmpty = std::max(st.maxEmpty, k.empties);
+                    st.leastHidden = std::min(st.leastHidden, b_.hiddenTotal());
                     for (int j = 0; j < n; ++j) {
                         int s; std::uint64_t h;
                         if (b_.completes(mv_[j])) {
@@ -354,13 +356,13 @@ Result solve(const Position& p, const SolverConfig& cfg, const Limits& lim) {
     else if (a == "greedy") r = depthFirst(p, cfg, bud, false);
     else if (a == "dfs") r = depthFirst(p, cfg, bud, true);
     else if (a == "bestfirst") r = bestFirst(p, cfg, bud);
-    else if (a == "exact") {
-        auto e = exactSearch<10, 13>(p, 8, lim, cfg.canonical);
+    else if (a == "exact" || a == "proof") {  // proof: exact search that also cuts provably stuck positions
+        auto e = exactSearch<10, 13>(p, 8, lim, cfg.canonical, true, a == "proof", cfg.capacityStates);
         r.status = e.winnable ? Status::SOLVED : e.complete ? Status::PROVEN_UNSOLVABLE : e.interrupted ? Status::INTERRUPTED : Status::UNKNOWN;
         r.solution = e.solution;
         r.stats.expanded = e.expanded; r.stats.generated = e.generated; r.stats.duplicates = e.generated + 1 - e.states;
         r.stats.peakMemory = e.memory; r.stats.ttSize = e.states;
-        r.note = "states=" + std::to_string(e.states);
+        r.note = "states=" + std::to_string(e.states) + " stuck=" + std::to_string(e.stuck) + " crowded=" + std::to_string(e.crowded);
     } else throw std::invalid_argument("unknown algorithm " + a);
     if (bud.interrupted && r.status == Status::UNKNOWN) r.status = Status::INTERRUPTED;
     r.method = a;

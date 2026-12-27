@@ -7,15 +7,16 @@
 #include <memory>
 #include "spider/board.hpp"
 #include "spider/search.hpp"
+#include "spider/stuck.hpp"
 namespace spider {
 struct ExactResult {
     bool winnable = false, complete = false, interrupted = false;
-    std::uint64_t states = 0, expanded = 0, generated = 0;
+    std::uint64_t states = 0, expanded = 0, generated = 0, stuck = 0, crowded = 0;
     std::size_t memory = 0;
     std::vector<Move> solution;
 };
 template <int NC, int NR>
-ExactResult exactSearch(const Position& p, int goal, const Limits& lim, bool canonical, bool stopAtWin = true) {
+ExactResult exactSearch(const Position& p, int goal, const Limits& lim, bool canonical, bool stopAtWin = true, bool prune = false, std::size_t capacityStates = 0) {
     ExactResult r;
     static const EvalTables tables = expandWeights(Weights{});
     auto bp = std::make_unique<Board<NC, NR>>();
@@ -76,6 +77,13 @@ ExactResult exactSearch(const Position& p, int goal, const Limits& lim, bool can
                 finish();
                 return r;
             }
+        }
+        if (prune) {  // sound: such a position can never complete a run
+            const Card* col[NC];
+            int len[NC];
+            for (int c = 0; c < NC; ++c) { col[c] = b.card[c]; len[c] = b.len[c]; }
+            if (provablyStuck<NC, NR>(col, len, stock.data() + b.dealt * NC, b.dealsLeft())) { ++r.stuck; continue; }
+            if (capacityStates && capacityProof<NC, NR>(col, len, stock.data() + b.dealt * NC, b.dealsLeft(), capacityStates).unwinnable) { ++r.crowded; continue; }
         }
         ++r.expanded;
         int n = b.moves(mv.get(), true);

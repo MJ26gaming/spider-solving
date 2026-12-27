@@ -201,6 +201,39 @@ TEST(Exhaustive, ReducedGames) {
     EXPECT_GT(wins, 10); EXPECT_GT(losses, 10);
 }
 
+// Cutting provably stuck positions must never change the answer.
+TEST(Exhaustive, StuckPruningIsSound) {
+    std::mt19937_64 rng(11);
+    int wins = 0, losses = 0; std::uint64_t crowded = 0, stuck = 0, saved = 0, skipped = 0;
+    auto run = [&]<int NC, int NR>(int suits, int perColumn, int games) {
+        for (int g = 0; g < games; ++g) {
+            std::vector<Card> d;
+            for (int s = 0; s < suits; ++s) for (int r = 1; r <= NR; ++r) d.push_back(makeCard(s % 4, r));
+            std::shuffle(d.begin(), d.end(), rng);
+            Position p; p.columns.resize(NC); p.hidden.assign(NC, perColumn - 1);
+            for (int i = 0; i < NC * perColumn; ++i) p.columns[i % NC].push_back(d[i]);
+            p.stock.assign(d.begin() + NC * perColumn, d.end());
+            ASSERT_EQ(p.stock.size() % NC, 0u);
+            Limits lim; lim.seconds = 60;
+            lim.nodes = 20000;
+            auto x = exactSearch<NC, NR>(p, suits, lim, true, false, false);
+            if (!x.complete) { ++skipped; continue; }  // too large to decide by brute force
+            auto y = exactSearch<NC, NR>(p, suits, lim, true, false, true, g % 2 ? 5000 : 0);
+            ASSERT_TRUE(y.complete);
+            ASSERT_EQ(x.winnable, y.winnable) << p.text();
+            stuck += y.stuck; crowded += y.crowded; saved += x.states - y.states;
+            (x.winnable ? wins : losses)++;
+        }
+    };
+    run.operator()<3, 4>(3, 3, 500);
+    run.operator()<4, 4>(3, 2, 400);
+    run.operator()<4, 5>(4, 3, 60);
+    run.operator()<5, 5>(3, 2, 400);
+    run.operator()<4, 4>(4, 2, 200);  // two stock deals
+    std::printf("wins=%d losses=%d stuck cuts=%llu states saved=%llu undecided=%llu capacity cuts=%llu\n", wins, losses, (unsigned long long)stuck, (unsigned long long)saved, (unsigned long long)skipped, (unsigned long long)crowded);
+    EXPECT_GT(wins, 100); EXPECT_GT(losses, 200); EXPECT_GT(stuck, 1000u);
+}
+
 TEST(Verifier, RejectsBadLines) {
     auto d = deckText(generateDeck("dev", 0));
     EXPECT_FALSE(verifySolution(d, "").ok);

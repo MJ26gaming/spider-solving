@@ -110,6 +110,7 @@ public:
         p.stock.assign(stock + dealt * NC, stock + stockDeals * NC);
         return p;  // completed suits are not tracked here; see done
     }
+    int hiddenTotal() const { int n = 0; for (int c = 0; c < NC; ++c) n += hidden[c]; return n; }
     int dealsLeft() const { return stockDeals - dealt; }
     bool canDeal() const {
         if (!dealsLeft()) return false;

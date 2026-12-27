@@ -4,6 +4,7 @@
 #include <functional>
 #include <string>
 #include <vector>
+#include "spider/capacity.hpp"
 #include "spider/card.hpp"
 #include "spider/deal.hpp"
 #include "spider/weights.hpp"
@@ -21,7 +22,7 @@ struct Stats {
     std::uint64_t expanded = 0, generated = 0, duplicates = 0;
     std::uint64_t ttLookups = 0, ttSize = 0;
     std::size_t peakMemory = 0;
-    int width = 0, attempts = 0, bestDone = 0, deepestStage = 0;
+    int width = 0, attempts = 0, bestDone = 0, deepestStage = 0, maxEmpty = 0, leastHidden = 44;
     double seconds = 0;
 };
 struct Result {
@@ -46,6 +47,7 @@ struct SolverConfig {
     int dealBonus = 400;           // bestfirst: value of each stock deal made
     int firstWidth = 32, growth = 4, maxWidth = 1 << 18;  // portfolio schedule
     std::size_t ttEntries = 1u << 22;
+    std::size_t capacityStates = 2000;  // proof: abstraction size limit per position (0 = off)
     bool canonical = true;         // exact: merge column permutations after the last deal
 };
 Result solve(const Position&, const SolverConfig&, const Limits&);
@@ -53,4 +55,6 @@ Result solve(const Position&, const SolverConfig&, const Limits&);
 // Proof that no column can ever be emptied and no sequence completed. See docs/proofs.md.
 struct StructuralProof { bool unwinnable = false; std::vector<int> movable; /* card ids 0..103 */ };
 StructuralProof proveStructurally(const Deck&);
+// Stronger and slower: exhausts an abstraction that also counts landing places. states is the size of the closed set.
+CapacityProof proveByCapacity(const Deck&, std::size_t maxStates);
 }  // namespace spider

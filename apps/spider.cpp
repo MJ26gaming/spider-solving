@@ -55,6 +55,7 @@ static SolverConfig configOf(const Args& a) {
     c.firstWidth = int(a.n("first-width", c.firstWidth));
     c.growth = std::max(2, int(a.n("growth", c.growth)));
     c.maxWidth = int(a.n("max-width", c.maxWidth));
+    c.capacityStates = std::size_t(a.n("capacity-states", (long long)c.capacityStates));
     c.ttEntries = std::size_t(a.n("tt", (long long)c.ttEntries));
     return c;
 }
@@ -106,7 +107,7 @@ static std::string json(const std::string& id, const Job& j) {
     o << "{\"id\":\"" << id << "\",\"status\":\"" << statusName(j.r.status) << "\",\"verified\":" << (j.verified ? "true" : "false") << ",\"method\":\"" << j.r.method
       << "\",\"moves\":" << j.r.solution.size() << ",\"expanded\":" << s.expanded << ",\"generated\":" << s.generated << ",\"duplicates\":" << s.duplicates
       << ",\"tt_size\":" << s.ttSize << ",\"peak_memory\":" << s.peakMemory << ",\"width\":" << s.width << ",\"attempts\":" << s.attempts << ",\"best_done\":" << s.bestDone
-      << ",\"stage\":" << s.deepestStage << ",\"wall\":" << s.seconds << ",\"cpu\":" << j.cpu << ",\"note\":\"" << note << "\",\"solution\":\"" << movesText(j.r.solution) << "\"}";
+      << ",\"stage\":" << s.deepestStage << ",\"max_empty\":" << s.maxEmpty << ",\"least_hidden\":" << s.leastHidden << ",\"wall\":" << s.seconds << ",\"cpu\":" << j.cpu << ",\"note\":\"" << note << "\",\"solution\":\"" << movesText(j.r.solution) << "\"}";
     return o.str();
 }
 
@@ -172,6 +173,7 @@ static int cmdWorker(const Args& a) {  // "<id> <deck> <seconds>" per input line
 static int cmdScan(const Args& a) {  // structural proofs over a range of generated deals
     const auto ds = a.s("dataset", "explore");
     const long long start = a.n("start", 0), count = a.n("count", 1000000);
+    const auto cap = std::size_t(a.n("capacity", 0));  // use the capacity proof with this many states
     std::atomic<long long> next{0}, found{0}, done{0};
     std::mutex mu;
     std::vector<std::jthread> pool;
@@ -180,7 +182,7 @@ static int cmdScan(const Args& a) {  // structural proofs over a range of genera
             const long long end = std::min(i + 1024, count);
             for (long long k = i; k < end; ++k) {
                 const Deck d = ds == "plspider" ? plspiderDeck(std::uint32_t(start + k)) : generateDeck(ds, std::uint64_t(start + k));
-                if (proveStructurally(d).unwinnable) {
+                if (cap ? proveByCapacity(d, cap).unwinnable : proveStructurally(d).unwinnable) {
                     ++found;
                     std::lock_guard g(mu);
                     std::printf("%lld %s\n", start + k, deckText(d).c_str());
@@ -264,11 +266,14 @@ int main(int argc, char** argv) try {
         auto v = verifySolution(deckText(deckOf(a)), a.s("solution", ""));
         std::cout << (v.ok ? "VALID" : "INVALID " + v.error) << " moves=" << v.moves << '\n';
         return v.ok ? 0 : 1;
+    } else if (cmd == "capacity") {
+        auto e = proveByCapacity(deckOf(a), std::size_t(a.n("max-states", 50000000)));
+        std::cout << (e.unwinnable ? "PROVEN_UNSOLVABLE" : "no proof") << " states=" << e.states << '\n';
     } else if (cmd == "exhaust") {  // re-enumerate with the reference engine; independent of the exact solver
         auto e = enumerateReachable(initialPosition(deckOf(a)), {}, std::size_t(a.n("max-states", 1000000)));
         std::cout << "states=" << e.states << " complete=" << e.complete << " winnable=" << e.winnable << '\n';
     } else {
-        std::cerr << "usage: spider {info|generate|solve|worker|bench|scan|show|replay|verify|exhaust|import-plspider} [--key value ...]\n"
+        std::cerr << "usage: spider {info|generate|solve|worker|bench|scan|show|replay|verify|capacity|exhaust|import-plspider} [--key value ...]\n"
                      "deal selection: --dataset D --index I | --deck <208 chars> | --plspider N\n"
                      "solving: --algo portfolio|beam|greedy|multistart|dfs|bestfirst|exact|structural --seconds S --nodes N --memory-mb M --width W --weights FILE ...\n";
         return 2;
