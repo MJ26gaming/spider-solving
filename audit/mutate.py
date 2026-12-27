@@ -27,6 +27,14 @@ M = [
     ("capacity: ignore runs completed on a king", "capacity.hpp", "if ((suited[suitOf(x)] & need) == need) return out;", ""),
     ("equivalent (must pass): capacity, a gap above a stock card can never be filled", "capacity.hpp", "if ((suited[suitOf(x)] & gap) != gap) break;", "break;"),
     ("equivalent (must pass): capacity, unmoved stock cards never travel in a group", "capacity.hpp", "if (rankOf(above) != rankOf(x) - 1) {", "if (aboveStock || rankOf(above) != rankOf(x) - 1) { if (aboveStock) break;"),
+    ("chain: one landing place too few for stock cards", "chain.hpp", "act[r] + 1 <= act[r + 1] + base[r + 1]", "act[r] + 2 <= act[r + 1] + base[r + 1]"),
+    ("chain: one landing place too few for tableau cards", "chain.hpp", "if (act[r] + 1 > act[r + 1] + base[r + 1]) continue;", "if (act[r] + 2 > act[r + 1] + base[r + 1]) continue;"),
+    ("chain: ignore that a stock card may lie on the next rank already", "chain.hpp", "under == r + 1 || ", ""),
+    ("chain: load on a stock card can never travel with it", "chain.hpp", " || (suited[suitOf(x)] >> (r - 1) & 1);", ";"),
+    ("chain: load on a tableau group can never travel with it", "chain.hpp", "!(suited[suitOf(x)] >> (low - 1) & 1) && ", ""),
+    ("chain: only one arrangement at each deal", "chain.hpp", "if (!go) return false;", "return go;"),
+    ("chain: ignore runs completed on a tableau king", "chain.hpp", "if ((suited[suitOf(x)] & need) == need) return out; break;", "break;"),
+    ("chain: ignore runs completed on a stock king", "chain.hpp", "== (1u << NR) - 2) return out; continue;", "== (1u << NR) - 2) {} continue;"),
     ("none (control, must pass)", "stuck.hpp", "return true;\n}\n}", "return true;\n}\n}"),
 ]
 

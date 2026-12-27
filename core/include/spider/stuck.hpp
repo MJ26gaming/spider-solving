@@ -3,11 +3,18 @@
 #pragma once
 #include <cstdint>
 #include "spider/card.hpp"
+#ifndef SPIDER_HD
+#ifdef __HIP__
+#define SPIDER_HD __host__ __device__
+#else
+#define SPIDER_HD
+#endif
+#endif
 namespace spider {
-template <int NC, int NR>
-bool provablyStuck(const Card* const* column, const int* length, const Card* stock, int rows, bool (*movable)[112] = nullptr) {
-    Card card[NC][112];
-    bool own[NC][112] = {};
+template <int NC, int NR, int CAP = 112>  // CAP: most cards a column can hold after all deals
+SPIDER_HD bool provablyStuck(const Card* const* column, const int* length, const Card* stock, int rows, bool (*movable)[CAP] = nullptr) {
+    Card card[NC][CAP];
+    bool own[NC][CAP] = {};
     auto moved = movable ? movable : own;  // moved[c][i]: stack card i of column c may have left its place
     int n[NC];
     std::uint32_t suitRanks[4] = {}, movedRanks = 0;

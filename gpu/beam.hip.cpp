@@ -237,6 +237,13 @@ __global__ void poolK(Dev d, const u32* list, int n, int mode, const u32* sideFr
     insert(d.perm + size_t(si) * (size_t(d.permMask) + 1), d.permMask, v.hash + !v.hash, &d.counters[7]);
     atomicAdd(&S.frontier, 1u);
 }
+// Clear the candidate histogram and the level hash table of the listed slots, 8 bytes per thread.
+__global__ void clearK(Dev d, const u32* list, size_t n, size_t words) {
+    const size_t i = size_t(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i >= n) return;
+    const size_t si = list[i / words], w = i % words;
+    if (w < BINS / 2) reinterpret_cast<u64*>(d.candHist + si * BINS)[w] = 0; else d.tmp[si * (size_t(d.tmpMask) + 1) + w - BINS / 2] = 0;
+}
 __global__ void traceK(const Node* node, const u32* starts, int n, u32* out) {
     const int i = blockIdx.x * blockDim.x + threadIdx.x;
     if (i >= n) return;
@@ -291,6 +298,13 @@ int main(int argc, char** argv) {
     std::vector<int> stage(S), depth(S), stale(S), best(S);
     std::vector<double> took(S);
     double totalSec = 0, children = 0; long solved = 0, deals = 0, dropped = 0, levels = 0;
+    // --profile 1: synchronise after every phase and add up the time spent in it. --clear-all 1: the frozen study's clearing of every slot.
+    const bool profile = geti("profile", 0), clearAll = geti("clear-all", 0);
+    enum { LOAD, UPLOAD, CLEAR, EXPAND, SELECT, MATERIALIZE, READBACK, HOST, POOL, TRACE, OUTPUT, PHASES };
+    const char* phaseName[PHASES] = {"load", "upload", "clear", "expand", "select", "materialize", "readback", "host", "pool", "trace", "output"};
+    double phase[PHASES] = {}; double slotLevels = 0, aliveLevels = 0, frontierSum = 0; long lowLevels = 0; double lowTime = 0;
+    auto lapAt = std::chrono::steady_clock::now();
+    const auto lap = [&](int k) { if (!profile) return; CHECK(hipDeviceSynchronize()); const auto t = std::chrono::steady_clock::now(); phase[k] += std::chrono::duration<double>(t - lapAt).count(); lapAt = t; };
     bool more = true;
     while (more) {
         std::vector<State> init; std::vector<u32> initSlot, minus;
@@ -315,20 +329,37 @@ int main(int argc, char** argv) {
         up(d.cur, init.data(), init.size()); up(d.curSlot, initSlot.data(), init.size()); up(d.curNode, minus.data(), init.size());
         CHECK(hipMemset(d.perm, 0, S * (size_t(d.permMask) + 1) * 8)); CHECK(hipMemset(d.poolHist, 0, S * BINS * 4));
         u32 frontier = u32(n); d.nodeBase = 0; int alive = n;
+        lap(LOAD);
         while (alive && frontier) {
-            ++levels;
+            ++levels; slotLevels += n; aliveLevels += alive; frontierSum += frontier;
+            const auto levelStart = since(); const bool low = alive * 10 < n;
             up(d.slot, sl.data(), size_t(n));
-            CHECK(hipMemset(d.counters, 0, NC_ * 4)); CHECK(hipMemset(d.candHist, 0, size_t(n) * BINS * 4));
-            CHECK(hipMemset(d.tmp, 0, size_t(n) * (size_t(d.tmpMask) + 1) * 8));
+            CHECK(hipMemset(d.counters, 0, NC_ * 4));
+            lap(UPLOAD);
+            if (clearAll || alive * 2 > n || n < 8) {
+                CHECK(hipMemset(d.candHist, 0, size_t(n) * BINS * 4)); CHECK(hipMemset(d.tmp, 0, size_t(n) * (size_t(d.tmpMask) + 1) * 8));
+            } else {  // finished deals need no clearing
+                std::vector<u32> on;
+                for (int i = 0; i < n; ++i) if (sl[i].active) on.push_back(u32(i));
+                up(list, on.data(), on.size());
+                const size_t words = BINS / 2 + size_t(d.tmpMask) + 1;
+                clearK<<<GRID(on.size() * words)>>>(d, list, on.size() * words, words);
+            }
+            lap(CLEAR);
             expandK<<<GRID(frontier)>>>(d, int(frontier));
+            lap(EXPAND);
             selectK<<<GRID(n)>>>(d, n);
+            lap(SELECT);
             u32 cnt[NC_];
             down(cnt, d.counters, NC_);
+            lap(READBACK);
             children += cnt[2];
             const u32 nc = std::min(cnt[0], d.candCap);
             if (size_t(d.nodeBase) + d.frontierCap > nodeCap) { std::fprintf(stderr, "node log full, abandoning %d deals\n", alive); logFull = true; break; }
             if (nc) materializeK<<<GRID(nc)>>>(d, int(nc));
+            lap(MATERIALIZE);
             down(sl.data(), d.slot, size_t(n));
+            lap(READBACK);
             // Stage control on the host.
             std::vector<u32> go, goSide, comp, compSide;
             for (int i = 0; i < n; ++i) if (sl[i].active) {
@@ -344,6 +375,7 @@ int main(int argc, char** argv) {
                 else if (s.poolCount > d.poolCap / 2) { comp.push_back(u32(i)); compSide.push_back(s.poolSide); s.winMove = s.poolCount; s.poolCount = 0; s.poolSide ^= 1; }
                 s.frontier = 0;
             }
+            lap(HOST);
             if (!comp.empty() || !go.empty()) {
                 up(d.slot, sl.data(), size_t(n));
                 for (u32 i : comp) CHECK(hipMemset(d.poolHist + size_t(i) * BINS, 0, BINS * 4));
@@ -362,11 +394,14 @@ int main(int argc, char** argv) {
                 down(sl.data(), d.slot, size_t(n));
                 for (u32 i : go) { sl[i].poolCut = 0; sl[i].poolCount = 0; }
             }
+            lap(POOL);
             down(cnt, d.counters, NC_);
             for (int k = 0; k < 5; ++k) lost[k] += cnt[3 + k];
             frontier = std::min(cnt[1], d.frontierCap);
             d.nodeBase += frontier;
             std::swap(d.cur, d.next); std::swap(d.curNode, d.nextNode); std::swap(d.curSlot, d.nextSlot);
+            lap(READBACK);
+            if (low) { ++lowLevels; lowTime += since() - levelStart; }
         }
         std::vector<u32> starts(static_cast<size_t>(n), NONE);
         for (int i = 0; i < n; ++i) if (sl[i].won) starts[i] = sl[i].winParent;
@@ -374,6 +409,7 @@ int main(int argc, char** argv) {
         traceK<<<GRID(n)>>>(d.node, list, n, traces);
         std::vector<u32> tr(size_t(n) * MAXPATH);
         down(tr.data(), traces, tr.size());
+        lap(TRACE);
         const double sec = since();
         totalSec += sec;
         // Anything that made this batch less than a faithful beam search is recorded with every deal in it.
@@ -396,6 +432,12 @@ int main(int argc, char** argv) {
                         ids[i].c_str(), ok ? "SOLVED" : sl[i].won ? "ERROR" : "UNKNOWN", ok ? "true" : "false", mv.size(), W, sl[i].done, stage[i], took[i], sec / n, note.c_str(), spider::movesText(mv).c_str());
         }
         std::fflush(stdout);
+        lap(OUTPUT);
+    }
+    if (profile) {
+        double all = 0; for (double x : phase) all += x;
+        for (int k = 0; k < PHASES; ++k) std::fprintf(stderr, "  %-12s %7.3f s %5.1f%%\n", phaseName[k], phase[k], 100 * phase[k] / all);
+        std::fprintf(stderr, "  slots alive on average %.1f%%, frontier fill %.1f%%, levels with under 10%% alive %ld (%.1f%% of time)\n", 100 * aliveLevels / slotLevels, 100 * frontierSum / (slotLevels * W), lowLevels, 100 * lowTime / all);
     }
     std::fprintf(stderr, "deals=%ld solved=%ld rate=%.4f gpu_wall=%.2fs children=%.3g children/s=%.3g levels=%ld dropped=%ld deals/s=%.2f\n", deals, solved, double(solved) / double(std::max(1L, deals)),
                  totalSec, children, children / totalSec, levels, dropped, double(deals) / totalSec);
