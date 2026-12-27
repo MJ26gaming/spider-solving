@@ -1,7 +1,9 @@
 """Reachability matrix for a list of deals. python -m spiderlab.milestones DEALS.txt OUT_DIR SOURCE...
 
 SOURCE files hold lines "id[#n] MILESTONE moves" (tools/miles) or "LINE id moves" (archive searches). Every line is replayed here, by a program that shares no code with the searches, and
-credited with all milestones it passes; the shortest witness of each is stored in OUT_DIR/witnesses.csv. The matrix knows three entries: a witness exists (its number of moves), proven unreachable, unknown."""
+credited with all milestones it passes; the shortest witness of each is stored in OUT_DIR/witnesses.csv. The matrix knows four entries:
+a witness exists (its number of moves); "seen": an earlier search recorded the milestone as a statistic but kept no line, so nobody can replay it; proven unreachable; unknown.
+The statistics come from OBSERVED (CSV with the columns most_empty_columns_seen and most_runs_seen), given as --observed=FILE."""
 import csv
 import glob
 import pathlib
@@ -74,7 +76,20 @@ def collect(decks, sources):
     return best, lines
 
 
+def observed(path):
+    """Milestones that earlier searches counted, whether or not a line survives: {deal: set of names}."""
+    r = {}
+    for x in csv.DictReader(open(path)):
+        e, n = int(x["most_empty_columns_seen"]), int(x["most_runs_seen"])
+        r[x["index"]] = {f"E{k}" for k in range(1, min(e, 3) + 1)} | {f"R{k}" for k in range(1, min(n, 2) + 1)}
+    return r
+
+
 def main(deals, out, *sources):
+    seen = {}
+    for s in [s for s in sources if s.startswith("--observed=")]:
+        seen = observed(s.split("=", 1)[1])
+    sources = [s for s in sources if not s.startswith("--")]
     decks = dict(l.split()[:2] for l in open(deals))
     out = pathlib.Path(out)
     best, lines = collect(decks, [f for s in sources for f in sorted(glob.glob(s))])
@@ -91,11 +106,15 @@ def main(deals, out, *sources):
                     w.writerow([i, m, n, " ".join(l), s, decks[i]])
     L = ["| Deal | " + " | ".join(TITLE[m] for m in MILES) + " |", "|---|" + "---:|" * len(MILES)]
     for i in decks:
-        L.append(f"| {i} | " + " | ".join(str(best[i][m][0]) if m in best[i] else "unknown" for m in MILES) + " |")
-    L.append("| **reached** | " + " | ".join(f"**{sum(m in best[i] for i in decks)}**" for m in MILES) + " |")
+        L.append(f"| {i} | " + " | ".join(str(best[i][m][0]) if m in best[i] else "seen" if m in seen.get(i, ()) else "unknown" for m in MILES) + " |")
+    L.append("| **replayable witness** | " + " | ".join(f"**{sum(m in best[i] for i in decks)}**" for m in MILES) + " |")
+    if seen:
+        T = [m for m in MILES if m[0] in "ER"]
+        L.append("| **recorded by earlier searches** | " + " | ".join(f"{sum(m in seen.get(i, ()) for i in decks)}" if m in T else "" for m in MILES) + " |")
+        L.append("| **either** | " + " | ".join(f"{sum(m in seen.get(i, ()) or m in best[i] for i in decks)}" if m in T else "" for m in MILES) + " |")
     (out / "matrix.md").write_text("\n".join(L) + "\n")
     print(f"{lines} lines replayed, all legal")
-    print(L[-1])
+    print(*L[72 if len(decks) == 72 else 2:][2 if len(decks) == 72 else 0:], sep="\n")
     return best
 
 

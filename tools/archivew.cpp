@@ -25,8 +25,9 @@ struct Node { Packed s; std::int32_t parent; Move m; bool tried = false, expande
 struct Cell { std::map<int, std::vector<std::int32_t>> open[2]; long left = 0; std::vector<std::int32_t> all; long picks = 0; };
 int main(int argc, char** a) {
     const double secs = atof(a[1]); const int width = atoi(a[2]), threads = atoi(a[3]), K = argc > 4 ? atoi(a[4]) : 2; const std::size_t maxNodes = argc > 5 ? std::size_t(atoll(a[5])) : 20000000;
-    std::string id, d;
-    while (std::cin >> id >> d) {
+    const bool target = argc > 6;  // 6th argument "target": each input line also holds the positions and beams of an earlier run; continue until both are reached
+    std::string id, d; std::size_t wantNodes = 0, wantBeams = 0;
+    while (std::cin >> id >> d && (!target || std::cin >> wantNodes >> wantBeams)) {
         const auto t0 = std::chrono::steady_clock::now();
         const auto el = [&] { return std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(); };
         const auto p = initialPosition(parseDeck(d));
@@ -60,7 +61,7 @@ int main(int argc, char** a) {
         };
         visit(-1, {});
         std::mt19937 rng(1); std::vector<Move> line; std::size_t beams = 0; bool won = false; Stats best; best.leastHidden = 99;
-        while (!won && el() < secs) {
+        while (!won && el() < secs && (!target || node.size() < wantNodes || beams < wantBeams)) {
             for (int round = 0; round < 400 && node.size() < maxNodes; ++round) {
                 // choose a cell: the least picked of a few random open ones
                 Cell* pick = nullptr;

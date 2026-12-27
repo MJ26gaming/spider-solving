@@ -9,7 +9,8 @@
 #include <vector>
 #include "spider/card.hpp"
 namespace spider {
-struct SupportResult { bool lost = false, limit = false; std::size_t states = 0; };
+struct SupportResult { bool lost = false, limit = false, event = false;  // event: the abstraction could not exclude an emptied column or a completed run
+    std::size_t states = 0; };
 
 template <int NC, int NR>
 class Support {
@@ -85,6 +86,8 @@ public:
         push(root);
         while (!todo.empty()) {
             const S s = todo.back(); todo.pop_back();
+            if (s.comp[0] | s.comp[1] | s.comp[2] | s.comp[3]) r.event = true;
+            for (int c = 0; c < NC; ++c) if (!s.h[c]) r.event = true;
             if (seen.size() > limit) { r.limit = true; r.states = seen.size(); return r; }
             if (expand(s, push)) { r.states = seen.size(); return r; }  // a win cannot be excluded
         }

@@ -148,6 +148,21 @@ Moves that only rearrange moved cards do not change the abstract state. Every re
 **Tests.** Every position of all 8,109,360 deals of seven tiny games (92.6 million positions) and of random larger ones was compared with the truth: no position from which the game can be won was condemned. The rule caught 86 to 99.7% of the lost positions,
 a quarter of its catches beyond the structural rule. At full size it is much weaker: it ignores suits in chains of moved cards, and with ten columns there is usually room.
 
+**Two different claims.** That all runs cannot be completed does not say that no column can be emptied. If the abstract search starts with ten occupied columns and meets no cleared column and no completed run, it proves the stronger claim that no event is possible.
+The programs count the two apart (`SupportResult::event`, `LOST-NO-EVENT` against `LOST` in `tools/firstevent.cpp`).
+
+**With stock left.** Checked on 1,000 winning lines of the primary study, every position at every stock stage (174,850 positions, 41,762 of them over the work limit of 1,500 states): none condemned (`tools/supportlines.cpp`).
+
+## Supply rule
+
+`certify/losscheck.c`, option `-s`. The support rule restricted to play before the first event, written a second time in C from this text. No floor exists then, so no king is moved and every moved card of rank r lies on its own card of rank r + 1:
+
+    A(r) <= A(r+1) + U(r+1) - (cards of rank r + 1 known to lie open)      for r = 1..12
+
+The state, the stock step and the step "unmoved cards leave a column" are as above. The rule gives up as soon as a state allows a cleared column or a complete run, so it only ever proves the no-event claim. A state that the structural rule condemns, with all moved cards taken as set free, is not continued.
+It allows a proof without listing the last large stage: positions after a stock row that are not in the certificate must be condemned by this rule.
+Checked on 59,494 positions of 1,000 winning lines before their first event: none condemned (`tests/supply_positions.py`).
+
 ## Dead stock: lost deals that reach every milestone
 
 `python/spiderlab/deadstock.py` holds the lemma, its proof and its checker. If the stock has no ace, no stock row holds two adjacent ranks, no stock card lands on the next card of its suit from the row before, and the first row satisfies one more

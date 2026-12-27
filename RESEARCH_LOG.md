@@ -94,3 +94,12 @@ Larger duplicate tables remove crowding but win nothing. `reports/gpu-profile/`.
 Returns are falling. The next method starts GPU beams from archive positions.
 
 **Replication finished.** 999,844 won, 3 proven lost, 153 unknown in 2.70 h, all wins replayed in Python. No difference from the primary study in any of the seven comparisons written down beforehand (smallest unadjusted p 0.12). `reports/replication-main/`.
+
+**Milestone counts: the older table was right to show more.** A review found 69/46/45 deals with a first empty column, two empty and a run in the older table against 61/15/12 in the matrix. The older runs stored counts without moves, and I had not compared the two tables. The searches stop on the clock, so a repeat on a busy machine falls short;
+stopped by recorded positions and beams instead, every repeat finished so far matches its stored note in all six numbers. `reports/open72/recovery/`.
+
+**Eleven more open deals won** by GPU beams from archive positions (999,936 won, 56 open). `reports/open72/README.md`.
+
+**A wrong comment caught before use.** The support rule proves "cannot be won", not "no event possible". The first version of `tools/firstevent.cpp` treated them as one; it now counts them apart.
+
+**Memory limit hit by my own test.** A side run on deal 266265 pushed the total to 24 GiB and the kernel stopped the proof run on 300092, which was started again. Partial output was discarded.

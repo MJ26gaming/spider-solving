@@ -3,7 +3,7 @@
 | File | Purpose |
 |---|---|
 | `wincheck.py` | checks winning lines; standard library only |
-| `losscheck.c` | checks loss certificates; C99, standard library only, about 200 lines |
+| `losscheck.c` | checks loss certificates; C99, standard library only, about 290 lines |
 | `losses/*.cert` | certificates for the eight proven losses of the primary million (7.8 MB) |
 
     cc -O2 -std=c99 -o losscheck losscheck.c
@@ -26,3 +26,9 @@ the stage only into listed positions or into positions the stuck rule condemns. 
 ## Certificate for constructed deals
 
 Deals of the "dead stock" kind need no list: `python/spiderlab/deadstock.py` checks the conditions of the lemma directly from the deck.
+
+`losses-supply/` holds certificates that need the second rule (`-s LIMIT`, explained in the header of `losscheck.c` and in `docs/proofs.md`). Their last stage would be too long to list; the program walks into it and condemns every position there by itself.
+
+    seq 0 287 | xargs -P 8 -I{} ./losscheck -s 20000 -p {}/288 losses-supply/300092.cert      # hours of processor time
+
+The proof is complete only if all 288 parts accept. **The full run is in progress; until all parts have accepted, this deal counts as unknown.**
