@@ -1,6 +1,7 @@
 /* winless: proves that a deal of four-suit Spider cannot be won, from the deck alone. C99, standard library only; shares no code with the search programs.
  *
  *   winless DECK [-f FROM] [-b BUDGET] [-p I/N] [-m MILLIONS]      ACCEPTED if every line of play is shown to fail; exit 0
+ *   winless DECK -a "MOVES" [...]                              the same for the position after the given legal moves, e.g. "981 D 751"; says nothing about the deal
  *   winless -r [-b BUDGET] < "deck moves"                          self-test: applies the rule to every position of a winning line; none may be called lost
  *
  * All legal play is followed (rules spider4-strict-v1). A position is dropped only when the relaxed game below cannot be won from it, or no legal move is left.
@@ -217,8 +218,8 @@ static int readDeck(const char *s) {
     return 1;
 }
 int main(int argc, char **argv) {
-    const char *d = NULL; int part = 0, parts = 1, lines = 0; size_t mega = 16;
-    for (int i = 1; i < argc; ++i) { if (!strcmp(argv[i], "-r")) lines = 1; else if (argv[i][0] == '-' && i + 1 < argc) { char o = argv[i][1]; const char *v = argv[++i]; if (o == 'f') from = atoi(v); else if (o == 'b') budget0 = atol(v); else if (o == 'm') mega = (size_t)atol(v); else if (o == 'p' && sscanf(v, "%d/%d", &part, &parts) == 2) {} else return 2; } else d = argv[i]; }
+    const char *d = NULL; char *after = NULL; int part = 0, parts = 1, lines = 0; size_t mega = 16;
+    for (int i = 1; i < argc; ++i) { if (!strcmp(argv[i], "-r")) lines = 1; else if (argv[i][0] == '-' && i + 1 < argc) { char o = argv[i][1]; const char *v = argv[++i]; if (o == 'f') from = atoi(v); else if (o == 'a') after = argv[i]; else if (o == 'b') budget0 = atol(v); else if (o == 'm') mega = (size_t)atol(v); else if (o == 'p' && sscanf(v, "%d/%d", &part, &parts) == 2) {} else return 2; } else d = argv[i]; }
     size_t cap = 1; while (cap < mega * 2000000) cap *= 2;
     tinit(&memo, cap, mega * 60000000);
     if (lines) {
@@ -232,6 +233,16 @@ int main(int argc, char **argv) {
     }
     if (!d || !readDeck(d)) { puts("usage: winless DECK [-f FROM] [-b BUDGET] [-p I/N] [-m MILLIONS]"); return 2; }
     for (int i = 0; i < 6; ++i) tinit(&seen[i], (size_t)1 << 22, (size_t)300 << 20);
+    if (after) {
+        Pos p; uint8_t k[700]; start(&p);
+        for (char *w = strtok(after, " ,"); w; w = strtok(NULL, " ,")) {
+            if (*w == 'D') { if (!canDeal(&p)) { puts("illegal move"); return 2; } deal(&p); continue; }
+            int c = w[2] >= 'a' ? w[2] - 'a' + 10 : w[2] - '0'; if (strlen(w) != 3 || w[0] < '0' || w[0] > '9' || w[1] < '0' || w[1] > '9' || !legal(&p, w[0] - '0', w[1] - '0', c)) { puts("illegal move"); return 2; }
+            move(&p, w[0] - '0', w[1] - '0', c);
+        }
+        int byRule = rule(&p) == LOST; if (!byRule) follow(k, poskey(&p, k), 5 - p.rows); if (fail) return 1;
+        printf("ACCEPTED: this position cannot be won (%s). Positions walked %ld, rule applied %ld, lost %ld, over the budget %ld\n", byRule ? "by the rule alone" : "all play listed", walked, tests, lostTests, unsure); return 0;
+    }
     Pos p; uint8_t k[700]; start(&p); List a = {0}, b = {0}; put(&a, k, poskey(&p, k));
     for (int s = 0; s < 2 && !fail; ++s) { walk(&a, &b, s); free(a.mem); unique(&b); a = b; memset(&b, 0, sizeof b); }
     long j = 0; for (size_t x = 0; x < a.top && !fail; ++j) { int m = a.mem[x] | a.mem[x + 1] << 8; if (j % parts == part) follow(a.mem + x + 2, m, 2); x += (size_t)m + 2; }

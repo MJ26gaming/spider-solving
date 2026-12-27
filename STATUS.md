@@ -3,7 +3,7 @@
 | Dataset | Kind | Deals | Won | Proven lost | Unknown |
 |---|---|---:|---:|---:|---:|
 | `research` | **frozen primary study** | 1,000,000 | 999,831 | 3 | 166 |
-| `research` | with exploratory work | 1,000,000 | 999,962 | 11 | 27 |
+| `research` | with exploratory work | 1,000,000 | 999,968 | 11 | 21 |
 | `replication` | **frozen replication** | 1,000,000 | 999,844 | 3 | 153 |
 | `replication` | with exploratory work (`reports/replication-open/`) | 1,000,000 | 999,939 | 6 | 55 |
 | `structural-billion` | screen, structural rule only | 1,000,000,000 | not searched | 2,618 | |

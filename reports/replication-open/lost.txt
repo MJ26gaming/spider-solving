@@ -1,3 +1,4 @@
 188191 LOST-NO-EVENT: tools/firstevent, tools/enumerate, python/spiderlab/checkloss.py, certify/losscheck.c
 280257 LOST-NO-EVENT: tools/firstevent, tools/enumerate, certify/losscheck.c (120 of 120 parts)
 988922 LOST-NO-EVENT: tools/firstevent, tools/enumerate, python/spiderlab/checkloss.py, certify/losscheck.c
+209658 LOST: complete listing, tools/firstevent (exact_209658.txt) and certify/winless.c (winless_209658.txt, 32 of 32 parts)

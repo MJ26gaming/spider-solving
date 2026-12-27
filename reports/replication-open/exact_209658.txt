@@ -1,0 +1,6 @@
+  209658 stage 0: starts 1 walked 32 cut 0 condemned-after-deal 0 next 32 largest-block 32 | support tests 0 over limit 0 memo 0
+  209658 stage 1: starts 32 walked 40445 cut 0 condemned-after-deal 0 next 28599 largest-block 2467 | support tests 0 over limit 0 memo 0
+  209658 stage 2: starts 28599 walked 29052 cut 0 condemned-after-deal 0 next 29052 largest-block 2 | support tests 0 over limit 0 memo 0
+  209658 stage 3: starts 29052 walked 59916 cut 0 condemned-after-deal 0 next 59916 largest-block 6 | support tests 0 over limit 0 memo 0
+  209658 stage 4: starts 59916 walked 4902212 cut 1202813 condemned-after-deal 3699399 next 0 largest-block 123 | support tests 1291262 over limit 0 memo 1518977
+209658 LOST walked=5031657 s=49.214

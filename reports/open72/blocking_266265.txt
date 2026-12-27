@@ -1,0 +1,22 @@
+Claim: no column can ever be emptied and no run completed, so the deal cannot be won.
+Suppose otherwise and look at the first moment at which a card marked [ ] moves, a column becomes empty or a run is completed. Until then every marked card lies where it was dealt.
+Columns with all five stock rows (| ends the layout; [x] never moves; (x:n) does not move before stock row n):
+  0: 2d [3d] [8d] 7s 5s Qh | [2s] 9h 9s 5s Jh
+  1: [9d] [3s] [2s] Qd 6c 4s | 7h 4c Kh Kd Js
+  2: Qs Ad 5c 2h [8s] Jc | [2c] 4c 4d Ac 7c
+  3: 4h [3s] [3d] [Kc] 6c Ac | 5d Qh 8h 5h 6d
+  4: [3h] Qc [Kd] 6d 7h | Tc As Ad Td Qs
+  5: As [Kh] 7s Ah 7d | 6h 4d Qd Ah 2h
+  6: [Ks] Jh Ts Qc Js | 9c 8s 9s 9d 5c
+  7: [9h] [3c] 2d Th [8c] | [Kc] 7c 8d Jc 9c
+  8: 8c [3h] 4h [Ks] Jd | 5d 6h 5h Td 4s
+  9: 6s 7d [3c] [2c] Ts | 6s 8h Tc Jd Th
+Before the first stock row, the last marked card of each column stays:
+  Kc (3), Kd (4), Kh (5), Ks (6), Ks (8): a king moves only to an empty column.
+  8d (0), 8s (2), 8c (7): needs an open 9. 9d (1) under 2s; 9h (7) under 8c; 6 still in the stock.
+  2s (1), 2c (9): needs an open 3. 3h (4) under Kd; 3d (0) under 8d; 3s (1) under 2s; 3s (3) under Kc; 3c (7) under 8c; 3h (8) under Ks; 3d (3) under Kc; 3c (9) under 2c.
+After stock rows 1 to 5, the last marked card of each column stays:
+  Kc (3), Kd (4), Kh (5), Ks (6), Kc (7), Ks (8): a king moves only to an empty column.
+  2s (0), 2s (1), 2c (2), 2c (9): needs an open 3. 3h (4) under Kd; 3d (0) under 2s; 3s (1) under 2s; 3s (3) under Kc; 3c (7) under Kc; 3h (8) under Ks; 3d (3) under Kc; 3c (9) under 2c.
+Every other marked card lies under one of these and could leave only together with it. Face-down cards leave one at a time, and the program has checked that no suited sequence of face-up cards helps.
+A run needs a card of every rank. c: both 2 are marked. d: both 3 are marked. h: both 3 are marked. s: both 2 are marked.

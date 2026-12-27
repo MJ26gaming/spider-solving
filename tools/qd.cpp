@@ -1,4 +1,4 @@
-// Quality-diversity search (MAP-Elites with several emitters). qd SECONDS THREADS [PARTS=31] [SEED=1] [WIDTH=64] < "id deck". Each deal gets one thread for SECONDS.
+// Quality-diversity search (MAP-Elites with several emitters). qd SECONDS THREADS [PARTS=31] [SEED=1] [WIDTH=64] [DUMP] [COUNT=2000] < "id deck". Each deal gets one thread for SECONDS.
 // Archive: cells keyed by a description of the position (see describe), each keeping its K best positions by the ordinary evaluation. A position that scores badly survives if nothing better fills its cell.
 // Loop: choose a stock stage, then a cell that was seldom used, then one of its elites; run an emitter from it to the end of the game; offer every survivor of every level to the archive.
 // Emitter: a narrow beam with its own objective. PARTS switches the ideas on one by one, for ablation:
@@ -7,12 +7,14 @@
 //   4  novelty: every second emitter refuses positions that any earlier emitter has kept
 //   8  rich description (all dimensions); without it only stage, runs, empty columns and hidden cards
 //  16  pruning: a chosen elite that the support rule with the order rule proves lost (at most 400 abstract states) is removed and another is chosen
+// DUMP: file for up to COUNT elites per deal still open, as starting lines for gpubeam: cells in random order, one elite each, those condemned by the support rule left out.
 // Heuristic only; never a proof. A win is replayed by the verifier before it is printed.
 #include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <climits>
 #include <cmath>
+#include <fstream>
 #include <iostream>
 #include <memory>
 #include <mutex>
@@ -65,7 +67,7 @@ template <class V> static void choose(V& v, std::size_t W, bool niches) {
     std::vector<std::pair<int, std::size_t>> rest; for (std::size_t i = W / 2; i < v.size(); ++i) rest.push_back({used[v[i].niche]++, i});
     std::sort(rest.begin(), rest.end()); for (std::size_t i = 0; out.size() < W; ++i) out.push_back(v[rest[i].second]); v.swap(out);
 }
-static std::string search(const std::string& id, const std::string& deck, double secs, int parts, std::uint64_t seed, int baseWidth) {
+static std::string search(const std::string& id, const std::string& deck, double secs, int parts, std::uint64_t seed, int baseWidth, const char* dump, std::size_t count) {
     static const auto tables = objectives(24); constexpr std::size_t K = 3; const bool rich = parts & 8;
     const auto t0 = Clock::now(); const auto el = [&] { return std::chrono::duration<double>(Clock::now() - t0).count(); };
     const auto p = initialPosition(parseDeck(deck)); auto b = std::make_unique<Board<>>(), q = std::make_unique<Board<>>(); b->init(p.stock, tables[0]); q->init(p.stock, tables[0]); b->load(p);
@@ -128,6 +130,14 @@ static std::string search(const std::string& id, const std::string& deck, double
     const auto put = [&](char k, int n, std::int32_t at) { if (!at) return; std::vector<Move> l; for (auto j = at; j > 0; j = node[std::size_t(j)].parent) l.push_back(node[std::size_t(j)].m); std::reverse(l.begin(), l.end()); out += id + ' ' + k + std::to_string(n) + ' ' + movesText(l) + '\n'; };
     int me = 0, mr = 0; for (int n = 1; n <= 10; ++n) { put('E', n, atE[n]); if (atE[n]) me = n; } for (int n = 1; n <= 8; ++n) { put('R', n, atR[n]); if (atR[n]) mr = n; }
     out += id + (won ? ok ? " WON" : " INVALID" : " open") + " s=" + std::to_string(el()) + " emissions=" + std::to_string(emissions) + " expanded=" + std::to_string(expanded) + " dead=" + std::to_string(dead) + " cells=" + std::to_string(opened) + " coarse=" + std::to_string(coarse.size()) + " nodes=" + std::to_string(node.size()) + " max-empty=" + std::to_string(me) + " max-runs=" + std::to_string(mr) + " least-hidden=" + std::to_string(leastHidden) + '\n';
+    if (dump && !won) {
+        std::vector<std::uint64_t> ks; for (auto& [k, c] : cell) if (!c.v.empty()) ks.push_back(k);
+        std::sort(ks.begin(), ks.end()); std::shuffle(ks.begin(), ks.end(), rng); std::string all; std::size_t n = 0;
+        for (auto k : ks) { if (n == count) break; const auto& v = cell[k].v; const Elite& e = v[rng() % v.size()]; if (e.node <= 0) continue; q->load(e.s); const Card* col[10]; int len[10]; for (int c = 0; c < 10; ++c) col[c] = q->card[c], len[c] = q->len[c];
+            if (supportProof<10, 13>(col, len, p.stock.data() + 10 * q->dealt, q->dealsLeft(), 400, q->hidden).lost) continue;
+            std::vector<Move> l; for (auto j = e.node; j > 0; j = node[std::size_t(j)].parent) l.push_back(node[std::size_t(j)].m); std::reverse(l.begin(), l.end()); std::string t = movesText(l); for (char& c : t) if (c == ' ') c = ','; all += id + "#q" + std::to_string(n++) + ' ' + deck + ' ' + t + '\n'; }
+        static std::mutex mu; std::lock_guard g(mu); std::ofstream(dump, std::ios::app) << all;
+    }
     if (ok) out += "LINE " + id + ' ' + movesText(line) + '\n';
     return out;
 }
@@ -135,5 +145,5 @@ int main(int argc, char** a) {
     const double secs = atof(a[1]); const int T = atoi(a[2]), parts = argc > 3 ? atoi(a[3]) : 31, width = argc > 5 ? atoi(a[5]) : 64; const std::uint64_t seed = argc > 4 ? std::uint64_t(atoll(a[4])) : 1;
     std::vector<std::pair<std::string, std::string>> in; for (std::string i, d; std::cin >> i >> d;) in.emplace_back(i, d);
     std::atomic<std::size_t> next{0}; std::mutex mu; std::vector<std::jthread> pool;
-    for (int t = 0; t < T; ++t) pool.emplace_back([&] { for (std::size_t i; (i = next++) < in.size();) { const auto r = search(in[i].first, in[i].second, secs, parts, seed, width); std::lock_guard g(mu); std::cout << r << std::flush; } });
+    for (int t = 0; t < T; ++t) pool.emplace_back([&] { for (std::size_t i; (i = next++) < in.size();) { const auto r = search(in[i].first, in[i].second, secs, parts, seed, width, argc > 6 ? a[6] : nullptr, argc > 7 ? std::size_t(atoll(a[7])) : 2000); std::lock_guard g(mu); std::cout << r << std::flush; } });
 }

@@ -6,11 +6,11 @@
 | | Won | Proven lost | Unknown |
 |---|---:|---:|---:|
 | Frozen replication | 999,844 | 3 | 153 |
-| With this exploratory work | 999,939 | 6 | 55 |
+| With this exploratory work | 999,948 | 7 | 45 |
 
-Won (95): 12591, 16621, 33479, 49722, 62899, 65923, 88276, 92383, 111386, 130011, 130886, 132579, 140557, 170526, 174186, 177523, 208279, 236746, 298753, 311152, 311688, 325532, 326613, 332835, 332851, 344287, 349095, 352260, 354960, 384208, 384704, 385736, 387150, 394820, 417233, 420136, 426671, 427914, 432984, 437837, 445711, 457179, 469102, 476625, 480669, 514886, 526374, 543105, 552938, 557521, 573752, 587209, 593130, 599866, 601058, 609779, 611903, 634751, 641886, 648548, 652256, 655848, 660826, 681466, 698924, 700492, 712464, 721373, 729133, 732706, 755843, 766034, 773794, 781980, 788646, 811284, 820323, 859672, 878265, 891706, 895968, 898329, 905365, 906594, 906763, 918627, 922319, 926363, 929138, 935034, 944774, 952689, 961584, 975517, 981343.
-Proven lost (3): 188191, 280257, 988922.
-Deals of the 153 with a stored line to a first empty column: 140; to a completed run: 107. Every win passes both.
+Won (104): 12591, 16621, 33479, 49722, 60148, 62899, 65923, 88276, 92383, 111386, 130011, 130886, 132579, 140557, 153107, 170526, 174186, 177523, 208279, 236746, 298753, 311152, 311688, 322718, 325532, 326613, 328722, 332835, 332851, 344287, 349095, 352260, 354244, 354960, 384208, 384704, 385736, 387150, 394820, 403924, 417233, 420136, 426671, 427914, 432984, 435215, 437837, 445711, 457179, 469102, 476625, 480669, 514886, 526374, 543105, 552938, 557521, 573752, 587209, 593130, 599866, 601058, 609779, 611903, 634751, 641886, 648548, 652256, 655848, 660826, 681466, 698924, 700492, 712464, 721373, 729133, 732706, 750054, 755843, 766034, 773794, 781980, 788646, 811284, 820323, 859672, 860919, 878265, 891706, 895968, 898329, 905365, 906594, 906763, 918627, 922319, 926363, 929138, 935034, 944774, 952689, 961584, 975517, 981343.
+Proven lost (4): 188191, 209658, 280257, 988922.
+Deals of the 153 with a stored line to a first empty column: 144; to a completed run: 121. Every win passes both.
 <!-- end -->
 
 ## Methods, in order
@@ -23,8 +23,14 @@ Deals of the 153 with a stored line to a first empty column: 140; to a completed
 5. GPU beams of width 20,000 from its milestone lines, 6,955 starts, 359 s (`runs/gpu20000_c.txt`): 14 more.
 
 6. The support certificate removed the provably dead positions along the milestone lines of the deals still open (407 of 5,339); beams of width 60,000 from the others, 3,869 starts, 495 s (`runs/gpu60000.txt`): 3 more.
+7. Quality-diversity search, 300 s on one thread for each open deal, two seeds (`runs/qd300_s1.txt`, `reports/quality-diversity/`).
+8. GPU beams of width 8,000 from random early positions (`runs/early_random.txt`, `reports/early-starts/`).
 
-## Three losses
+## Losses
+
+**209658** (added later) is lost by a complete listing: 5,031,657 positions, 49 s; no position after the last stock row survives the support certificate with the order rule (`exact_209658.txt`). `certify/winless.c` accepts all 32 parts (`winless_209658.txt`).
+
+### The first three
 
 In each no column can ever be emptied and no run completed. The frozen structural rule had not seen them, because it judges only the first position.
 

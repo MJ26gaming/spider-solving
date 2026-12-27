@@ -38,7 +38,26 @@ A comment in the code said that runs were "not tracked here". It was found when 
 
 - **Second invariant, proposed by a reviewer: for every suit and rank, tableau + stock + completed runs of the suit = 2.** It finds a substituted or duplicated card that leaves the total at 104. Always checked in `Board::position`, `Position::parse`, `solve`, at GPU upload and for every state the GPU keeps (cost 0.3%, `--census 0` switches it off).
   At every processor load and save only when built with `SPIDER_DIAGNOSTIC`, because it reads all cards there (7 to 16% of the search time); the sanitizer job of the automated tests uses that build. A packed board stores only the number of completed runs, so there the check is: each suit misses the same number of copies of every rank, and these numbers add up to the completed runs. That is equivalent.
-- Second bug, found on 2026-12-27 while comparing methods: after the repair, `tools/archivew.cpp` counted completed runs twice when it filed a milestone line of a beam, and wrote outside an array from five runs on. Two of the 115 runs of a comparison crashed. Repaired and run under address sanitizer. Every published win of that program had been replayed by other programs, and no published pass had crashed (41 of 41 and 129 of 129 deals reported).
+
+## A second counting bug, caused by the repair
+
+`tools/archivew.cpp` added the runs completed before a beam to the runs the beam reported. That was right as long as `Board::position()` forgot the earlier runs. The repair made the reported number include them, and this one place was not adapted: runs were counted twice.
+
+- **Same root cause?** The mistake is different, the origin the same: two parts of the program disagreed on whether "completed runs" means *since this search started* or *in the whole game*. It now always means the whole game.
+- **Effect.** The sum is the index under which a milestone line is filed in an array for 0 to 8 runs. Up to 8 it only files the line under too high a number. From 9 on it reads and writes outside the array. That needs a beam that reaches at least five runs.
+- **Found** when 3 of 115 archive runs of the quality-diversity comparison crashed.
+
+| Runs of the faulty version (from the first repair to this one) | Affected? |
+|---|---|
+| Frozen studies, GPU searches, quality-diversity search, all loss proofs | **No.** They do not contain this code |
+| `reports/open72/runs/archive_fixed.txt`, 41 deals | No access outside the array: no beam got beyond 2 runs, so the sum is at most 4 |
+| `reports/replication-open/runs/archive.txt`, 129 deals | The 72 deals that stayed open: at most 4 runs, so the sum is at most 8, inside the array. The 57 won deals: possible at the moment of the win, after the winning line was found. All 57 wins were replayed by two other programs |
+| Milestones in the matrices | No. `milestones.py` replays every line and counts for itself; the number in the file is ignored |
+| Design comparison, 40 deals (archive 38 won) | Wins valid. A crash would have been visible as a missing result; there was none |
+| Test comparison, 115 deals | 3 crashes. **All 115 were run again** with the corrected program; only the new results are reported |
+
+**Restarts.** `archivew` starts its beams from positions with any number of completed runs. The tests below cover this from 0 to 7 runs. They now also require that the reported number of runs counts the whole game. The other tools that restart searches (`archive`, `archive3`, `archive4`, `twophase`, `trysurv`) take the maximum and never add.
+**No published win, loss or count changes.**
 
 ## Tests
 

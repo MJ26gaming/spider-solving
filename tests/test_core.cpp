@@ -286,6 +286,7 @@ TEST(Conservation, RestartsAtEveryRunCount) {
                 for (const char* a : {"beam", "exact"}) {
                     if (a[0] == 'e' && b->done < 7) continue;
                     SolverConfig c; c.algorithm = a; c.beam.width = 400; Limits l; l.seconds = 20; const auto r = solve(q, c, l); ++tried[b->done];
+                    if (a[0] == 'b') EXPECT_GE(r.stats.bestDone, b->done) << "the reported runs count the whole game"; EXPECT_LE(r.stats.bestDone, 8); if (r.status == Status::SOLVED && a[0] == 'b') EXPECT_EQ(r.stats.bestDone, 8);
                     if (r.status != Status::SOLVED) { ASSERT_NE(r.status, Status::PROVEN_UNSOLVABLE); continue; }
                     auto all = line; all.insert(all.end(), r.solution.begin(), r.solution.end()); ASSERT_TRUE(verifySolution(deckText(w.deck), movesText(all)).ok); ++won[b->done];
                 }

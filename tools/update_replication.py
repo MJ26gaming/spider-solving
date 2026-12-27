@@ -31,9 +31,11 @@ for f in sorted((here / "runs").glob("*.txt")):
             seen.setdefault(i, set()).add(k)
             if k == "W" and (i not in win or len(win[i]) > n):
                 win[i] = w[2:2 + n]
-lost = [l.split()[0] for l in open(here / "lost.txt")] if (here / "lost.txt").exists() else []
-for i in lost:
-    assert i in deck and not seen.get(i, set()) & {"E1", "R1", "W"}, f"{i}: a line contradicts the proof"
+claim = dict(l.split(":")[0].split()[:2] for l in open(here / "lost.txt")) if (here / "lost.txt").exists() else {}
+lost = list(claim)
+for i, c in claim.items():  # LOST-NO-EVENT: no column can be emptied, no run completed. LOST: it only cannot be won
+    assert c in ("LOST", "LOST-NO-EVENT") and i in deck
+    assert not seen.get(i, set()) & ({"W"} if c == "LOST" else {"E1", "R1", "W"}), f"{i}: a line contradicts the proof"
 key = lambda i: int(i)
 left = [i for i in sorted(deck, key=key) if i not in win and i not in lost]
 write(here / "wins.txt", "".join(f"{deck[i]}\t{' '.join(win[i])}\n" for i in sorted(win, key=key)))
