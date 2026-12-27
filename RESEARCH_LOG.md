@@ -109,3 +109,13 @@ stopped by recorded positions and beams instead, every repeat finished so far ma
 **Fifteen more open deals won** (999,951 won, 41 open), most of them by GPU beams from positions along milestone lines. Both exact three-empty positions of 275127 and 135347 are winnable.
 
 **Stronger finishing theorem**: strictly descending columns and one empty column suffice; a corollary covers inversions when there are several empty columns. `docs/descending_theorem.md`.
+
+**Correction:** the commit message "six more open deals won" should say five.
+
+**Gap in the written proof of the descending theorem, found by a reviewer.** The text allowed a run to complete only at the last step. It can complete at any step, also in the middle of an exchange. Lemma R now covers this in every step; the statement and the program are unchanged. The older finishing theorem had the same gap and is corrected too.
+
+**Corollary with gaps** (Corollary 2, `docs/descending_theorem.md`). It covers about one more search position in a hundred than Corollary 1, and only 5 of 551,779 and 2 of 1,729,272 positions that the old greedy program did not finish. A mathematical result, not a better solver.
+
+**Per-card invariant:** tableau + stock + completed runs of the suit = 2 for every card. `reports/completed-run-bug/README.md`.
+
+**300092 is lost**, by two programs: no column can be emptied and no run completed. **Eleven more open deals won** by GPU beams from milestone lines: 999,962 won, 9 lost, 29 unknown.

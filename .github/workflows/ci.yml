@@ -16,7 +16,7 @@ jobs:
         include:
           - {name: gcc, cc: gcc-14, cxx: g++-14, opts: ""}
           - {name: clang, cc: clang-18, cxx: clang++-18, opts: ""}
-          - {name: sanitizers, cc: gcc-14, cxx: g++-14, opts: "-DSPIDER_SANITIZE=ON -DCMAKE_BUILD_TYPE=RelWithDebInfo"}
+          - {name: sanitizers, cc: gcc-14, cxx: g++-14, opts: "-DSPIDER_SANITIZE=ON -DSPIDER_DIAGNOSTIC=ON -DCMAKE_BUILD_TYPE=RelWithDebInfo"}
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v7

@@ -7,7 +7,7 @@
 - `witnesses.csv`: those lines with their decks. Each was replayed by `python/spiderlab/milestones.py`, which shares no code with the searches.
 - `open72.txt`: the 72 deals. `open_c.txt`: those still undecided after the archive passes. `open_now.txt`: those undecided now (written by `tools/update_counts.py`). `e3/`: the two three-empty positions. `runs/`: raw output of each pass.
 
-**No entry is "proven unreachable" yet.** For 300092 one complete proof exists (`losscheck_300092.txt`, all 288 parts accepted) that no column can be emptied and no run completed. It is counted as unknown until a second program has finished the same proof.
+**One deal is proven lost: 300092** (`lost.txt`). No column can ever be emptied and no run completed, so the deal cannot be won and all milestones about empty columns and runs are unreachable. (Whether all its cards can be turned face up is not covered by the proof and stays unknown.) Two programs reached this separately: `tools/firstevent.cpp` (`exact_300092.txt`, support rule on all 18,897,414 positions of the last stage) and `certify/losscheck.c` (`losscheck_300092.txt`, all 288 parts accepted, supply rule). They share the method of listing positions up to the first event, but no code, and use different rules for the last stage.
 Milestones come from different kinds of search with different effort per deal; the counts must not be read as rates.
 
 ## Chained search on the GPU
@@ -27,6 +27,14 @@ Then every position along the stored milestone lines, from the third stock row o
 | 100,000 and 30,000 | 204 (lines of two deals) | 135347, 275127 |
 | 20,000 | 8,415 | 31539, 40528, 46725, 94902, 113475, 187034, 274983, 446627, 641297, 746454, 934700, 965906 |
 
-**26 deals in about 0.7 GPU hours**, not counting the processor time for the starting positions. Lines that reach milestones gave far more wins per start than archive positions in general. All lines were replayed twice (`gpulines.py`, `certify/wincheck.py`). The frozen beam of width 1,000,000 had failed on all of them from the first position.
+Later passes with the same method, from lines stored in the meantime (from the third row on, then from the second):
+
+| Width | Starts | GPU time | Deals won |
+|---:|---:|---:|---|
+| 60,000 | 5,132 | 622 s | 4318, 102132, 337946, 343070, 613994, 864587, 895396 |
+| 60,000 | 1,097 | 135 s | 295595, 601518, 605170, 948500 |
+| 60,000 | 125 | 10 s | none |
+
+**The first two tables: 26 deals in about 0.7 GPU hours**, not counting the processor time for the starting positions. Lines that reach milestones gave far more wins per start than archive positions in general. All lines were replayed twice (`gpulines.py`, `certify/wincheck.py`). The frozen beam of width 1,000,000 had failed on all of them from the first position.
 
 **293166** and **664806** are among them. Milestone counts in `matrix.md` now include milestones passed on the way to a win; every win passes the empty-column and run milestones, so they are not independent evidence.

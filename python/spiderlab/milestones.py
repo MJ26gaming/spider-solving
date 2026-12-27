@@ -106,9 +106,15 @@ def main(deals, out, *sources):
                 if m in best[i]:
                     n, l, s = best[i][m]
                     w.writerow([i, m, n, " ".join(l), s, decks[i]])
+    # lost.txt: deals proven to allow neither an empty column nor a completed run. That says nothing about X (all cards face up).
+    f = out / "lost.txt"
+    lost = {l.split()[0] for l in open(f) if "LOST-NO-EVENT" in l} if f.exists() else set()
+    for i in lost & best.keys():
+        if any(m[0] in "ERW" for m in best[i]):
+            raise SystemExit(f"{i}: a line contradicts the proof")
     L = ["| Deal | " + " | ".join(TITLE[m] for m in MILES) + " |", "|---|" + "---:|" * len(MILES)]
     for i in decks:
-        L.append(f"| {i} | " + " | ".join(str(best[i][m][0]) if m in best[i] else "seen" if m in seen.get(i, ()) else "unknown" for m in MILES) + " |")
+        L.append(f"| {i} | " + " | ".join(str(best[i][m][0]) if m in best[i] else "seen" if m in seen.get(i, ()) else "proven unreachable" if i in lost and m[0] in "ERW" else "unknown" for m in MILES) + " |")
     L.append("| **replayable witness** | " + " | ".join(f"**{sum(m in best[i] for i in decks)}**" for m in MILES) + " |")
     if seen:
         T = [m for m in MILES if m[0] in "ER"]

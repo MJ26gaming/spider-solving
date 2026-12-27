@@ -45,7 +45,7 @@ struct Dev {  // passed by value to kernels
     u64 *tmp, *perm; u32 tmpMask, permMask;
     State* pool[2]; u32* poolNode[2]; int* poolBin[2]; u32 poolCap;
     Node* node; u32 nodeBase, frontierCap, candCap;
-    int binLo, binShift, W;
+    int binLo, binShift, W, census;
 };
 
 // Scores above the top bin would lose their order, so they are counted; bin 0 only holds hopeless states.
@@ -95,6 +95,14 @@ __device__ inline bool rebuild(const State& s, State& o, int f, int d, int n, co
     return conserved;
 }
 
+// For every suit: each rank must be missing equally often, and the missing runs add up to s.done. Four bits per rank, one word per suit. --census 0 switches it off.
+__device__ inline bool census(const State& s, const u8* stock) {
+    u64 n[4] = {}; int cards = 0, gone = 0; for (int c = 0; c < 10; ++c) cards += s.len[c];
+    for (int i = 0; i < cards; ++i) n[s.cards[i] >> 4 & 3] += 1ull << (4 * ((s.cards[i] & 15) - 1));
+    for (int i = 10 * s.dealt; i < 50; ++i) n[stock[i] >> 4 & 3] += 1ull << (4 * ((stock[i] & 15) - 1));
+    for (int u = 0; u < 4; ++u) { const u64 k = n[u] & 15; if (k > 2 || n[u] != k * 0x1111111111111ull) return false; gone += 2 - int(k); }
+    return gone == s.done;
+}
 // MODE 0: the search. For profiling only: 1 = generate, score and hash children without touching any table; 2 = also look them up.
 template <int MODE> __global__ void expandK(Dev d, int n) {
     const int i = blockIdx.x * blockDim.x + threadIdx.x;
@@ -213,6 +221,7 @@ __global__ void materializeK(Dev d, int n) {
     const State s = d.cur[c.parent];
     State o;
     if (!rebuild(s, o, int(c.move >> 8), int(c.move >> 4 & 15), int(c.move & 15), nullptr)) atomicAdd(&d.counters[8], 1u);
+    if (d.census && !census(o, S.stock)) atomicAdd(&d.counters[8], 1u);
     d.next[at] = o; d.nextSlot[at] = si; d.nextNode[at] = d.nodeBase + at;
     d.node[d.nodeBase + at] = {d.curNode[c.parent], c.move};
     atomicAdd(&S.frontier, 1u);
@@ -236,7 +245,7 @@ __global__ void poolK(Dev d, const u32* list, int n, int mode, const u32* sideFr
     }
     const u32 at = atomicAdd(&d.counters[1], 1u);
     if (at >= d.frontierCap) { atomicAdd(&d.counters[4], 1u); return; }
-    const State o = d.pool[side][p];
+    const State o = d.pool[side][p]; if (d.census && !census(o, S.stock)) atomicAdd(&d.counters[8], 1u);
     d.next[at] = o; d.nextSlot[at] = si; d.nextNode[at] = d.nodeBase + at;
     d.node[d.nodeBase + at] = {d.poolNode[side][p], 0xf00u};
     View v;
@@ -284,7 +293,7 @@ int main(int argc, char** argv) {
 
     size_t mem = 0;
     Dev d{};
-    d.W = W; d.binLo = int(geti("bin-lo", -14000)); d.binShift = int(geti("bin-shift", 3));
+    d.W = W; d.census = int(geti("census", 1)); d.binLo = int(geti("bin-lo", -14000)); d.binShift = int(geti("bin-shift", 3));
     d.frontierCap = u32(std::min<size_t>(size_t(slots) * W * 2, 1u << 30));
     d.candCap = u32(std::min<size_t>(size_t(slots) * W * size_t(geti("fanout", 24)), 1u << 31));
     d.tmpMask = std::bit_ceil(u32(W) * u32(geti("tmp", 24))) - 1; d.permMask = std::bit_ceil(u32(W) * u32(geti("perm", 100))) - 1;
@@ -329,7 +338,7 @@ int main(int argc, char** argv) {
             // Optional: moves already played, separated by commas; the beam starts from there.
             std::string played; in >> played; std::replace(played.begin(), played.end(), ',', ' ');
             State s{}; const auto prefix = spider::parseMoves(played);
-            { static const auto none = spider::expandWeights(spider::Weights{}); auto bd = std::make_unique<spider::Board<>>(); spider::Undo undo; bd->init(pos.stock, none); bd->load(pos); for (auto m : prefix) bd->make(m, undo); spider::Packed q; bd->save(q); static_assert(sizeof(State) == sizeof q); std::memcpy(&s, &q, sizeof q); }
+            { static const auto none = spider::expandWeights(spider::Weights{}); auto bd = std::make_unique<spider::Board<>>(); spider::Undo undo; bd->init(pos.stock, none); bd->load(pos); for (auto m : prefix) bd->make(m, undo); spider::Packed q; bd->save(q); static_assert(sizeof(State) == sizeof q); std::memcpy(&s, &q, sizeof q); bd->census("upload"); }
             { int cards = 10 * (5 - s.dealt) + 13 * s.done; for (int c = 0; c < 10; ++c) cards += s.len[c]; if (cards != 104) { std::fprintf(stderr, "%s: cards not conserved at upload\n", ids[n].c_str()); return 4; } }
             before[n] = prefix;
             Slot x{}; std::copy(pos.stock.begin(), pos.stock.end(), x.stock);

@@ -47,6 +47,8 @@ struct Position {
     bool partial = false;        // set only for hand-made boards that are not two full decks; everything else must satisfy conserve()
     // Card conservation: tableau + stock + 13 * completed runs == 104. Throws std::logic_error. Checked wherever a position enters or leaves a Board or a search.
     void conserve(const char* where) const;
+    // Stronger, for full decks: for every suit and rank, tableau + stock + completed runs of the suit == 2. Finds substituted or duplicated cards that leave the total right. Called by conserve().
+    void census(const char* where) const;
     // "<hidden>|<faceup>/.../ <stock or -> <completed suits or ->"
     std::string text() const;
     static Position parse(std::string_view, bool partial = false);

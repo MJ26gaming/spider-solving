@@ -37,6 +37,9 @@ def position(deck, moves):
             tidy(f)
             tidy(t)
     assert sum(map(len, col)) + 50 - 10 * dealt + 13 * len(runs) == 104, "cards not conserved"
+    for s in "CDHS":
+        for r in R:
+            assert sum(x.count(r + s) for x in col) + c[54 + 10 * dealt:].count(r + s) + runs.count(s) == 2, f"wrong number of {r + s}"
     return col, down, dealt, runs
 
 

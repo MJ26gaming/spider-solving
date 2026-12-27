@@ -1,7 +1,7 @@
 | Deal | First empty column | Two empty at once | Three empty at once | First run completed | Two runs completed | All cards face up (stock used) | Stock exhausted | Win |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 1372 | 29 | unknown | unknown | 78 | unknown | unknown | 5 | unknown |
-| 4318 | 32 | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
+| 4318 | 32 | 153 | 160 | 91 | 115 | 162 | 5 | 166 |
 | 31539 | 30 | 40 | 196 | 95 | 118 | 194 | 5 | 200 |
 | 31909 | 26 | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
 | 34630 | 25 | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
@@ -31,15 +31,15 @@
 | 284919 | 46 | 72 | unknown | 72 | unknown | unknown | 5 | unknown |
 | 286302 | 30 | 92 | 161 | 73 | 92 | 161 | 5 | 166 |
 | 293166 | 24 | 54 | 161 | 36 | 96 | 165 | 5 | 169 |
-| 295595 | 31 | 48 | unknown | 75 | 83 | unknown | 5 | unknown |
-| 300092 | unknown | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
+| 295595 | 31 | 48 | 216 | 75 | 83 | 221 | 5 | 223 |
+| 300092 | proven unreachable | proven unreachable | proven unreachable | proven unreachable | proven unreachable | unknown | 5 | proven unreachable |
 | 302608 | 28 | 62 | unknown | 127 | unknown | unknown | 5 | unknown |
 | 323993 | 31 | 96 | unknown | 59 | unknown | unknown | 5 | unknown |
-| 337946 | 28 | 101 | 194 | 101 | 131 | 192 | 5 | 198 |
-| 343070 | 21 | unknown | unknown | 143 | unknown | unknown | 5 | unknown |
+| 337946 | 28 | 46 | 194 | 101 | 131 | 192 | 5 | 198 |
+| 343070 | 21 | 151 | 151 | 83 | 109 | 159 | 5 | 165 |
 | 343992 | 27 | 41 | 72 | 58 | 110 | 174 | 5 | 180 |
 | 347643 | 26 | 57 | unknown | unknown | unknown | unknown | 5 | unknown |
-| 360116 | 28 | 90 | unknown | 106 | unknown | unknown | 5 | unknown |
+| 360116 | 26 | 66 | unknown | 106 | unknown | unknown | 5 | unknown |
 | 363814 | 35 | 56 | unknown | 62 | 91 | unknown | 5 | unknown |
 | 403132 | 27 | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
 | 405612 | 31 | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
@@ -48,8 +48,8 @@
 | 446627 | 26 | 40 | 158 | 68 | 93 | 154 | 5 | 161 |
 | 534804 | 41 | 66 | 156 | 102 | 112 | 164 | 5 | 166 |
 | 592223 | 28 | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
-| 601518 | 23 | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
-| 605170 | 37 | 56 | unknown | 57 | unknown | unknown | 5 | unknown |
+| 601518 | 23 | 55 | 166 | 71 | 136 | 168 | 5 | 173 |
+| 605170 | 37 | 56 | 163 | 57 | 118 | 166 | 5 | 172 |
 | 613994 | 34 | 50 | 171 | 70 | 90 | 170 | 5 | 175 |
 | 614167 | 46 | 209 | 215 | 145 | 150 | 225 | 5 | 228 |
 | 629384 | 16 | 161 | 166 | 90 | 121 | 176 | 5 | 179 |
@@ -64,14 +64,14 @@
 | 760766 | 39 | unknown | unknown | 42 | unknown | unknown | 5 | unknown |
 | 794345 | 29 | unknown | unknown | 58 | unknown | unknown | 5 | unknown |
 | 830884 | 23 | 135 | 179 | 92 | 135 | 184 | 5 | 187 |
-| 864587 | 24 | 60 | 162 | 68 | 108 | 165 | 5 | 171 |
+| 864587 | 24 | 60 | 161 | 68 | 105 | 163 | 5 | 168 |
 | 895396 | 27 | 87 | 190 | 132 | 135 | 188 | 5 | 196 |
 | 934700 | 39 | 81 | 156 | 63 | 99 | 155 | 5 | 161 |
-| 948500 | 32 | 61 | unknown | 91 | unknown | unknown | 5 | unknown |
+| 948500 | 32 | 61 | 182 | 91 | 132 | 183 | 5 | 187 |
 | 948593 | 21 | 50 | 199 | 90 | 152 | 205 | 5 | 209 |
 | 965906 | 40 | 75 | 145 | 61 | 75 | 147 | 5 | 152 |
 | 990676 | 28 | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
 | 996642 | 62 | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
-| **replayable witness** | **70** | **52** | **36** | **52** | **38** | **36** | **72** | **36** |
+| **replayable witness** | **70** | **55** | **42** | **54** | **43** | **42** | **72** | **42** |
 | **recorded by earlier searches** | 69 | 46 | 4 | 45 | 13 |  |  |  |
-| **either** | 70 | 52 | 36 | 52 | 38 |  |  |  |
+| **either** | 70 | 55 | 42 | 54 | 43 |  |  |  |

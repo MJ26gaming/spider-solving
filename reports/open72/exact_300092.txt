@@ -1,0 +1,7 @@
+  300092 stage 0: starts 1 walked 644 cut 0 condemned-after-deal 0 next 644 largest-block 644
+  300092 stage 1: support rule condemns 0 of 644 starts (0 of these without excluding an event), over limit 469, abstract states 2645919
+  300092 stage 1: starts 644 walked 18460 cut 0 condemned-after-deal 339 next 17607 largest-block 2086
+  300092 stage 2: support rule condemns 0 of 17607 starts (0 of these without excluding an event), over limit 14462, abstract states 78264644
+  300092 stage 2: starts 17607 walked 388459756 cut 88820193 condemned-after-deal 241485889 next 18897414 largest-block 4436670
+  300092 stage 3: support rule condemns 18897414 of 18897414 starts (0 of these without excluding an event), over limit 0, abstract states 8968297752
+300092 LOST-NO-EVENT walked=388478860 s=2314.06

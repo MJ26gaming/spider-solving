@@ -22,7 +22,7 @@ The two agree: none of seven comparisons fixed before the replication finished s
 
 ![Share still unsolved at each beam width, both samples](docs/figures/unsolved_by_width.png)
 
-**Exploratory work on the million deals of the primary study.** 999,956 won, 8 proven unwinnable, 36 unknown; 95% lower bound 99.9943%. This classifies a sample that was already fixed, so the bound is valid. It says nothing about the strength of the frozen solver.
+**Exploratory work on the million deals of the primary study.** 999,962 won, 9 proven unwinnable, 29 unknown; 95% lower bound 99.9950%. This classifies a sample that was already fixed, so the bound is valid. It says nothing about the strength of the frozen solver.
 
 **Unknown means unknown.** Failed searches are not counted as evidence that a deal is lost.
 

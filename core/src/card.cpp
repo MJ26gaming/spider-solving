@@ -52,6 +52,15 @@ void Position::conserve(const char* where) const {
     std::size_t n = stock.size() + 13 * completed.size();
     for (auto& c : columns) n += c.size();
     if (!partial && n != 104) throw std::logic_error(std::string(where) + ": cards not conserved, " + std::to_string(n) + " instead of 104");
+    if (!partial) census(where);
+}
+void Position::census(const char* where) const {
+    int n[64] = {};
+    for (auto& c : columns) for (Card k : c) ++n[k & 63];
+    for (Card k : stock) ++n[k & 63];
+    for (int u : completed) for (int r = 1; r <= 13; ++r) ++n[makeCard(u, r) & 63];
+    for (int u = 0; u < 4; ++u) for (int r = 1; r <= 13; ++r) if (n[makeCard(u, r) & 63] != 2)
+        throw std::logic_error(std::string(where) + ": " + cardText(makeCard(u, r)) + " occurs " + std::to_string(n[makeCard(u, r) & 63]) + " times instead of 2");
 }
 Position Position::parse(std::string_view sv, bool partial) {
     std::istringstream in{std::string(sv)};

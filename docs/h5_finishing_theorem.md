@@ -38,8 +38,10 @@ and the empty column is empty again. Now x carries its own suit, and no correct 
 
 So every card of rank k + 1 begins a (k + 1)-run.
 
-*End.* Apply (a) and (b) once more with k = 12. Each king then carries the 12-run of its own suit. That is a complete run, which leaves the table at once. When the last one leaves, all eight runs are done. (With k = 12 a run may complete and leave
-during the exchanges. It takes one king and one 12-run of the same suit with it, so the counting still holds for the rest, and it only creates empty columns.)
+*End.* Apply (a) and (b) once more with k = 12. Each king then carries the 12-run of its own suit. That is a complete run, which leaves the table at once. When the last one leaves, all eight runs are done.
+
+**Runs that complete early.** A move in (a) or (b) can complete a run for *any* k, for example at k = 1 when an ace goes onto a column K, ..., 2 of its suit. The run then leaves at once. It is the whole target column, because a king is always the first card of a chain. It takes one card of every rank, all of one suit, so the counting above still holds with q smaller by one,
+every remaining card of rank k still begins a k-run, no column loses its form and no empty column is lost. In an exchange the other card concerned lies in another column, so the remaining moves stay legal. The full argument, step by step, is in `descending_theorem.md` (Lemma R), which proves a stronger theorem.
 
 **Number of moves.** Step (a) fills no column and empties one each time, so it happens at most 9 times in all. Step (b) needs at most 3(q - 1) moves for each of 12 ranks. ∎
 

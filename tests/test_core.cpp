@@ -334,6 +334,26 @@ TEST(Conservation, ViolationsThrow) {
     EXPECT_THROW(b->saveCanonical(s), std::logic_error);
    
 }
+TEST(Conservation, CensusFindsSubstitutions) {  // total right, one card wrong
+    const auto& w = wonGames().at(1); const auto p = initialPosition(w.deck); auto b = std::make_unique<Board<>>(); b->init(p.stock, kNone); b->load(p); Undo u;
+    std::mt19937 g(9); int caught = 0;
+    for (Move m : w.line) {
+        b->make(m, u); if (b->done == 8) break;
+        const auto good = b->position(); 
+        ASSERT_NO_THROW(good.census("test")); 
+        ASSERT_NO_THROW(b->census("test"));
+        auto q = good; std::vector<Card*> all; for (auto& c : q.columns) for (auto& k : c) all.push_back(&k); for (auto& k : q.stock) all.push_back(&k);
+        Card& x = *all[g() % all.size()]; const Card other = makeCard(int(g() % 4), 1 + int(g() % 13)); if (other == x) continue; x = other;
+        
+        EXPECT_THROW(q.conserve("test"), std::logic_error); 
+        EXPECT_THROW(solve(q, {}, {}), std::logic_error); ++caught;
+        if (!good.completed.empty()) { auto r = good; r.completed[0] = (r.completed[0] + 1) % 4; 
+        EXPECT_THROW(r.conserve("test"), std::logic_error); }  // a run credited to the wrong suit
+        const int c = int(g() % 10); if (b->len[c]) { const Card keep = b->card[c][0]; b->card[c][0] = makeCard((suitOf(keep) + 1) % 4, rankOf(keep)); 
+        EXPECT_THROW(b->census("test"), std::logic_error); b->card[c][0] = keep; }
+    }
+    EXPECT_GT(caught, 50);
+}
 TEST(Solver, ConstructedPositions) {
     // One move from winning.
     std::string seven;

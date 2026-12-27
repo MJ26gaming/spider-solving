@@ -31,4 +31,4 @@ Deals of the "dead stock" kind need no list: `python/spiderlab/deadstock.py` che
 
     seq 0 287 | xargs -P 8 -I{} ./losscheck -s 20000 -p {}/288 losses-supply/300092.cert      # hours of processor time
 
-The proof is complete only if all 288 parts accept. A full run accepted all 288 parts (`reports/open72/losscheck_300092.txt`). A second program is still working on the same proof; until it finishes, this deal counts as unknown.
+The proof is complete only if all 288 parts accept. A full run accepted all 288 parts (`reports/open72/losscheck_300092.txt`). A second program, `tools/firstevent.cpp`, reached the same result with a different rule for the last stage (`reports/open72/exact_300092.txt`), so the deal counts as proven lost.

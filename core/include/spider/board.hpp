@@ -66,6 +66,19 @@ public:
     void conserve(const char* where) const {
         int n = (stockDeals - dealt) * NC + NR * done; for (int c = 0; c < NC; ++c) n += len[c];
         if (n != total) [[unlikely]] throw std::logic_error(std::string(where) + ": cards not conserved, " + std::to_string(n) + " instead of " + std::to_string(total));
+#ifdef SPIDER_DIAGNOSTIC
+        census(where);
+#endif
+    }
+    // For every suit the same number of copies must be missing at every rank, and these numbers add up to the completed runs. Equivalent to: tableau + stock + completed runs of the suit == 2 for every card.
+    // At every load and save only with SPIDER_DIAGNOSTIC (CMake option), because it reads all cards; always in position(), parse() and solve().
+    void census(const char* where) const {
+        if constexpr (NC == 10 && NR == 13) if (total == 104) {
+            int n[64] = {}, runs = 0; for (int c = 0; c < NC; ++c) for (int i = 0; i < len[c]; ++i) ++n[card[c][i] & 63];
+            for (int i = dealt * NC; i < stockDeals * NC; ++i) ++n[stock[i] & 63];
+            for (int u = 0; u < 4; ++u) { const int gone = 2 - n[makeCard(u, NR) & 63]; runs += gone; for (int r = 1; r <= NR; ++r) if (gone < 0 || 2 - n[makeCard(u, r) & 63] != gone) throw std::logic_error(std::string(where) + ": wrong number of " + cardText(makeCard(u, r))); }
+            if (runs != done) throw std::logic_error(std::string(where) + ": completed runs do not match the missing cards");
+        }
     }
     void load(const Position& p) {
         if constexpr (NC == 10 && NR == 13) p.conserve("Board::load(Position)");

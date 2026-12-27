@@ -36,6 +36,9 @@ A comment in the code said that runs were "not tracked here". It was found when 
 - **Permanent invariant: tableau cards + stock cards + 13 x completed runs = 104.** Checked at every `Board::load`, `save`, `saveCanonical`, `position`, at `Position::parse` and at the entry of `solve`; on the GPU at upload and for every state the kernels write; in `losscheck.c` and in the Python replay.
   A violation stops the program. Hand-made boards with fewer cards must say so (`Position::partial`), so this bug could not pass as a small board.
 
+- **Second invariant, proposed by a reviewer: for every suit and rank, tableau + stock + completed runs of the suit = 2.** It finds a substituted or duplicated card that leaves the total at 104. Always checked in `Board::position`, `Position::parse`, `solve`, at GPU upload and for every state the GPU keeps (cost 0.3%, `--census 0` switches it off).
+  At every processor load and save only when built with `SPIDER_DIAGNOSTIC`, because it reads all cards there (7 to 16% of the search time); the sanitizer job of the automated tests uses that build. A packed board stores only the number of completed runs, so there the check is: each suit misses the same number of copies of every rank, and these numbers add up to the completed runs. That is equivalent.
+
 ## Tests
 
 | Test | Result |
@@ -43,9 +46,11 @@ A comment in the code said that runs were "not tracked here". It was found when 
 | Restart the processor search after 0, 1, ..., 7 completed runs (`Conservation.RestartsAtEveryRunCount`) | passes; after seven runs every restart wins |
 | Restart the GPU search the same way, width 1,000, 1,999 positions | won after 0..7 runs: 245/250, 248/250, 250/250, 249/249, 250/250, 250/250, 250/250, 250/250 |
 | Play the rest of a verified win from an arbitrary position, through five conversions (`tools/suffix_check.cpp`) | 10,477 wins of both frozen studies, 261,925 positions with 0 to 7 runs done: every one ends in a recognised win |
+| One card replaced by another, or a run credited to the wrong suit (`Conservation.CensusFindsSubstitutions`) | rejected |
+| GPU test build that changes the suit of one card in one state | stopped by the per-card check; the total of 104 alone does not notice |
 | The old bug, a wrong run count, a wrong row count | rejected with an error |
 
 ## Corrected outcomes
 
 - 275127: open before, won now.
-- The archive search is being repeated with the repair on the deals still open; see `reports/open72/README.md`.
+- Deals won since are listed in `reports/open72/README.md`; how many the bug had hidden is not known, because later searches differ in more than the repair.
