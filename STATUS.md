@@ -1,33 +1,39 @@
-# Status (2026-12-26)
+# Status (2026-12-27)
 
-Phases 0-5 implemented; phase 6 (GPU) working and faster than the CPU; phase 8 basic dashboard and reports working; phase 7 not started.
+Primary study finished and verified. Replication not started; its dataset has never been generated.
 
 | Dataset | Deals | Verified won | Proven lost | Unknown | 95% lower bound |
 |---|---:|---:|---:|---:|---:|
-| dev (all runs combined) | 10,000 | 9,997 | 0 | 3 | 99.92% |
-| validation (one run) | 10,000 | 9,999 | 0 | 1 | 99.95% |
-| research, replication | 0 | | | | locked, never generated |
+| **research, frozen study** | 1,000,000 | 999,831 | 3 | 166 | **99.9808%** |
+| research, with later exploratory work | 1,000,000 | 999,920 | 8 | 72 | 99.9904% |
+| validation, all runs | 10,000 | 10,000 | 0 | 0 | 99.97% |
+| dev, all runs | 10,000 | 9,998 | 0 | 2 | 99.94% |
+| replication | 0 | | | | untouched |
 
-Unwinnable deals exist: 80 proven in 30 million random deals.
+Simultaneous 95% interval for the share of winnable deals: 99.9804% to 99.99994% (frozen), 99.9900% to 99.99965% (with later work).
+The dev and validation rows were used for tuning and repeated attempts; quote the research rows.
 
-## Next
+Read `reports/phase3/report.md` first, then `reports/research-main/report.md`.
 
-1. Freeze and run the primary study (about 2.7 h GPU, about 1.5 GB; estimates scaled from validation):
+## Branches
 
-       ninja -C build && export PYTHONPATH=python
-       python3 -m spiderlab freeze --widths 200,2000,16384,131072,1000000
-       python3 -m spiderlab gpu research-main --dataset research --count 1000000 --widths 200,2000,16384,131072,1000000 --states 1000000
-       python3 -m spiderlab gpu research-main --states 1000000        # resume
-       python3 -m spiderlab gpu replication-main --dataset replication --count 1000000 --widths 200,2000,16384,131072,1000000 --states 1000000
+- `main`: the frozen program. Do not change `core/`, `gpu/`, `apps/`, `CMakeLists.txt`, `runner.py`, `db.py`, `verify.py`, `stats.py` or rebuild until replication has run.
+- `phase3` (worktree `../spider-dev`): all new tools and the faster GPU solver.
 
-   A stage runs over all deals before the next, so the interim rate is low until stage 2 finishes.
-2. Close the "probably lost" deals. Expect 100-300 per million. Needs a stronger certificate or disk-backed exhaustive search.
-3. Learned evaluation (phase 7): trajectories come from replaying stored solutions; score by solve rate at fixed nodes.
-4. KPatience port: `core/` has no dependencies. KPatience allows dealing onto empty columns, which this ruleset forbids; solutions found here stay valid there.
+## Next, in order
+
+1. Replication, about 2.7 h of GPU time, from the main tree:
+
+       PYTHONPATH=python python3 -m spiderlab gpu replication-main --dataset replication --count 1000000 --widths 200,2000,16384,131072,1000000 --states 1000000 --solver-args "--fanout 40"
+       PYTHONPATH=python python3 -m spiderlab gpu replication-main --states 1000000        # resume
+
+2. Proofs of loss for deals that can empty a column but too late.
+3. Enumeration on random `explore` deals, for a rate of provable losses.
+4. Optional: a billion-deal structural screen, about 2 minutes (estimate).
 
 ## Known limits
 
-- The CPU `portfolio` caps memory through a rough bytes-per-width estimate; the largest measured was 1.4 GB against a 2 GB limit.
-- GPU beam results are not bit-reproducible (ties). Wins are verified, so only efficiency varies.
-- GPU batches are atomic: an interrupted batch is redone. Pause takes effect between batches.
-- The structural proof is a written argument plus two implementations and brute-force tests on reduced games, not a formal proof.
+- 72 research and 2 dev deals are unknown. That is not evidence that they are lost.
+- The loss proofs rest on a written argument checked by tests and two programs, not on a formal proof.
+- GPU results are not reproducible bit for bit. Wins are verified, so only efficiency varies.
+- Archive search results depend on time limits and machine load.
