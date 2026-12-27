@@ -1,0 +1,11 @@
+deck AH3D5C7CTD6SKC6D4D2SAD3D5S7C9DQC4DKH2H4HAS3H5C2C8CJSKS6DKD4SAD3S5DTH2CJCQS4SKHTDAC3C5S7S8D8HQC6C4C8C2D6STSQD6C2S4CQDTHTCTSQHQS4H8D2H8STC6HQH2D8S6H8HAC3H5H7D9HJD9D7HKD9SAH3C5D7H9HJDJHKSJC9CAS3S5H7D9CJHKC7SJS9S
+column 0: Ah Ad As Ad Ac 2d 6c 8d Ac Ah As
+column 1: 3d 3d 3h 3s 3c 6s 2s 2h 3h 3c 3s
+column 2: 5c 5s 5c 5d 5s Ts 4c 8s 5h 5d 5h
+column 3: 7c 7c 2c Th 7s Qd Qd Tc 7d 7h 7d
+column 4: Td 9d 8c 2c 8d Th 6h 9h 9h 9c
+column 5: 6s Qc Js Jc 8h Tc Qh Jd Jd Jh
+column 6: Kc 4d Ks Qs Qc Ts 2d 9d Jh Kc
+column 7: 6d Kh 6d 4s 6c Qh 8s 7h Ks 7s
+column 8: 4d 2h Kd Kh 4c Qs 6h Kd Jc Js
+column 9: 2s 4h 4s Td 8c 4h 8h 9s 9c 9s

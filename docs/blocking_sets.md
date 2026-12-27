@@ -1,6 +1,6 @@
 # Blocking sets: why some deals are lost from the start
 
-Written by an AI assistant, tested by programs, **not reviewed by a mathematician**. No claim of novelty. Ruleset `spider4-strict-v1`.
+Written by an AI assistant, tested by programs, **not reviewed by a mathematician**. No claim of novelty. Continued in `blocking_ranks.md` (which ranks can occur, exact probability). Ruleset `spider4-strict-v1`.
 This is the order rule (`proofs.md`) turned round: instead of listing everything that might move, it names a few cards that never can.
 
 ## The idea
