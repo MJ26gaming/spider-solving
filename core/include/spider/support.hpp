@@ -40,6 +40,30 @@ private:
         for (int r = 1; r < NR; ++r) f += std::max(0, A[r] - std::max(0, A[r + 1] + U[r + 1] - (x == r + 1) - (y == r + 1)));
         return f;
     }
+    // Before the first event, the structural rule (stuck.hpp) applied to the abstract state: moved cards count as set free from the start. True: no column can ever be emptied and no run completed.
+    bool noEvent(const S& s) const {
+        struct Item { Card k; bool dealt; }; Item keep[NC][120]; int m[NC]; std::uint32_t freed[4] = {}, any = 0;
+        for (int u = 0; u < 4; ++u) for (int r = 1; r <= NR; ++r) if (act[u][r] > 0) freed[u] |= 1u << r, any |= 1u << r;
+        for (int c = 0; c < NC; ++c) { m[c] = 0; for (int i = 0; i < s.h[c]; ++i) keep[c][m[c]++] = {col[c][i], false}; for (int j = 0; j < s.stage; ++j) if (s.m[c] >> j & 1) keep[c][m[c]++] = {stock[j * NC + c], true}; }
+        for (int row = s.stage;; ++row) {
+            for (bool again = true; again;) {
+                again = false; std::uint32_t landing = any; for (int c = 0; c < NC; ++c) if (m[c]) landing |= 1u << rankOf(keep[c][m[c] - 1].k);
+                for (int c = 0; c < NC; ++c) {
+                    int cut = -1;
+                    for (int i = m[c] - 1; i >= 0; --i) {
+                        const Card x = keep[c][i].k; const int r = rankOf(x);
+                        if (i + 1 < m[c]) { const auto& y = keep[c][i + 1]; if (suitOf(y.k) != suitOf(x) || rankOf(y.k) >= r) break; const std::uint32_t gap = (1u << r) - (2u << rankOf(y.k)); if (gap && (!y.dealt || (freed[suitOf(x)] & gap) != gap)) break; }
+                        if (r == NR) { const std::uint32_t below = (1u << rankOf(keep[c][m[c] - 1].k)) - 2; if ((freed[suitOf(x)] & below) == below) return false; break; }
+                        if (landing >> (r + 1) & 1) cut = i;
+                    }
+                    if (cut >= 0) { for (int j = cut; j < m[c]; ++j) { freed[suitOf(keep[c][j].k)] |= 1u << rankOf(keep[c][j].k); any |= 1u << rankOf(keep[c][j].k); } m[c] = cut; again = true; }
+                }
+            }
+            for (int c = 0; c < NC; ++c) if (!m[c]) return false;
+            if (row == rows) return true;
+            for (int c = 0; c < NC; ++c) keep[c][m[c]++] = {stock[row * NC + c], true};
+        }
+    }
     // Something of a rank in `ranks` lies open and, at the same time, one of rank `x`.
     bool anyOpen(std::uint32_t ranks, int x, int have) const {
         for (int q = 1; q <= NR; ++q) if (ranks >> q & 1 && floors(q, x) <= have) return true;
@@ -48,6 +72,7 @@ private:
 public:
     // column: root position bottom to top; stock: rows still to come. goal: runs needed is implied by the cards present.
     Support(const Card* const* column, const int* length, const Card* stk, int nrows) : col(column), stock(stk), rows(nrows) {
+        for (int c = 0; c < NC; ++c) rootFull &= length[c] > 0;
         for (int c = 0; c < NC; ++c) { root.h[c] = std::uint8_t(length[c]); for (int i = 0; i < length[c]; ++i) ++rootCount[suitOf(col[c][i])][rankOf(col[c][i])]; }
         for (int u = 0; u < 4; ++u) need[u] = rootCount[u][NR];
         for (int i = 0; i < rows * NC; ++i) if (rankOf(stock[i]) == NR) ++need[suitOf(stock[i])];
@@ -69,6 +94,7 @@ public:
     template <class Push> bool expand(const S& s, Push&& push) {
             counts(s);
             if (s.stage == rows && std::equal(need, need + 4, s.comp)) return true;
+            if (rootFull && !free_ && !(s.comp[0] | s.comp[1] | s.comp[2] | s.comp[3]) && noEvent(s)) return false;
             // Stock row. Every cleared column must hold a moved card.
             if (s.stage < rows) {
                 int moved = 0; for (int k = 1; k <= NR; ++k) moved += A[k];
@@ -126,7 +152,7 @@ public:
             return false;
     }
 private:
-    S root;
+    S root; bool rootFull = true;
 };
 template <int NC, int NR>
 SupportResult supportProof(const Card* const* column, const int* length, const Card* stock, int rows, std::size_t limit) { return Support<NC, NR>(column, length, stock, rows).run(limit); }

@@ -1,0 +1,28 @@
+# Certificates
+
+| File | Purpose |
+|---|---|
+| `wincheck.py` | checks winning lines; standard library only |
+| `losscheck.c` | checks loss certificates; C99, standard library only, about 200 lines |
+| `losses/*.cert` | certificates for the eight proven losses of the primary million (7.8 MB) |
+
+    cc -O2 -std=c99 -o losscheck losscheck.c
+    ./losscheck losses/459237.cert
+    seq 0 119 | xargs -P 8 -I{} ./losscheck -p {}/120 losses/711114.cert      # the largest, 28 s on five cores
+
+## What a loss certificate is
+
+A list of positions for the start of each stock stage. The checker shows, one listed position at a time, that all legal play from it stays inside the stage, meets no event (or no win), and leaves
+the stage only into listed positions or into positions the stuck rule condemns. Induction over the stages gives the proof; the header of `losscheck.c` states it in full.
+
+- **The list is only a hint.** Positions inside a stage are recomputed, so the proof for 711114 needs 24,317 listed positions rather than 19.9 million. A missing, damaged or invented entry can make the check fail but cannot make a wrong claim pass.
+- **Claims.** `no-event`: no column can ever be emptied and no run completed, therefore no win. `no-win`: weaker, allows events. The eight files claim `no-event`.
+- **What must be trusted:** the stuck rule (proof in `docs/proofs.md`), 40 lines of move generation, the C compiler.
+- **What need not be trusted:** the search programs, the search heuristics, the certificate files.
+
+`tests/test_certificates.py` runs 444 cases under address and undefined-behaviour sanitizers: omitted successors, damaged and unreadable positions, stages missing or swapped, wrong decks, and false claims about 300 deals that can be won.
+`python/spiderlab/checkloss.py` remains as a second, older path that needs no certificate.
+
+## Certificate for constructed deals
+
+Deals of the "dead stock" kind need no list: `python/spiderlab/deadstock.py` checks the conditions of the lemma directly from the deck.

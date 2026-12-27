@@ -1,4 +1,4 @@
-// miles WIDTH SEED THREADS GOALS [LASTSTAGE=5] < "id deck": beams aimed at milestones. GOALS is any of e (empty columns) r (runs) x (uncover) w (win), one beam each.
+// miles WIDTH SEED THREADS GOALS [LASTSTAGE=5] < "id deck [moves,played,first]": beams aimed at milestones. GOALS is any of e (empty columns) r (runs) x (uncover) w (win), one beam each.
 // For every milestone met by any beam the shortest line found is printed: "id MILESTONE line". Milestones: E1..E4 empty columns at once, R1..R7 runs completed,
 // X no face-down card, XS the same with the stock used up, W win. Not finding one proves nothing.
 #include <algorithm>
@@ -8,6 +8,7 @@
 #include <memory>
 #include <mutex>
 #include <random>
+#include <sstream>
 #include <thread>
 #include <unordered_set>
 #include "spider/board.hpp"
@@ -19,9 +20,9 @@ struct Node { std::int32_t parent; Move m; };
 struct Cand { int score; std::uint64_t h; std::int32_t parent; std::uint32_t slot; Move m; };
 using Lines = std::map<std::string, std::vector<Move>>;
 static std::array<std::atomic<int>, 100000> gHidden;  // fewest face-down cards seen, per input line (reported on the "done" line)
-static void beam(const Position& p, char goal, int width, std::uint64_t seed, int last, Lines& out, std::atomic<int>& fewest) {
+static void beam(const Position& p, const std::vector<Move>& pre, char goal, int width, std::uint64_t seed, int last, Lines& out, std::atomic<int>& fewest) {
     static const EvalTables tab = expandWeights(defaultWeights());
-    auto b = std::make_unique<Board<>>(); b->init(p.stock, tab); b->load(p); std::mt19937_64 rng(seed);
+    auto b = std::make_unique<Board<>>(); b->init(p.stock, tab); b->load(p); std::mt19937_64 rng(seed); Undo u; for (Move m : pre) b->make(m, u);
     std::vector<Node> node{{-1, {}}}; struct Item { Packed s; std::int32_t id; int score; };
     std::vector<Item> cur, nxt; std::map<std::string, std::int32_t> hit;
     const auto extra = [&](const Board<>& q) {
@@ -39,8 +40,8 @@ static void beam(const Position& p, char goal, int width, std::uint64_t seed, in
         if (!q.hiddenTotal()) { put("X"); if (!q.dealsLeft()) put("XS"); }
     };
     { Packed s; b->save(s); cur.push_back({s, 0, 0}); }
-    Move mv[Board<>::kMaxMoves + 1]; Undo u;
-    for (int stage = 0; stage <= last && !hit.count("W"); ++stage) {
+    Move mv[Board<>::kMaxMoves + 1];
+    for (int stage = b->dealt; stage <= last && !hit.count("W"); ++stage) {
         std::unordered_set<std::uint64_t> seen; std::vector<Item> dealt; int best = -1 << 30, stale = 0;
         while (!cur.empty() && stale < 14 && !hit.count("W")) {
             std::vector<Cand> cand;
@@ -60,17 +61,18 @@ static void beam(const Position& p, char goal, int width, std::uint64_t seed, in
         std::sort(dealt.begin(), dealt.end(), [](auto& x, auto& y) { return x.score > y.score; }); if (dealt.size() > std::size_t(width)) dealt.resize(std::size_t(width));
         cur = std::move(dealt);
     }
-    for (auto& [k, id] : hit) { std::vector<Move> l; for (auto j = id; j > 0; j = node[std::size_t(j)].parent) l.push_back(node[std::size_t(j)].m); std::reverse(l.begin(), l.end()); auto it = out.find(k); if (it == out.end() || it->second.size() > l.size()) out[k] = l; }
+    for (auto& [k, id] : hit) { std::vector<Move> l; for (auto j = id; j > 0; j = node[std::size_t(j)].parent) l.push_back(node[std::size_t(j)].m); std::reverse(l.begin(), l.end()); l.insert(l.begin(), pre.begin(), pre.end()); auto it = out.find(k); if (it == out.end() || it->second.size() > l.size()) out[k] = l; }
 }
 int main(int argc, char** a) {
     const int width = atoi(a[1]), T = atoi(a[3]), last = argc > 5 ? atoi(a[5]) : 5; const std::uint64_t seed = std::uint64_t(atoll(a[2])); const std::string goals = a[4];
-    std::vector<std::pair<std::string, std::string>> in; for (std::string i, d; std::cin >> i >> d;) in.emplace_back(i, d);
+    std::vector<std::pair<std::string, std::string>> in; std::vector<std::vector<Move>> pre;
+    for (std::string l; std::getline(std::cin, l);) { std::istringstream z(l); std::string i, d, m; z >> i >> d >> m; if (d.empty()) continue; std::replace(m.begin(), m.end(), ',', ' '); in.emplace_back(i, d); pre.push_back(parseMoves(m)); }
     std::vector<Lines> out(in.size()); std::vector<std::mutex> lock(in.size()); std::atomic<std::size_t> next{0}, left{in.size() * goals.size()}; std::vector<std::atomic<int>> togo(in.size()); for (auto& x : togo) x = int(goals.size()); std::mutex io;
     for (auto& x : gHidden) x = 44;
     std::vector<std::jthread> pool;
     for (int k = 0; k < T; ++k) pool.emplace_back([&] {
         for (std::size_t j; (j = next++) < in.size() * goals.size();) {
-            const auto i = j / goals.size(); Lines mine; beam(initialPosition(parseDeck(in[i].second)), goals[j % goals.size()], width, seed * 7919 + j, last, mine, gHidden[i % 100000]);
+            const auto i = j / goals.size(); Lines mine; beam(initialPosition(parseDeck(in[i].second)), pre[i], goals[j % goals.size()], width, seed * 7919 + j, last, mine, gHidden[i % 100000]);
             { std::lock_guard g(lock[i]); for (auto& [m, l] : mine) if (!out[i].count(m) || out[i][m].size() > l.size()) out[i][m] = l; }
             if (--togo[i] == 0) { std::lock_guard g(io); for (auto& [m, l] : out[i]) std::cout << in[i].first << ' ' << m << ' ' << movesText(l) << '\n'; std::cout << in[i].first << " done " << gHidden[i % 100000] << std::endl; }
         }
