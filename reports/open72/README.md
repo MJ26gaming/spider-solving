@@ -5,7 +5,7 @@
 - `matrix.md`: for each deal and milestone, the number of moves of the shortest stored line that reaches it; `seen` if an earlier search counted it but kept no line; else `unknown`.
 - `recovery/`: why the first version of this matrix showed fewer milestones than `reports/phase3/unresolved_deals.csv`, and the repeated searches that recovered the lines.
 - `witnesses.csv`: those lines with their decks. Each was replayed by `python/spiderlab/milestones.py`, which shares no code with the searches.
-- `open72.txt`: the 72 deals. `open_c.txt`: those still undecided after the archive passes. `open_e.txt`: the 41 undecided now. `e3/`: the two three-empty positions. `runs/`: raw output of each pass.
+- `open72.txt`: the 72 deals. `open_c.txt`: those still undecided after the archive passes. `open_now.txt`: those undecided now (written by `tools/update_counts.py`). `e3/`: the two three-empty positions. `runs/`: raw output of each pass.
 
 **No entry is "proven unreachable" yet.** For 300092 one complete proof exists (`losscheck_300092.txt`, all 288 parts accepted) that no column can be emptied and no run completed. It is counted as unknown until a second program has finished the same proof.
 Milestones come from different kinds of search with different effort per deal; the counts must not be read as rates.

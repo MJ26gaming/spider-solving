@@ -11,7 +11,7 @@
 | 79838 | 32 | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
 | 90487 | 34 | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
 | 94902 | 21 | 58 | 158 | 50 | 101 | 156 | 5 | 163 |
-| 102132 | 34 | 58 | unknown | 76 | unknown | unknown | 5 | unknown |
+| 102132 | 34 | 58 | 180 | 75 | 129 | 179 | 5 | 185 |
 | 112609 | 38 | 45 | 164 | 74 | 96 | 169 | 5 | 172 |
 | 113475 | 17 | 50 | 182 | 99 | 132 | 185 | 5 | 187 |
 | 135347 | 28 | 91 | 123 | 59 | 111 | 165 | 5 | 169 |
@@ -35,7 +35,7 @@
 | 300092 | unknown | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
 | 302608 | 28 | 62 | unknown | 127 | unknown | unknown | 5 | unknown |
 | 323993 | 31 | 96 | unknown | 59 | unknown | unknown | 5 | unknown |
-| 337946 | 28 | 139 | unknown | 138 | unknown | unknown | 5 | unknown |
+| 337946 | 28 | 101 | 194 | 101 | 131 | 192 | 5 | 198 |
 | 343070 | 21 | unknown | unknown | 143 | unknown | unknown | 5 | unknown |
 | 343992 | 27 | 41 | 72 | 58 | 110 | 174 | 5 | 180 |
 | 347643 | 26 | 57 | unknown | unknown | unknown | unknown | 5 | unknown |
@@ -50,7 +50,7 @@
 | 592223 | 28 | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
 | 601518 | 23 | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
 | 605170 | 37 | 56 | unknown | 57 | unknown | unknown | 5 | unknown |
-| 613994 | 34 | 50 | 178 | 70 | 93 | 177 | 5 | 183 |
+| 613994 | 34 | 50 | 171 | 70 | 90 | 170 | 5 | 175 |
 | 614167 | 46 | 209 | 215 | 145 | 150 | 225 | 5 | 228 |
 | 629384 | 16 | 161 | 166 | 90 | 121 | 176 | 5 | 179 |
 | 641297 | 36 | 65 | 147 | 96 | 106 | 149 | 5 | 152 |
@@ -65,13 +65,13 @@
 | 794345 | 29 | unknown | unknown | 58 | unknown | unknown | 5 | unknown |
 | 830884 | 23 | 135 | 179 | 92 | 135 | 184 | 5 | 187 |
 | 864587 | 24 | 60 | 162 | 68 | 108 | 165 | 5 | 171 |
-| 895396 | 27 | 96 | unknown | unknown | unknown | unknown | 5 | unknown |
+| 895396 | 27 | 87 | 190 | 132 | 135 | 188 | 5 | 196 |
 | 934700 | 39 | 81 | 156 | 63 | 99 | 155 | 5 | 161 |
 | 948500 | 32 | 61 | unknown | 91 | unknown | unknown | 5 | unknown |
 | 948593 | 21 | 50 | 199 | 90 | 152 | 205 | 5 | 209 |
 | 965906 | 40 | 75 | 145 | 61 | 75 | 147 | 5 | 152 |
 | 990676 | 28 | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
 | 996642 | 62 | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
-| **replayable witness** | **70** | **52** | **33** | **51** | **35** | **33** | **72** | **33** |
+| **replayable witness** | **70** | **52** | **36** | **52** | **38** | **36** | **72** | **36** |
 | **recorded by earlier searches** | 69 | 46 | 4 | 45 | 13 |  |  |  |
-| **either** | 70 | 52 | 33 | 51 | 35 |  |  |  |
+| **either** | 70 | 52 | 36 | 52 | 38 |  |  |  |
