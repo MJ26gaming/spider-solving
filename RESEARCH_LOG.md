@@ -128,3 +128,11 @@ stopped by recorded positions and beams instead, every repeat finished so far ma
 Corrected, the structural rule condemns 266265 at once (`docs/proofs.md`, order rule). Of two million first positions it adds exactly this one.
 
 **Replication, exploratory:** the repaired archive search won 57 of 129 open deals and GPU beams from its lines 14 more: 999,936 won, 6 lost, 58 unknown.
+
+**Many of the best stored lines were dead ends, provably.** With the order rule the support certificate condemns the last part of almost every milestone line of the open primary deals: 363814 is lost from move 25 of its first-column line and from move 65 of its two-run line. None of 16,917 positions on 93 hard winning lines is condemned.
+
+**990676 is lost, although a column can be emptied.** Listing all play through events, with that certificate as the only pruning, took 87,427 positions. A second program in C, written from the deck and the written rules only, agrees.
+
+**A slip of mine:** I reported that the order rule brought nothing new to the listings. The program had failed to compile and the old one had run.
+
+**Three more replication deals won** after dropping the provably dead starting positions: 999,939 won, 55 unknown.

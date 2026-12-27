@@ -1,2 +1,3 @@
 300092 LOST-NO-EVENT: tools/firstevent (exact_300092.txt) and certify/losscheck.c (losscheck_300092.txt, 288 of 288 parts)
 266265 LOST-NO-EVENT: order rule on the first position; core/include/spider/support.hpp (tools/ordertest) and python/spiderlab/ordercheck.py
+990676 LOST: complete listing through events, tools/firstevent (exact_990676.txt) and certify/winless.c (winless_990676.txt, 16 of 16 parts). A column can be emptied, but the deal cannot be won

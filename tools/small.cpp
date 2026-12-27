@@ -18,6 +18,7 @@
 #include "spider/reference.hpp"
 #include "spider/stuck.hpp"
 #include "spider/support.hpp"
+#include "spider/support_memo.hpp"
 using namespace spider;
 static const EvalTables kNoWeights = expandWeights(Weights{});
 enum { E1, E2, E3, R1, R2, X, XS, S, NM };
@@ -57,6 +58,7 @@ void game(const std::vector<Card>& d, int runs, int per, std::size_t limit, Tall
     t.won += win[0];
     for (int m = 0; m < NM; ++m) if (mask >> m & 1) { ++t.reach[m]; if (!win[0] && t.lost[m]++ == 0) t.example[m] = p.text(); }
     if (!rules) return;
+    SupportMemo<NC, NR> memo(1u << 20); int kings[4] = {}; for (Card x : d) kings[suitOf(x)] += rankOf(x) == NR;
     std::vector<char> ahead(st.size());  // an emptied column or completed run lies ahead (or is there)
     for (std::uint32_t i = 0; i < st.size(); ++i) { bool e = st[i].done; for (int c = 0; c < NC; ++c) e |= !st[i].len[c]; if (e) ahead[i] = 1, todo.push_back(i); }
     while (!todo.empty()) { auto i = todo.back(); todo.pop_back(); for (auto k = head[i]; k < head[i + 1]; ++k) if (!ahead[from[k]]) { ahead[from[k]] = 1; todo.push_back(from[k]); } }
@@ -64,9 +66,9 @@ void game(const std::vector<Card>& d, int runs, int per, std::size_t limit, Tall
         b->load(st[i]); const Card* col[NC]; int len[NC]; for (int c = 0; c < NC; ++c) { col[c] = b->card[c]; len[c] = b->len[c]; }
         const Card* stk = p.stock.data() + b->dealt * NC;
         const bool x = provablyStuck<NC, NR>(col, len, stk, b->dealsLeft()), y = supportProof<NC, NR>(col, len, stk, b->dealsLeft(), 100000).lost;
-        const auto o = supportProof<NC, NR>(col, len, stk, b->dealsLeft(), 100000, b->hidden); const bool z = o.lost, quiet = z && !o.event; t.orderBeyond += z && !y; t.noEvent += quiet;  // with the order rule
+        const auto o = supportProof<NC, NR>(col, len, stk, b->dealsLeft(), 100000, b->hidden); const bool z = o.lost, quiet = z && !o.event; const Fate mf = memo(*b, 1L << 40, kings); t.orderBeyond += z && !y; t.noEvent += quiet;  // with the order rule
         bool full = !b->done; for (int c = 0; c < NC; ++c) full &= len[c] > 0;
-        if (((z && win[i]) || (y && !z) || (quiet && full && ahead[i])) && t.wrong++ == 0) std::printf("ORDER RULE WRONG lost=%d win=%d quiet=%d %s\n", z, win[i], quiet, b->position().text().c_str());
+        if (((z && win[i]) || (y && !z) || (z && mf != Fate::LOST) || (mf == Fate::LOST && win[i]) || (quiet && full && ahead[i])) && t.wrong++ == 0) std::printf("ORDER RULE WRONG lost=%d win=%d quiet=%d memo=%d %s\n", z, win[i], quiet, int(mf), b->position().text().c_str());
         ++t.positions; t.dead += !win[i]; t.bySupport += y; t.supportBeyond += y && !x;
         if ((x || y) && win[i] && t.wrong++ == 0) std::printf("COUNTEREXAMPLE structural=%d support=%d %s\n", x, y, b->position().text().c_str());
     }

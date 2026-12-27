@@ -1,4 +1,4 @@
-// Quality-diversity search (MAP-Elites with several emitters). qd SECONDS THREADS [PARTS=15] [SEED=1] [WIDTH=64] < "id deck". Each deal gets one thread for SECONDS.
+// Quality-diversity search (MAP-Elites with several emitters). qd SECONDS THREADS [PARTS=31] [SEED=1] [WIDTH=64] < "id deck". Each deal gets one thread for SECONDS.
 // Archive: cells keyed by a description of the position (see describe), each keeping its K best positions by the ordinary evaluation. A position that scores badly survives if nothing better fills its cell.
 // Loop: choose a stock stage, then a cell that was seldom used, then one of its elites; run an emitter from it to the end of the game; offer every survivor of every level to the archive.
 // Emitter: a narrow beam with its own objective. PARTS switches the ideas on one by one, for ablation:
@@ -6,6 +6,7 @@
 //   2  objectives: evaluation weights multiplied by random factors, 24 fixed variants, chosen by a bandit on the number of cells they open
 //   4  novelty: every second emitter refuses positions that any earlier emitter has kept
 //   8  rich description (all dimensions); without it only stage, runs, empty columns and hidden cards
+//  16  pruning: a chosen elite that the support rule with the order rule proves lost (at most 400 abstract states) is removed and another is chosen
 // Heuristic only; never a proof. A win is replayed by the verifier before it is printed.
 #include <algorithm>
 #include <atomic>
@@ -23,12 +24,13 @@
 #include "spider/board.hpp"
 #include "spider/deal.hpp"
 #include "spider/reference.hpp"
+#include "spider/support.hpp"
 #include "spider/verifier.hpp"
 using namespace spider;
 using Clock = std::chrono::steady_clock;
 struct Node { std::int32_t parent; Move m; };
 struct Elite { Packed s; std::int32_t node; int score; std::uint8_t hadEmpty; };
-struct Cell { std::vector<Elite> v; int picks = 0; };
+struct Cell { std::vector<Elite> v; int picks = 0; bool known = false; };
 struct Coarse { std::vector<std::uint64_t> fine; int picks = 0; };
 static std::vector<EvalTables> objectives(int n) {
     std::vector<EvalTables> t; t.push_back(expandWeights(defaultWeights())); std::mt19937 g(12345); std::normal_distribution<double> z(0, 0.7);
@@ -69,11 +71,11 @@ static std::string search(const std::string& id, const std::string& deck, double
     const auto p = initialPosition(parseDeck(deck)); auto b = std::make_unique<Board<>>(), q = std::make_unique<Board<>>(); b->init(p.stock, tables[0]); q->init(p.stock, tables[0]); b->load(p);
     std::mt19937_64 rng(seed); std::vector<Node> node{{-1, {}}}; std::unordered_map<std::uint64_t, Cell> cell; std::unordered_map<std::uint32_t, Coarse> coarse; std::vector<std::uint32_t> byStage[6];
     std::vector<std::uint64_t> kept(1u << 21); const auto keptAt = [&](std::uint64_t h) -> std::uint64_t& { return kept[h & (kept.size() - 1)]; };
-    long opened = 0, improved = 0, emissions = 0, expanded = 0; std::vector<Move> line; std::int32_t atE[11] = {}, atR[9] = {}; int leastHidden = 99;
+    long dead = 0, inRow = 0, opened = 0, improved = 0, emissions = 0, expanded = 0; std::vector<Move> line; std::int32_t atE[11] = {}, atR[9] = {}; int leastHidden = 99;
     const auto offer = [&](const Item& x) {
         q->load(x.s); const int sc = q->score(); const Desc d = describe(*q, x.hadEmpty, rich); int e = 0, hid = q->hiddenTotal(); for (int c = 0; c < 10; ++c) e += !q->len[c];
         if (e && !atE[e]) atE[e] = x.node; if (q->done && !atR[q->done]) atR[q->done] = x.node; leastHidden = std::min(leastHidden, hid);
-        auto& c = cell[d.fine]; if (c.v.empty()) { auto& k = coarse[d.coarse]; if (k.fine.empty()) byStage[q->dealt].push_back(d.coarse); k.fine.push_back(d.fine); ++opened; }
+        auto& c = cell[d.fine]; if (!c.known) { c.known = true; auto& k = coarse[d.coarse]; if (k.fine.empty()) byStage[q->dealt].push_back(d.coarse); k.fine.push_back(d.fine); ++opened; }
         for (auto& o : c.v) if (o.s == x.s) return;
         if (c.v.size() < K) c.v.push_back({x.s, x.node, sc, x.hadEmpty}); else { auto w = std::min_element(c.v.begin(), c.v.end(), [](auto& a, auto& b) { return a.score < b.score; }); if (w->score >= sc) return; *w = {x.s, x.node, sc, x.hadEmpty}; }
         ++improved; };
@@ -85,7 +87,10 @@ static std::string search(const std::string& id, const std::string& deck, double
         int st; do st = int(rng() % 6); while (byStage[st].empty());
         std::uint32_t ck = 0; int bp = INT_MAX; for (int t = 0; t < 4; ++t) { const auto k = byStage[st][rng() % byStage[st].size()]; if (coarse[k].picks < bp) bp = coarse[k].picks, ck = k; }
         auto& C = coarse[ck]; ++C.picks; Cell* from = nullptr; for (int t = 0; t < 4; ++t) { auto& c = cell[C.fine[rng() % C.fine.size()]]; if (!from || c.picks < from->picks) from = &c; } ++from->picks;
-        const Elite start = from->v[rng() % from->v.size()];
+        if (from->v.empty()) continue;
+        const std::size_t which = rng() % from->v.size(); const Elite start = from->v[which];
+        if (parts & 16) { q->load(start.s); const Card* col[10]; int len[10]; for (int c = 0; c < 10; ++c) col[c] = q->card[c], len[c] = q->len[c];
+            if (supportProof<10, 13>(col, len, p.stock.data() + 10 * q->dealt, q->dealsLeft(), 400, q->hidden).lost) { from->v[which] = from->v.back(); from->v.pop_back(); ++dead; if (++inRow < 2000) continue; } inRow = 0; }
         int obj = 0; if (parts & 2) { double top = -1; for (int k = 0; k < 24; ++k) { const double s = gain[k] / used[k] * (0.5 + double(rng() % 1000) / 1000); if (s > top) top = s, obj = k; } }
         const bool novel = (parts & 4) && (emissions & 1); const std::size_t W = std::size_t(baseWidth) << (rng() % 3); const int noise = 40; const std::uint64_t salt = rng(); const long before = opened; ++emissions;
         b->init(p.stock, tables[std::size_t(obj)]); cur.assign(1, {start.s, start.node, start.hadEmpty});
@@ -122,12 +127,12 @@ static std::string search(const std::string& id, const std::string& deck, double
     const bool won = !line.empty(), ok = won && verifySolution(deck, movesText(line)).ok; std::string out;
     const auto put = [&](char k, int n, std::int32_t at) { if (!at) return; std::vector<Move> l; for (auto j = at; j > 0; j = node[std::size_t(j)].parent) l.push_back(node[std::size_t(j)].m); std::reverse(l.begin(), l.end()); out += id + ' ' + k + std::to_string(n) + ' ' + movesText(l) + '\n'; };
     int me = 0, mr = 0; for (int n = 1; n <= 10; ++n) { put('E', n, atE[n]); if (atE[n]) me = n; } for (int n = 1; n <= 8; ++n) { put('R', n, atR[n]); if (atR[n]) mr = n; }
-    out += id + (won ? ok ? " WON" : " INVALID" : " open") + " s=" + std::to_string(el()) + " emissions=" + std::to_string(emissions) + " expanded=" + std::to_string(expanded) + " cells=" + std::to_string(opened) + " coarse=" + std::to_string(coarse.size()) + " nodes=" + std::to_string(node.size()) + " max-empty=" + std::to_string(me) + " max-runs=" + std::to_string(mr) + " least-hidden=" + std::to_string(leastHidden) + '\n';
+    out += id + (won ? ok ? " WON" : " INVALID" : " open") + " s=" + std::to_string(el()) + " emissions=" + std::to_string(emissions) + " expanded=" + std::to_string(expanded) + " dead=" + std::to_string(dead) + " cells=" + std::to_string(opened) + " coarse=" + std::to_string(coarse.size()) + " nodes=" + std::to_string(node.size()) + " max-empty=" + std::to_string(me) + " max-runs=" + std::to_string(mr) + " least-hidden=" + std::to_string(leastHidden) + '\n';
     if (ok) out += "LINE " + id + ' ' + movesText(line) + '\n';
     return out;
 }
 int main(int argc, char** a) {
-    const double secs = atof(a[1]); const int T = atoi(a[2]), parts = argc > 3 ? atoi(a[3]) : 15, width = argc > 5 ? atoi(a[5]) : 64; const std::uint64_t seed = argc > 4 ? std::uint64_t(atoll(a[4])) : 1;
+    const double secs = atof(a[1]); const int T = atoi(a[2]), parts = argc > 3 ? atoi(a[3]) : 31, width = argc > 5 ? atoi(a[5]) : 64; const std::uint64_t seed = argc > 4 ? std::uint64_t(atoll(a[4])) : 1;
     std::vector<std::pair<std::string, std::string>> in; for (std::string i, d; std::cin >> i >> d;) in.emplace_back(i, d);
     std::atomic<std::size_t> next{0}; std::mutex mu; std::vector<std::jthread> pool;
     for (int t = 0; t < T; ++t) pool.emplace_back([&] { for (std::size_t i; (i = next++) < in.size();) { const auto r = search(in[i].first, in[i].second, secs, parts, seed, width); std::lock_guard g(mu); std::cout << r << std::flush; } });

@@ -44,7 +44,7 @@ jobs:
           cc -O2 -std=c99 -o losscheck certify/losscheck.c
           for f in certify/losses/*.cert; do case $f in *711114*) ;; *) echo "$f"; ./losscheck "$f" || exit 1;; esac; done
       - name: Published counts agree with the stored witnesses
-        run: python3 tools/update_counts.py --check && python3 tools/update_replication.py --check && python3 tests/test_order.py
+        run: python3 tools/update_counts.py --check && python3 tools/update_replication.py --check && python3 tests/test_order.py && python3 tests/test_winless.py
       - name: Constructed deals
         run: python3 tests/test_deadstock.py reports/conjectures/constructed/deals.txt 500
       - name: Natural lost deals regenerate from their indices

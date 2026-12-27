@@ -1,0 +1,5 @@
+  990676 stage 0: starts 1 walked 157 cut 0 condemned-after-deal 0 next 157 largest-block 157 | support tests 0 over limit 0 memo 0
+  990676 stage 1: starts 157 walked 1690 cut 0 condemned-after-deal 30 next 1288 largest-block 16 | support tests 1349 over limit 1140 memo 2792292
+  990676 stage 2: starts 1288 walked 13580 cut 4068 condemned-after-deal 8054 next 1458 largest-block 18 | support tests 7807 over limit 2598 memo 12695437
+  990676 stage 3: starts 1458 walked 72000 cut 6420 condemned-after-deal 65580 next 0 largest-block 60 | support tests 47490 over limit 2598 memo 17074868
+990676 LOST walked=87427 s=90.85

@@ -1,0 +1,16 @@
+ACCEPTED (this part only): the deal cannot be won. Starts after the second row 1288, positions walked 18394, rule applied 10892, lost 10880, over the budget 12, table emptied 3 times
+ACCEPTED (this part only): the deal cannot be won. Starts after the second row 1288, positions walked 19807, rule applied 12128, lost 12114, over the budget 14, table emptied 4 times
+ACCEPTED (this part only): the deal cannot be won. Starts after the second row 1288, positions walked 18905, rule applied 11398, lost 11392, over the budget 6, table emptied 4 times
+ACCEPTED (this part only): the deal cannot be won. Starts after the second row 1288, positions walked 19662, rule applied 11844, lost 11832, over the budget 12, table emptied 3 times
+ACCEPTED (this part only): the deal cannot be won. Starts after the second row 1288, positions walked 17127, rule applied 9771, lost 9763, over the budget 8, table emptied 5 times
+ACCEPTED (this part only): the deal cannot be won. Starts after the second row 1288, positions walked 19661, rule applied 11747, lost 11738, over the budget 9, table emptied 3 times
+ACCEPTED (this part only): the deal cannot be won. Starts after the second row 1288, positions walked 18355, rule applied 10553, lost 10540, over the budget 13, table emptied 4 times
+ACCEPTED (this part only): the deal cannot be won. Starts after the second row 1288, positions walked 20238, rule applied 12115, lost 12097, over the budget 18, table emptied 3 times
+ACCEPTED (this part only): the deal cannot be won. Starts after the second row 1288, positions walked 16803, rule applied 9644, lost 9638, over the budget 6, table emptied 4 times
+ACCEPTED (this part only): the deal cannot be won. Starts after the second row 1288, positions walked 18533, rule applied 10666, lost 10638, over the budget 28, table emptied 3 times
+ACCEPTED (this part only): the deal cannot be won. Starts after the second row 1288, positions walked 19378, rule applied 11650, lost 11642, over the budget 8, table emptied 4 times
+ACCEPTED (this part only): the deal cannot be won. Starts after the second row 1288, positions walked 21114, rule applied 12990, lost 12978, over the budget 12, table emptied 3 times
+ACCEPTED (this part only): the deal cannot be won. Starts after the second row 1288, positions walked 19190, rule applied 11543, lost 11535, over the budget 8, table emptied 4 times
+ACCEPTED (this part only): the deal cannot be won. Starts after the second row 1288, positions walked 20376, rule applied 12549, lost 12539, over the budget 10, table emptied 4 times
+ACCEPTED (this part only): the deal cannot be won. Starts after the second row 1288, positions walked 16323, rule applied 9283, lost 9279, over the budget 4, table emptied 4 times
+ACCEPTED (this part only): the deal cannot be won. Starts after the second row 1288, positions walked 18568, rule applied 10946, lost 10929, over the budget 17, table emptied 3 times

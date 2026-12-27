@@ -4,6 +4,7 @@
 |---|---|
 | `wincheck.py` | checks winning lines; standard library only |
 | `losscheck.c` | checks loss certificates; C99, standard library only, about 290 lines |
+| `winless.c` | proves that a deal cannot be won, from the deck alone; follows all play, also after emptied columns; C99, standard library only |
 | `losses/*.cert` | certificates for the eight proven losses of the primary million (7.8 MB) |
 
     cc -O2 -std=c99 -o losscheck losscheck.c

@@ -84,6 +84,8 @@ public:
     }
     // Structural rule on the first position alone: true if no column can ever be emptied and no run completed. False if there is an empty column already.
     bool stuck() { counts(root); return rootFull && noEvent(root); }
+    // Every column still has an unmoved root card, and the structural rule shows that no column can be cleared and no further run completed; some run is missing.
+    bool quiet(const S& s) { counts(s); return !free_ && !(s.stage == rows && std::equal(need, need + 4, s.comp)) && noEvent(s); }
     const S& start() const { return root; }
     SupportResult run(std::size_t limit) {
         SupportResult r; std::unordered_set<S, H> seen; std::vector<S> todo;

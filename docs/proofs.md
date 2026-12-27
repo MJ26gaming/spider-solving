@@ -177,6 +177,20 @@ The programs count the two apart (`SupportResult::event`, `LOST-NO-EVENT` agains
 
 **With stock left.** Checked on 1,000 winning lines of the primary study, every position at every stock stage (174,850 positions, 41,762 of them over the work limit of 1,500 states): none condemned (`tools/supportlines.cpp`).
 
+## Listing through events
+
+The listing to the first event cannot prove a deal lost if some column can be emptied. With the order rule the support certificate is strong enough to go further: `tools/firstevent.cpp` with THROUGH=1 follows **all** legal play, through emptied columns and completed runs, stock stage by stock stage.
+A position is dropped only if the structural or the support certificate proves that it cannot be won. If nothing is left, every line of play fails and the deal is lost (`LOST`); a won position ends the run with `WIN`; any size limit gives `LIMIT`, which means unknown.
+
+The support certificate is applied to every position directly after the last stock row (or an earlier one), and in the last stage to every position met. That is affordable because its verdict depends only on the abstract state: the unmoved cards of each column and which of them are face down, the stock left, and the runs completed.
+`core/include/spider/support_memo.hpp` keeps verdicts under exactly that key, in full, so that nothing rests on a hash value. It also applies the structural certificate in every abstract state in which each column still has an unmoved card of the layout, including states after completed runs: no column is empty there, moved cards have full freedom in the certificate anyway, and if no further event is possible the missing runs stay missing.
+
+**Second program:** `certify/winless.c` does the same from the deck alone. It is written from this page, in C, with its own move generator, relaxed game and tables. It is slightly stricter in one place: two unmoved layout cards that leave together must be neighbours in rank.
+
+**990676 is lost** although a column can be emptied: 87,427 positions (`reports/open72/exact_990676.txt`), confirmed by `winless` (`winless_990676.txt`, 16 of 16 parts).
+
+**Tests.** The memoized verdicts agree with the plain rule and with brute force on 8.2 million positions of small games. `winless -r` called none of 24,097 positions on 134 hard winning lines lost (6,130 were over the work limit).
+
 ## Supply rule
 
 `certify/losscheck.c`, option `-s`. The support rule restricted to play before the first event, written a second time in C from this text. No floor exists then, so no king is moved and every moved card of rank r lies on its own card of rank r + 1:
