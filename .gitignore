@@ -1,0 +1,7 @@
+build*/
+.venv/
+__pycache__/
+data/*
+!data/README.md
+!data/regression
+*.db*
