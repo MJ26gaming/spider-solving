@@ -7,19 +7,19 @@ Rules `spider4-strict-v1`, perfect information, one million random deals fixed b
 | | Frozen study | With later work on the same deals (exploratory) |
 |---|---:|---:|
 | Deals | 1,000,000 | 1,000,000 |
-| Verified winning | 999,831 | 999,895 |
+| Verified winning | 999,831 | 999,920 |
 | Proven unwinnable | 3 | 8 |
-| Unknown | 166 | 97 |
-| Verified win rate | 99.9831% | 99.9895% |
-| One-sided 95% lower bound | **99.9808%** | 99.9877% |
-| One-sided 99% lower bound | 99.9798% | 99.9869% |
+| Unknown | 166 | 72 |
+| Verified win rate | 99.9831% | 99.9920% |
+| One-sided 95% lower bound | **99.9808%** | 99.9904% |
+| One-sided 99% lower bound | 99.9798% | 99.9897% |
 | One-sided 95% upper bound, from proven losses | 99.99992% | 99.99960% |
-| Simultaneous 95% interval | 99.9804% to 99.99994% | 99.9873% to 99.99965% |
+| Simultaneous 95% interval | 99.9804% to 99.99994% | 99.9900% to 99.99965% |
 
 - **The claim "over 99.9% of deals are winnable" now holds with a wide margin** for these rules.
 - **Some deals cannot be won.** Eight in this sample are proven lost.
-- The true rate lies between the two bounds. The 97 unknown deals are not evidence of losses.
-- Every win was replayed by a separately written Python checker on a deck regenerated from its index: 999,831 from the study, 64 later, none invalid.
+- The true rate lies between the two bounds. The 72 unknown deals are not evidence of losses.
+- Every win was replayed by a separately written Python checker on a deck regenerated from its index: 999,831 from the study, 89 later, none invalid.
 - The later work is valid for the bounds, because it classifies a sample that was already fixed. It says nothing about the frozen solver's strength.
 
 Full tables, figures and all solver costs: [`../research-main/report.md`](../research-main/report.md). The run took 2.65 h and 0.70 kWh of GPU energy (sensor reading; CPU energy could not be measured).
@@ -33,7 +33,7 @@ so I cannot show that the 24 GiB project limit was respected at that peak.
 
 1. **Difficulty follows the first empty column.** Deals won by the narrowest beam open one after 0.4 stock deals on average, those that needed a beam of a million after 3.4.
    The *proven minimum* rises in the same way, 0.2 to 1.9, so this is a property of the deals and not only of the solver.
-2. **Most open deals can empty a column.** Only 3 of the 97 open deals have never been seen to. In 83 the earliest seen comes after the fourth or fifth stock deal, when nothing or little is left to deal, and in 41 no search ever had two empty at once.
+2. **Most open deals can empty a column.** Only 3 of the 72 open deals have never been seen to. In 60 the earliest seen comes after the fourth or fifth stock deal, when nothing or little is left to deal, and in 23 no search ever had two empty at once.
 3. So there may be a second kind of loss: **a column opens too late to be useful.** No deal of this kind is proven lost, because no method here can prove it.
 
 ![Stock deals before the first empty column, and placeable cards](mechanism.png)
@@ -69,10 +69,11 @@ winning line does (315 runs finished, in 271 the line opens a column at the earl
 |---|---:|
 | Second beam of width 1,000,000, 169 deals, 6 min GPU | 2 |
 | Archive search, 45 s per deal on two CPU threads, 166 deals | 64 |
-| Archive search, 120 s, other settings, 97 deals | 1 of 1 so far |
+| Archive search, 120 s, other settings, 97 deals | 25 |
 
 The archive search splits the goal: explore widely, few positions per arrangement of ranks, until a column opens, then run small beams from many different such positions. Aiming at the first empty column directly also helps: a dedicated search
-opened 7 of 15 deals where the archive had not. Two empty columns at once, or uncovering everything, were recorded but not tried as separate goals.
+opened 7 of 15 deals where the archive had not. Two empty columns at once, finishing a first run or uncovering everything were recorded for each deal but not tried as separate goals.
+The longer second pass still won a quarter of what the first left, so more time would probably win more; that is a reason not to read the unknown deals as losses.
 
 ## The other questions
 
@@ -91,7 +92,7 @@ opened 7 of 15 deals where the archive had not. Two empty columns at once, or un
 | Five enumerated losses | The same rule plus complete listing by two separate programs |
 | Bounds | Exact binomial, assuming the SHA-256 shuffle behaves as uniform (tested, not proven) |
 | "First column late means hard" | Observed association on a million deals |
-| Fate of the 97 open deals | **Unknown** |
+| Fate of the 72 open deals | **Unknown** |
 
 ## Not done
 
@@ -110,4 +111,6 @@ Machine-readable proof files for the enumerated losses are not stored; both prog
 
 - `unresolved_deals.csv`: all 169 deals the frozen run left open, with class, bounds, search extremes, positions per stage, card features and deck. "Positions" counts those not proven stuck, a lower bound where enumeration hit its limit.
 - `unresolved.md`: tables behind the statements above.
+- `blocked.txt`: earliest stage at which a column could open, per deal, and for the structural losses every card that can never move.
+- `enumeration.txt`, `enumeration_controls.txt`: raw output for the open deals and for the 1,690 known wins.
 - `../research-main/first_event.csv`: when each of the 999,831 winning lines first opens a column.

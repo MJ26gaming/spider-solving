@@ -1,4 +1,4 @@
-# Statistical methodology (draft, not frozen)
+# Statistical methodology (frozen 2026-12-27; the primary study is complete)
 
 Population: uniformly random orderings of two standard decks, ruleset `spider4-strict-v1`, perfect information.
 
@@ -40,3 +40,9 @@ Freeze procedure:
 4. n is fixed in advance. If a run stops early, report the bound for the prefix actually attempted and say so;
 5. run both held-out datasets before looking for improvements. Later work on unresolved held-out deals is reported separately as
    exploratory: new wins may raise the verified count, but a solver tuned on those deals must not be scored on them.
+
+## Departures and clarifications
+
+- Step 5 above said both held-out datasets would run before any improvement. On instruction, replication waits, so improvements were developed first. They live on branch `phase3`;
+  the frozen program is unchanged and its hashes are still enforced, so the replication remains a test of the same method.
+- `spider scan --capacity N` runs the capacity rule instead of the structural rule, not in addition. The declared analysis needs both, so they were run separately: structural 3 losses, capacity (2,000 states) none.

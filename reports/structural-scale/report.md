@@ -30,7 +30,7 @@ Memory is constant and storage is about 220 bytes per loss (6 MB at 10 billion).
 Run **1 billion deals with xoshiro256\*\*** (about 2 minutes) and confirm every reported loss with the separate Python checker. More is not useful yet:
 
 - 300 million deals already give 783 losses, 2.61 per million. That bounds the structural share within about 7%. A billion makes it 4%.
-- The open question is not this rate but the {UNK} deals per million that no rule and no search settles. No number of extra structural deals narrows that gap.
+- The open question is not this rate but the 72 deals of the primary million that no rule and no search has settled. No number of extra structural deals narrows that gap.
 - Repeat the count only when a stronger rule exists. The chain rule adds no initial deal among 1 million.
 
 Not launched; awaiting approval as instructed.

@@ -39,3 +39,29 @@ In the LCG family the count is 106 in 30,000,000, so two such deals among the fi
 from 2-85 before the first deal to more than 15 million by the third or fourth). The capacity certificate finds no extra losses among 1.6 million initial deals.
 
 **Not done.** Machine learning beyond linear weights (phase 7), GPU energy, CPU energy (RAPL is root-only), intra-deal CPU parallelism.
+
+## 2026-12-27: audit, primary study, loss proofs
+
+**Audit before the freeze.** `docs/audit.md`. The freeze did not cover start, batch size, runner, verifier or binaries, and was not rechecked on resume; fixed. Overflows were only summed on stderr; now stored per attempt.
+Candidate overflow at width 1,000,000 removed with `--fanout 40`.
+
+**Primary study.** 999,831 of 1,000,000 won, 3 proven lost, 166 unknown; 2.65 h. All wins replayed in Python. `reports/research-main/`.
+
+**Exploratory work on the 169 deals.** Second million-wide beam: 2 wins. Archive search: 64 in 45 s per deal, then 25 of 97 in 120 s with K = 4 and width 500. Enumeration: 5 losses. Left: 72. `reports/phase3/`.
+
+**Correction.** The entry of 2026-12-26 called 2309, 2464 and 7539 "probably lost" because no beam emptied a column. Wrong: all three can empty one, and 7539 is won, as is validation 1832.
+The estimate of 100 to 300 losses per million had no support and is withdrawn. Lower bound from proofs: 8 in this million. Upper: 80.
+
+**Losses beyond the structural rule.** Listing all play up to the first emptied column, with the structural rule dropping dead positions after each stock row, closes 5 research deals, the smallest after 5 positions.
+Applying the rule inside a stage as well closed the largest with 19.9 million positions, where the older version had run out of memory. Capacity and chain rules were too slow to help here. Confirmed by a separate Python program.
+
+**Chain rule.** Adds no initial loss, but its bound on when a column can first open holds on all 999,831 winning lines and tracks difficulty.
+
+**Shuffle of the plspider family.** No bias found; `reports/shuffle/origin.md`. The two losses in its first 32,000 games are most simply luck.
+
+**GPU profile.** I had suspected table clearing per level; it is 1 to 2%. The real waste was one runtime call per deal when clearing tables between stages: 39% of time at width 200. Batched: 1.64 times faster there, about 15% for a whole study (estimate).
+Larger duplicate tables remove crowding but win nothing. `reports/gpu-profile/`.
+
+**GPU structural screen.** Same 262 losses as the CPU in 100 million deals, 4.7 against 7.8 million deals/s. Kept as a negative result.
+
+**Resources.** Whole-machine memory peaked at 26.2 GiB during the study because my proof searches ran beside it. The project's share was not logged; later runs were capped with `ulimit -v`.

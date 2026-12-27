@@ -1,3 +1,12 @@
+# Does the plspider shuffle produce too many lost deals?
+
+**No sign of it.** plspider's 32,000 games come from one simple generator family and include two provably lost deals, where 0.08 were expected. Over 300 million seeds of that family against 300 million uniform deals
+the rates agree: ratio 1.05, 95% interval 0.95 to 1.16. Losses are also spread over the seeds as chance would spread them.
+
+The probability of two or more losses in one given block of 32,000 is 0.3%. That number was looked at only because the block was already known to hold two, so it must not be read as a test result.
+The low seeds (first million: 8 against 2.6) share that problem, since they contain the same two games. The data cannot exclude a small bias, up to about 16%.
+Consecutive seeds place cards more evenly than chance would; this has no visible effect on losses.
+
 | Deals | Structural losses | Per million | 95% interval |
 |---|---:|---:|---|
 | uniform (SHA-256), 100M | 268 | 2.68 | 2.37 to 3.02 |

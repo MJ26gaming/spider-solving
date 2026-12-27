@@ -90,7 +90,8 @@ winning line does (315 runs finished, in 271 the line opens a column at the earl
 | Archive search, 120 s, other settings, 97 deals | {{A2}} |
 
 The archive search splits the goal: explore widely, few positions per arrangement of ranks, until a column opens, then run small beams from many different such positions. Aiming at the first empty column directly also helps: a dedicated search
-opened 7 of 15 deals where the archive had not. Two empty columns at once, or uncovering everything, were recorded but not tried as separate goals.
+opened 7 of 15 deals where the archive had not. Two empty columns at once, finishing a first run or uncovering everything were recorded for each deal but not tried as separate goals.
+The longer second pass still won a quarter of what the first left, so more time would probably win more; that is a reason not to read the unknown deals as losses.
 
 ## The other questions
 
