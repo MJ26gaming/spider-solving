@@ -51,3 +51,6 @@ if(SPIDER_GPU)
     add_custom_target(${out} ALL DEPENDS ${CMAKE_SOURCE_DIR}/build-gpu/${out})
   endforeach()
 endif()
+
+add_executable(audit_rules EXCLUDE_FROM_ALL audit/audit.cpp)
+target_link_libraries(audit_rules spidercore Threads::Threads)

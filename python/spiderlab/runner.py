@@ -1,5 +1,6 @@
 """Persistent, resumable experiment scheduler: one solver process per worker, one deal per job."""
 import collections
+import hashlib
 import json
 import os
 import pathlib
@@ -26,20 +27,43 @@ def git_commit():
     return r.stdout.strip() or "unknown"
 
 
+CODE = ("core", "gpu", "apps", "CMakeLists.txt", "python/spiderlab/runner.py", "python/spiderlab/db.py", "python/spiderlab/verify.py", "python/spiderlab/stats.py")
+
+
 def code_id():
-    """Identity of the solver sources, so that later changes to reports or docs do not break a freeze."""
-    dirty = subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain", "--", "core", "gpu", "apps", "configs/weights_v1.txt"], capture_output=True, text=True, check=True).stdout
+    """Git object ids of everything that produces or checks results; docs and reports may change freely."""
+    dirty = subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain", "--", *CODE], capture_output=True, text=True, check=True).stdout
     if dirty.strip():
         raise SystemExit("commit all solver changes first:\n" + dirty)
-    return subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD:core", "HEAD:gpu", "HEAD:apps"], capture_output=True, text=True, check=True).stdout.split()
+    return {p: subprocess.run(["git", "-C", str(ROOT), "rev-parse", f"HEAD:{p}"], capture_output=True, text=True, check=True).stdout.strip() for p in CODE}
 
 
-def freeze(budgets, solver_args, count):
+def binary_id():
+    return {n: hashlib.sha256((ROOT / n).read_bytes()).hexdigest() for n in ("build/spider", "build-gpu/gpubeam")}
+
+
+def freeze(budgets, solver_args, count, states):
     if FROZEN.exists():
         raise SystemExit(f"already frozen: {FROZEN.read_text()}")
-    FROZEN.write_text(json.dumps({"budgets": budgets, "solver_args": solver_args, "count": count, "code": code_id(), "git_commit": git_commit(),
-                                  "frozen_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, indent=1) + "\n")
+    hip = subprocess.run("hipconfig --version; hipcc --version | head -2; uname -r; pacman -Q rocm-core hip-runtime-amd", shell=True, capture_output=True, text=True).stdout.split("\n")
+    FROZEN.write_text(json.dumps({"start": 0, "count": count, "budgets": budgets, "solver_args": solver_args, "states": states, "code": code_id(), "binaries": binary_id(),
+                                  "git_commit": git_commit(), "toolchain": [x for x in hip if x], "frozen_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, indent=1) + "\n")
     print(FROZEN.read_text())
+
+
+def check_frozen(dataset, start, count, budgets, solver_args, indices, states=None):
+    """Held-out data may only be touched by exactly the frozen configuration, code and binaries."""
+    if dataset not in HELD_OUT:
+        return
+    if not FROZEN.exists():
+        raise SystemExit("held-out data is locked: configs/frozen_methodology.json does not exist (see docs/methodology.md)")
+    f = json.loads(FROZEN.read_text())
+    have = {"start": start, "count": count, "budgets": budgets, "solver_args": solver_args, "code": code_id(), "binaries": binary_id()}
+    if states is not None:
+        have["states"] = states
+    wrong = [k for k, v in have.items() if f[k] != v]
+    if wrong or indices is not None:
+        raise SystemExit(f"differs from the frozen methodology in: {wrong or 'explicit deal list'}")
 
 
 def hardware():
@@ -47,24 +71,25 @@ def hardware():
     return json.dumps({"cpu": cpu, "threads": os.cpu_count(), "kernel": platform.release()})
 
 
-def create(con, name, dataset, start, count, budgets, solver_args, indices=None):
+def create(con, name, dataset, start, count, budgets, solver_args, indices=None, exploratory=False):
     if dataset in SIZES and start + count > SIZES[dataset] and indices is None:
         raise SystemExit(f"{dataset} has only {SIZES[dataset]} deals")
     commit, args = git_commit(), shlex.split(solver_args)
     weights = None
     if "--weights" in args:
         weights = pathlib.Path(args[args.index("--weights") + 1]).read_text()
-    if dataset in HELD_OUT:
-        if not FROZEN.exists():
-            raise SystemExit("held-out data is locked: configs/frozen_methodology.json does not exist (see docs/methodology.md)")
-        f = json.loads(FROZEN.read_text())
-        if [f["budgets"], f["solver_args"], f["count"], f["code"]] != [budgets, solver_args, count, code_id()]:
-            raise SystemExit(f"configuration or solver code differs from the frozen methodology: {f}")
+    if exploratory:
+        done = con.execute("SELECT 1 FROM experiments WHERE dataset=? AND kind='primary' AND state='finished'", (dataset,)).fetchone()
+        if dataset in HELD_OUT and (not done or indices is None):
+            raise SystemExit("exploratory work on held-out data needs a finished primary run and an explicit list of its unresolved deals")
+    else:
+        check_frozen(dataset, start, count, budgets, solver_args, indices)
+    kind = "exploratory" if exploratory else "primary" if dataset in HELD_OUT else "development"
     info = json.loads(subprocess.run([str(SPIDER), "info"], capture_output=True, text=True, check=True).stdout)
-    con.execute("INSERT INTO experiments(name,dataset,start,count,indices,budgets,solver_args,weights,git_commit,build,generator,ruleset,hardware)"
-                " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
+    con.execute("INSERT INTO experiments(name,dataset,start,count,indices,budgets,solver_args,weights,git_commit,build,generator,ruleset,hardware,kind)"
+                " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (name, dataset, start, count, json.dumps(indices) if indices is not None else None, json.dumps(budgets), solver_args,
-                 weights, commit, info["build"], info["generator"], info["ruleset"], hardware()))
+                 weights, commit, info["build"], info["generator"], info["ruleset"], hardware(), kind))
     con.commit()
 
 
@@ -123,6 +148,8 @@ def run(path, name, workers=8, memory_mb=1024, nice=15, wall_limit=None, max_sta
     e = con.execute("SELECT * FROM experiments WHERE name=?", (name,)).fetchone()
     if not e:
         raise SystemExit(f"no experiment {name}")
+    if e["kind"] == "primary":
+        check_frozen(e["dataset"], e["start"], e["count"], json.loads(e["budgets"]), e["solver_args"], e["indices"])
     con.execute("UPDATE experiments SET state='running' WHERE id=?", (e["id"],))
     sess = con.execute("INSERT INTO sessions(experiment,started,workers,outcome) VALUES(?,strftime('%Y-%m-%dT%H:%M:%SZ','now'),?,'running')",
                        (e["id"], workers)).lastrowid
@@ -203,6 +230,8 @@ def run_gpu(path, name, slots_total=1 << 19, wall_limit=None):
     e = con.execute("SELECT * FROM experiments WHERE name=?", (name,)).fetchone()
     if not e or not e["solver_args"].startswith("gpubeam"):
         raise SystemExit(f"no GPU experiment {name}")
+    if e["kind"] == "primary":
+        check_frozen(e["dataset"], e["start"], e["count"], json.loads(e["budgets"]), e["solver_args"], e["indices"], slots_total)
     con.execute("UPDATE experiments SET state='running' WHERE id=?", (e["id"],))
     sess = con.execute("INSERT INTO sessions(experiment,started,workers,outcome) VALUES(?,strftime('%Y-%m-%dT%H:%M:%SZ','now'),1,'running')", (e["id"],)).lastrowid
     con.commit()
@@ -230,11 +259,12 @@ def run_gpu(path, name, slots_total=1 << 19, wall_limit=None):
                 if not line:
                     raise SystemExit("gpubeam stopped unexpectedly; completed batches are saved, resume to continue")
                 r = json.loads(line)
-                assert int(r["id"]) == i
+                if int(r["id"]) != i:
+                    raise SystemExit(f"result order mismatch: sent {i}, got {r['id']}")
                 con.execute("INSERT OR IGNORE INTO deals VALUES(?,?,?,?,?)", (e["dataset"], i, d, e["generator"], e["ruleset"]))
-                con.execute("INSERT OR IGNORE INTO attempts(experiment,dataset,idx,stage,budget,status,verified,method,moves,solution,width,best_done,deepest_stage,wall,gpu,git_commit)"
-                            " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (e["id"], e["dataset"], i, stage, width, r["status"], int(r["verified"]), r["method"], r["moves"], r["solution"] or None,
-                                                                    r["width"], r["best_done"], r["stage"], r["wall"], r["gpu"], commit))
+                con.execute("INSERT OR IGNORE INTO attempts(experiment,dataset,idx,stage,budget,status,verified,method,moves,solution,width,best_done,deepest_stage,wall,gpu,note,git_commit)"
+                            " VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (e["id"], e["dataset"], i, stage, width, r["status"], int(r["verified"]), r["method"], r["moves"], r["solution"] or None,
+                                                                    r["width"], r["best_done"], r["stage"], r["wall"], r["gpu"], r["note"] or None, commit))
                 tally[r["status"]] += 1
             con.commit()
             finished += len(batch)

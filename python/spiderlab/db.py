@@ -45,5 +45,8 @@ def connect(path=DEFAULT, readonly=False):
         con.execute("PRAGMA journal_mode=WAL")
         con.execute("PRAGMA synchronous=NORMAL")
         con.executescript(SCHEMA)
+        if "kind" not in {r[1] for r in con.execute("PRAGMA table_info(experiments)")}:
+            con.execute("ALTER TABLE experiments ADD COLUMN kind TEXT NOT NULL DEFAULT 'development'")
+            con.commit()
     con.row_factory = sqlite3.Row
     return con

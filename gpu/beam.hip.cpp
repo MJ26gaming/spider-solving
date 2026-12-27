@@ -23,6 +23,7 @@ using namespace gpu;
 
 constexpr int BINS = 8192, MAXPATH = 1024;
 constexpr u32 NONE = ~0u;
+constexpr int NC_ = 8;  // number of counters
 struct Cand { u64 hash; int bin; u32 parent; u32 move; u32 pad; };
 struct Node { u32 parent, move; };
 struct Slot {
@@ -39,7 +40,7 @@ struct Slot {
 struct Dev {  // passed by value to kernels
     const Tables* t; Slot* slot;
     State *cur, *next; u32 *curNode, *nextNode; u32 *curSlot, *nextSlot;
-    Cand* cand; u32* counters;     // 0 cand, 1 next frontier, 2 expanded children (low), 3 dropped
+    Cand* cand; u32* counters;     // 0 cand, 1 next frontier, 2 children, 3 candidate overflow, 4 frontier overflow, 5 pool overflow, 6 clamped high, 7 crowded table
     u32 *candHist, *poolHist;
     u64 *tmp, *perm; u32 tmpMask, permMask;
     State* pool[2]; u32* poolNode[2]; int* poolBin[2]; u32 poolCap;
@@ -47,17 +48,23 @@ struct Dev {  // passed by value to kernels
     int binLo, binShift, W;
 };
 
-__device__ inline int binOf(const Dev& d, int s) { int b = (s - d.binLo) >> d.binShift; return b < 0 ? 0 : b >= BINS ? BINS - 1 : b; }
+// Scores above the top bin would lose their order, so they are counted; bin 0 only holds hopeless states.
+__device__ inline int binOf(const Dev& d, int s) {
+    const int b = (s - d.binLo) >> d.binShift;
+    if (b >= BINS) { atomicAdd(&d.counters[6], 1u); return BINS - 1; }
+    return b < 0 ? 0 : b;
+}
 __device__ inline bool contains(const u64* tab, u32 mask, u64 h) {
     for (u32 i = u32(h) & mask, k = 0; k < 64; ++k, i = (i + 1) & mask) { const u64 v = tab[i]; if (v == h) return true; if (!v) return false; }
     return false;
 }
-__device__ inline bool insert(u64* tab, u32 mask, u64 h) {
+__device__ inline bool insert(u64* tab, u32 mask, u64 h, u32* crowded) {
     for (u32 i = u32(h) & mask, k = 0; k < 64; ++k, i = (i + 1) & mask) {
         u64 v = tab[i];
         if (v == h) return false;
         if (!v) { v = atomicCAS((unsigned long long*)&tab[i], 0ull, (unsigned long long)h); if (!v) return true; if (v == h) return false; }
     }
+    atomicAdd(crowded, 1u);
     return true;  // table crowded: allow a possible duplicate rather than lose the state
 }
 __device__ inline bool fullRun(const u8* c, int n, int hid) {
@@ -138,7 +145,7 @@ __global__ void expandK(Dev d, int n) {
                     }
                 } else { sc = childScore(t, s, v, top, base, f, to, k); h = childHash(t, s, v, f, to, k); }
                 h += !h;
-                if (contains(perm, d.permMask, h) || !insert(tmp, d.tmpMask, h)) continue;
+                if (contains(perm, d.permMask, h) || !insert(tmp, d.tmpMask, h, &d.counters[7])) continue;
                 buf[nb++] = {h, binOf(d, sc), u32(i), u32(f << 8 | to << 4 | k), 0};
                 if (nb == 8) flush();
             }
@@ -160,7 +167,7 @@ __global__ void expandK(Dev d, int n) {
                 d.pool[S.poolSide][j] = o; d.poolNode[S.poolSide][j] = d.curNode[i]; d.poolBin[S.poolSide][j] = b;
                 atomicAdd(&d.poolHist[size_t(si) * BINS + b], 1u);
                 atomicMax(&S.poolBest, b);
-            } else atomicAdd(&d.counters[3], 1u);
+            } else atomicAdd(&d.counters[5], 1u);
         }
     }
 }
@@ -194,8 +201,8 @@ __global__ void materializeK(Dev d, int n) {
     Slot& S = d.slot[si];
     if (!S.active || S.won || !accept(c.bin, S.candCut, &S.candQuota)) return;
     const u32 at = atomicAdd(&d.counters[1], 1u);
-    if (at >= d.frontierCap) { atomicAdd(&d.counters[3], 1u); return; }
-    insert(d.perm + size_t(si) * (size_t(d.permMask) + 1), d.permMask, c.hash);
+    if (at >= d.frontierCap) { atomicAdd(&d.counters[4], 1u); return; }
+    insert(d.perm + size_t(si) * (size_t(d.permMask) + 1), d.permMask, c.hash, &d.counters[7]);
     const State s = d.cur[c.parent];
     State o;
     rebuild(s, o, int(c.move >> 8), int(c.move >> 4 & 15), int(c.move & 15), nullptr);
@@ -221,13 +228,13 @@ __global__ void poolK(Dev d, const u32* list, int n, int mode, const u32* sideFr
         return;
     }
     const u32 at = atomicAdd(&d.counters[1], 1u);
-    if (at >= d.frontierCap) { atomicAdd(&d.counters[3], 1u); return; }
+    if (at >= d.frontierCap) { atomicAdd(&d.counters[4], 1u); return; }
     const State o = d.pool[side][p];
     d.next[at] = o; d.nextSlot[at] = si; d.nextNode[at] = d.nodeBase + at;
     d.node[d.nodeBase + at] = {d.poolNode[side][p], 0xf00u};
     View v;
     view(*d.t, o, v);
-    insert(d.perm + size_t(si) * (size_t(d.permMask) + 1), d.permMask, v.hash + !v.hash);
+    insert(d.perm + size_t(si) * (size_t(d.permMask) + 1), d.permMask, v.hash + !v.hash, &d.counters[7]);
     atomicAdd(&S.frontier, 1u);
 }
 __global__ void traceK(const Node* node, const u32* starts, int n, u32* out) {
@@ -268,7 +275,7 @@ int main(int argc, char** argv) {
     d.slot = dalloc<Slot>(S, mem);
     d.cur = dalloc<State>(F, mem); d.next = dalloc<State>(F, mem);
     d.curNode = dalloc<u32>(F, mem); d.nextNode = dalloc<u32>(F, mem); d.curSlot = dalloc<u32>(F, mem); d.nextSlot = dalloc<u32>(F, mem);
-    d.cand = dalloc<Cand>(d.candCap, mem); d.counters = dalloc<u32>(4, mem);
+    d.cand = dalloc<Cand>(d.candCap, mem); d.counters = dalloc<u32>(NC_, mem);
     d.candHist = dalloc<u32>(S * BINS, mem); d.poolHist = dalloc<u32>(S * BINS, mem);
     d.tmp = dalloc<u64>(S * (size_t(d.tmpMask) + 1), mem); d.perm = dalloc<u64>(S * (size_t(d.permMask) + 1), mem);
     for (int k = 0; k < 2; ++k) { d.pool[k] = dalloc<State>(S * d.poolCap, mem); d.poolNode[k] = dalloc<u32>(S * d.poolCap, mem); d.poolBin[k] = dalloc<int>(S * d.poolCap, mem); }
@@ -302,6 +309,7 @@ int main(int argc, char** argv) {
             ++n;
         }
         if (!n) break;
+        long lost[5] = {}; bool logFull = false;
         const auto t0 = std::chrono::steady_clock::now();
         auto since = [&] { return std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(); };
         up(d.cur, init.data(), init.size()); up(d.curSlot, initSlot.data(), init.size()); up(d.curNode, minus.data(), init.size());
@@ -310,15 +318,15 @@ int main(int argc, char** argv) {
         while (alive && frontier) {
             ++levels;
             up(d.slot, sl.data(), size_t(n));
-            CHECK(hipMemset(d.counters, 0, 16)); CHECK(hipMemset(d.candHist, 0, size_t(n) * BINS * 4));
+            CHECK(hipMemset(d.counters, 0, NC_ * 4)); CHECK(hipMemset(d.candHist, 0, size_t(n) * BINS * 4));
             CHECK(hipMemset(d.tmp, 0, size_t(n) * (size_t(d.tmpMask) + 1) * 8));
             expandK<<<GRID(frontier)>>>(d, int(frontier));
             selectK<<<GRID(n)>>>(d, n);
-            u32 cnt[4];
-            down(cnt, d.counters, 4);
+            u32 cnt[NC_];
+            down(cnt, d.counters, NC_);
             children += cnt[2];
             const u32 nc = std::min(cnt[0], d.candCap);
-            if (size_t(d.nodeBase) + d.frontierCap > nodeCap) { std::fprintf(stderr, "node log full, abandoning %d deals\n", alive); break; }
+            if (size_t(d.nodeBase) + d.frontierCap > nodeCap) { std::fprintf(stderr, "node log full, abandoning %d deals\n", alive); logFull = true; break; }
             if (nc) materializeK<<<GRID(nc)>>>(d, int(nc));
             down(sl.data(), d.slot, size_t(n));
             // Stage control on the host.
@@ -354,8 +362,8 @@ int main(int argc, char** argv) {
                 down(sl.data(), d.slot, size_t(n));
                 for (u32 i : go) { sl[i].poolCut = 0; sl[i].poolCount = 0; }
             }
-            down(cnt, d.counters, 4);
-            dropped += cnt[3];
+            down(cnt, d.counters, NC_);
+            for (int k = 0; k < 5; ++k) lost[k] += cnt[3 + k];
             frontier = std::min(cnt[1], d.frontierCap);
             d.nodeBase += frontier;
             std::swap(d.cur, d.next); std::swap(d.curNode, d.nextNode); std::swap(d.curSlot, d.nextSlot);
@@ -368,6 +376,10 @@ int main(int argc, char** argv) {
         down(tr.data(), traces, tr.size());
         const double sec = since();
         totalSec += sec;
+        // Anything that made this batch less than a faithful beam search is recorded with every deal in it.
+        std::string batchNote;
+        const char* what[5] = {"cand_overflow", "frontier_overflow", "pool_overflow", "clamped_high", "crowded_table"};
+        for (int k = 0; k < 5; ++k) if (lost[k]) { batchNote += (batchNote.empty() ? "" : " ") + std::string(what[k]) + "=" + std::to_string(lost[k]); dropped += lost[k]; }
         for (int i = 0; i < n; ++i) {
             std::vector<spider::Move> mv;
             bool ok = false;
@@ -377,9 +389,11 @@ int main(int argc, char** argv) {
                 mv.push_back(spider::Move::unpack(std::uint16_t(sl[i].winMove)));
                 ok = spider::verifySolution(decks[i], spider::movesText(mv)).ok;
             }
+            std::string note = batchNote;
+            if (logFull && sl[i].active) note += (note.empty() ? "" : " ") + std::string("node_log_full");
             ++deals; solved += ok;
-            std::printf("{\"id\":\"%s\",\"status\":\"%s\",\"verified\":%s,\"method\":\"gpubeam\",\"moves\":%zu,\"width\":%d,\"best_done\":%u,\"stage\":%d,\"wall\":%.4f,\"gpu\":%.5f,\"solution\":\"%s\"}\n",
-                        ids[i].c_str(), ok ? "SOLVED" : sl[i].won ? "ERROR" : "UNKNOWN", ok ? "true" : "false", mv.size(), W, sl[i].done, stage[i], took[i], sec / n, spider::movesText(mv).c_str());
+            std::printf("{\"id\":\"%s\",\"status\":\"%s\",\"verified\":%s,\"method\":\"gpubeam\",\"moves\":%zu,\"width\":%d,\"best_done\":%u,\"stage\":%d,\"wall\":%.4f,\"gpu\":%.5f,\"note\":\"%s\",\"solution\":\"%s\"}\n",
+                        ids[i].c_str(), ok ? "SOLVED" : sl[i].won ? "ERROR" : "UNKNOWN", ok ? "true" : "false", mv.size(), W, sl[i].done, stage[i], took[i], sec / n, note.c_str(), spider::movesText(mv).c_str());
         }
         std::fflush(stdout);
     }

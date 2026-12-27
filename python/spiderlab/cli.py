@@ -13,6 +13,17 @@ def fetch_deal(con, dataset, idx):
     return r[0] if r else next(runner.decks(dataset, [idx]))[1]
 
 
+def check_chunk(rows):
+    from .verify import generate, verify
+    bad = []
+    for dataset, idx, deck, solution in rows:
+        if dataset != "plspider" and generate(dataset, idx) != deck:
+            bad.append((dataset, idx, "stored deck differs from the generator"))
+        elif err := verify(deck, solution):
+            bad.append((dataset, idx, err))
+    return len(rows), bad
+
+
 def main():
     p = argparse.ArgumentParser(prog="spiderlab")
     p.add_argument("--db", default=str(db.DEFAULT))
@@ -35,13 +46,13 @@ def main():
     q.add_argument("--budgets", default="600"); q.add_argument("--solver-args", default="--algo portfolio"); runopts(q)
     q = s.add_parser("gpu", help="create (or, with no --count, resume) a GPU beam experiment; budgets are beam widths"); q.add_argument("name")
     q.add_argument("--dataset", default="dev"); q.add_argument("--start", type=int, default=0); q.add_argument("--count", type=int)
-    q.add_argument("--unresolved", action="store_true", help="take the dataset's unresolved deals"); q.add_argument("--widths", default="1000,8000")
+    q.add_argument("--exploratory", action="store_true", help="post-study work on a held-out dataset's unresolved deals"); q.add_argument("--unresolved", action="store_true", help="take the dataset's unresolved deals"); q.add_argument("--widths", default="1000,8000")
     q.add_argument("--solver-args", default=""); q.add_argument("--states", type=int, default=1 << 19, help="total beam states held on the GPU"); q.add_argument("--wall-limit", type=float)
     q = s.add_parser("freeze", help="fix the methodology and unlock the held-out datasets for exactly this configuration")
-    q.add_argument("--widths"); q.add_argument("--budgets"); q.add_argument("--solver-args", default=""); q.add_argument("--count", type=int, default=1_000_000)
+    q.add_argument("--widths"); q.add_argument("--budgets"); q.add_argument("--solver-args", default=""); q.add_argument("--count", type=int, default=1_000_000); q.add_argument("--states", type=int, default=1 << 19)
     s.add_parser("list", help="experiments and progress")
     q = s.add_parser("unresolved", help="persistent queue of unresolved deals"); q.add_argument("--dataset", default="dev"); q.add_argument("--show", type=int, default=0)
-    q = s.add_parser("verify", help="re-verify every stored solution with the Python verifier"); q.add_argument("--dataset"); q.add_argument("--limit", type=int, default=-1)
+    q = s.add_parser("verify", help="re-verify every stored solution with the Python verifier"); q.add_argument("--dataset"); q.add_argument("--limit", type=int, default=-1); q.add_argument("--workers", type=int, default=8)
     q = s.add_parser("replay", help="print a stored solution move by move"); q.add_argument("dataset"); q.add_argument("idx", type=int)
     q = s.add_parser("export", help="attempts of an experiment as CSV"); q.add_argument("name"); q.add_argument("out")
     q = s.add_parser("report", help="Markdown report with CSVs and plots"); q.add_argument("name"); q.add_argument("--out", required=True)
@@ -65,16 +76,16 @@ def main():
             if a.unresolved:
                 idx = [r[0] for r in con.execute("SELECT idx FROM classification WHERE dataset=? AND status='UNKNOWN' ORDER BY idx", (a.dataset,))]
             runner.create(con, a.name, a.dataset, a.start if idx is None else 0, a.count if idx is None else len(idx), [int(w) for w in a.widths.split(",")],
-                          ("gpubeam " + a.solver_args).strip(), idx)
+                          ("gpubeam " + a.solver_args).strip(), idx, a.exploratory)
             con.close()
         runner.run_gpu(a.db, a.name, a.states, a.wall_limit)
     elif a.cmd == "freeze":
         if bool(a.widths) == bool(a.budgets):
             sys.exit("give either --widths (GPU) or --budgets (CPU)")
         if a.widths:
-            runner.freeze([int(w) for w in a.widths.split(",")], ("gpubeam " + a.solver_args).strip(), a.count)
+            runner.freeze([int(w) for w in a.widths.split(",")], ("gpubeam " + a.solver_args).strip(), a.count, a.states)
         else:
-            runner.freeze([float(b) for b in a.budgets.split(",")], a.solver_args or "--algo portfolio", a.count)
+            runner.freeze([float(b) for b in a.budgets.split(",")], a.solver_args or "--algo portfolio", a.count, None)
     elif a.cmd == "pause":
         con = db.connect(a.db)
         con.execute("UPDATE experiments SET state='pausing' WHERE name=? AND state='running'", (a.name,))
@@ -90,16 +101,19 @@ def main():
             if a.show:
                 subprocess.run([str(runner.SPIDER), "show", "--deck", fetch_deal(con, a.dataset, r["idx"])], check=True)
     elif a.cmd == "verify":
-        from .verify import verify
+        from concurrent.futures import ProcessPoolExecutor
         con, n, bad = db.connect(a.db, True), 0, 0
-        for r in con.execute("SELECT a.dataset,a.idx,deck,solution FROM attempts a JOIN deals d USING(dataset,idx) WHERE status='SOLVED'"
-                             + (" AND a.dataset=?" if a.dataset else "") + " LIMIT ?", ((a.dataset,) if a.dataset else ()) + (a.limit,)):
-            err = verify(r["deck"], r["solution"])
-            n += 1
-            if err:
-                bad += 1
-                print(r["dataset"], r["idx"], err)
-        print(f"verified {n} solutions, {bad} invalid")
+        cur = con.execute("SELECT a.dataset,a.idx,deck,solution FROM attempts a JOIN deals d USING(dataset,idx) WHERE status='SOLVED'"
+                          + (" AND a.dataset=?" if a.dataset else "") + " LIMIT ?", ((a.dataset,) if a.dataset else ()) + (a.limit,))
+        chunks = iter(lambda: [tuple(r) for r in cur.fetchmany(2000)], [])
+        with ProcessPoolExecutor(a.workers) as ex:
+            while batch := [c for _, c in zip(range(a.workers * 4), chunks)]:
+                for size, errors in ex.map(check_chunk, batch):
+                    n += size
+                    bad += len(errors)
+                    for e in errors:
+                        print(*e)
+        print(f"verified {n} solutions (deck regenerated from its index, line replayed), {bad} invalid")
         sys.exit(bool(bad))
     elif a.cmd == "replay":
         con = db.connect(a.db, True)
