@@ -32,8 +32,8 @@ Of the 46 lost deals, 14 can never empty a column or complete a run. For the oth
 - **Listing before the last row:** complete comparison of positions; only positions condemned by the structural rule are dropped.
 - **After it:** the support rule (`docs/proofs.md`). Its C++ version was compared with exact results on 92.6 million small positions. The Python version, `checksupport.py`, was written from the text, shares no search code and needs only the deck.
 - **Without either rule**, for 5793627660: `brute` listed every legal continuation. It rests only on the move rules, full comparison of positions, and columns being interchangeable once the stock is used up.
-  Positions shared between groups of 16 starting positions are counted more than once, so 509 million is an upper count of distinct positions. The exact result also says that this deal **never** has two empty columns, never completes a run and always keeps at least 39 cards face down.
-  The standalone C checker accepted all 60 parts of its certificate `certify/no-win/5793627660.cert`, using the structural rule but not the support rule. A second unpruned run with that checker is in progress.
+  Positions shared between groups of 16 starting positions are counted more than once, so the counts here are upper limits for the number of distinct positions. The exact result also says that this deal **never** has two empty columns, never completes a run and always keeps at least 39 cards face down.
+  The standalone C checker accepted all 60 parts of its certificate `certify/no-win/5793627660.cert`, using the structural rule but not the support rule. Run again with `-u`, which switches that off as well, on a list of all 40,284 starting positions made by a Python program, it accepted all 640 parts. That is a second unpruned proof, by separate programs in two other languages. It met 411,951,049 positions, fewer than `brute` because its larger groups share more.
 - For the other four, a flaw in the argument for the support rule itself would undo the proof.
 
 ## What this does not say

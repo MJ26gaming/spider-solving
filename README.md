@@ -25,7 +25,7 @@ Every win is a move list checked by separate programs. Every claimed impossibili
 | Finding | Kind of evidence |
 |---|---|
 | 2,618 of one billion separate random deals can never empty a column or complete a run (2.52 to 2.72 per million, 95%). These are only the losses one simple rule can see | Written proof of the rule, every case confirmed by two more programs |
-| Some random deals can empty a column and still cannot be won. Deal 5793627660 is one: complete listing of its play, 509 million positions, no win | Exhaustive computation without pruning. Four more rest on a written pruning rule |
+| Some random deals can empty a column and still cannot be won. Deal 5793627660 is one: complete listing of its play, over 400 million positions, no win | Exhaustive computation without pruning, repeated by a separate program. Four more rest on a written pruning rule |
 | Being able to have two empty columns, to complete a run or to turn up all cards does not guarantee a win | [Constructed deals](reports/conjectures/README.md), not random ones |
 | If the stock is used up, all cards are face up, every column descends one rank at a time and one column is empty, the game is won | [Mathematical proof](docs/h5_finishing_theorem.md) with a program that plays it out |
 
