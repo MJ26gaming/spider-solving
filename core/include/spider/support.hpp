@@ -1,0 +1,125 @@
+// Support rule: a sound loss test that keeps working after the first emptied column. Argument in docs/proofs.md, section "Support certificate".
+// The position is relaxed to: which cards have never moved, how many stock rows are dealt, which runs are done. Everything that has moved is assumed to be
+// arranged in whatever way is most convenient, subject to one law: a moved card lies on a card of the next rank or on the floor of a cleared column, one card per place.
+#pragma once
+#include <algorithm>
+#include <cstdint>
+#include <cstring>
+#include <unordered_set>
+#include <vector>
+#include "spider/card.hpp"
+namespace spider {
+struct SupportResult { bool lost = false, limit = false; std::size_t states = 0; };
+
+template <int NC, int NR>
+class Support {
+    struct S {
+        std::uint8_t h[NC] = {}, m[NC] = {}, stage = 0, comp[4] = {};  // h: unmoved root cards; m: unmoved stock cards, bit = row
+        bool operator==(const S& o) const { return !std::memcmp(this, &o, sizeof(S)); }
+    };
+    struct H { std::size_t operator()(const S& s) const { const auto* p = reinterpret_cast<const std::uint8_t*>(&s); std::uint64_t h = 1469598103934665603ull; for (std::size_t i = 0; i < sizeof(S); ++i) h = (h ^ p[i]) * 1099511628211ull; return h ^ h >> 29; } };
+    const Card* const* col; const Card* stock; int rows; int rootCount[4][16] = {}, need[4] = {};
+    int act[4][16], A[16], U[16], free_ = 0;
+
+    void counts(const S& s) {
+        std::memset(act, 0, sizeof act); std::memset(A, 0, sizeof A); std::memset(U, 0, sizeof U); free_ = 0;
+        for (int u = 0; u < 4; ++u) for (int r = 1; r <= NR; ++r) act[u][r] = rootCount[u][r] - s.comp[u];
+        for (int i = 0; i < s.stage * NC; ++i) ++act[suitOf(stock[i])][rankOf(stock[i])];
+        for (int c = 0; c < NC; ++c) {
+            for (int i = 0; i < s.h[c]; ++i) --act[suitOf(col[c][i])][rankOf(col[c][i])];
+            if (s.h[c]) ++U[rankOf(col[c][s.h[c] - 1])]; else ++free_;
+            for (int j = 0; j < s.stage; ++j) if (s.m[c] >> j & 1) { const Card w = stock[j * NC + c]; --act[suitOf(w)][rankOf(w)]; ++U[rankOf(w)]; }
+        }
+        for (int u = 0; u < 4; ++u) for (int r = 1; r <= NR; ++r) A[r] += act[u][r];
+    }
+    // floors needed when one place on a card of rank x and one on a card of rank y must stay open (0: none)
+    int floors(int x = 0, int y = 0) const {
+        int f = A[NR];
+        for (int r = 1; r < NR; ++r) f += std::max(0, A[r] - std::max(0, A[r + 1] + U[r + 1] - (x == r + 1) - (y == r + 1)));
+        return f;
+    }
+    // Something of a rank in `ranks` lies open and, at the same time, one of rank `x`.
+    bool anyOpen(std::uint32_t ranks, int x, int have) const {
+        for (int q = 1; q <= NR; ++q) if (ranks >> q & 1 && floors(q, x) <= have) return true;
+        return false;
+    }
+public:
+    // column: root position bottom to top; stock: rows still to come. goal: runs needed is implied by the cards present.
+    Support(const Card* const* column, const int* length, const Card* stk, int nrows) : col(column), stock(stk), rows(nrows) {
+        for (int c = 0; c < NC; ++c) { root.h[c] = std::uint8_t(length[c]); for (int i = 0; i < length[c]; ++i) ++rootCount[suitOf(col[c][i])][rankOf(col[c][i])]; }
+        for (int u = 0; u < 4; ++u) need[u] = rootCount[u][NR];
+        for (int i = 0; i < rows * NC; ++i) if (rankOf(stock[i]) == NR) ++need[suitOf(stock[i])];
+    }
+    SupportResult run(std::size_t limit) {
+        SupportResult r; std::unordered_set<S, H> seen; std::vector<S> todo;
+        const auto push = [&](const S& s) { if (seen.insert(s).second) todo.push_back(s); };
+        push(root);
+        while (!todo.empty()) {
+            const S s = todo.back(); todo.pop_back();
+            counts(s);
+            if (s.stage == rows && std::equal(need, need + 4, s.comp)) { r.states = seen.size(); return r; }  // cannot be excluded
+            if (seen.size() > limit) { r.limit = true; r.states = seen.size(); return r; }
+            // Stock row. Every cleared column must hold a moved card.
+            if (s.stage < rows) {
+                int moved = 0; for (int k = 1; k <= NR; ++k) moved += A[k];
+                if (moved >= free_) { S n = s; for (int c = 0; c < NC; ++c) n.m[c] |= std::uint8_t(1 << s.stage); ++n.stage; push(n); }
+            }
+            for (int c = 0; c < NC; ++c) {
+                // Unmoved cards of the column from the top down. Those that could belong to one suited run are peeled off one by one.
+                S n = s; int have = free_, low = 0, suit = -1, peeled[NR + 1], np = 0;
+                while (n.h[c] || n.m[c]) {
+                    const bool dealt = n.m[c]; const int j = dealt ? 31 - __builtin_clz(n.m[c]) : 0;
+                    const Card z = dealt ? stock[j * NC + c] : col[c][n.h[c] - 1]; const int zr = rankOf(z), zs = suitOf(z);
+                    if (np) {  // must continue the run upwards; gaps are filled by moved cards of the suit
+                        if (zs != suit || zr <= low) break;
+                        bool ok = true; const int prev = rankOf(Card(peeled[np - 1])); for (int k = prev + 1; k < zr; ++k) ok &= act[suit][k] > 0;
+                        if (!ok) break;
+                    } else suit = zs;
+                    low = zr; peeled[np++] = z;
+                    if (dealt) n.m[c] ^= std::uint8_t(1 << j); else --n.h[c];
+                    ++act[zs][zr]; ++A[zr]; --U[zr];
+                    const bool floor = !dealt && !n.h[c];
+                    if (floor) ++have;
+                    if (!dealt && n.h[c]) ++U[rankOf(col[c][n.h[c] - 1])];
+                    // what lies right under z: a known card, the floor, or for a dealt card some moved card or the next unmoved one
+                    std::uint32_t below = 0;
+                    if (dealt) { for (int q = 1; q <= NR; ++q) if (A[q]) below |= 1u << q; }
+                    if (n.m[c]) below |= 1u << rankOf(stock[(31 - __builtin_clz(n.m[c])) * NC + c]); else if (n.h[c]) below |= 1u << rankOf(col[c][n.h[c] - 1]);
+                    // Move: the run on z ends in some rank t whose card is open, and what lay under z is open.
+                    if (zr < NR || have) {
+                        bool ok = false;
+                        for (int t = rankOf(Card(peeled[0])); t >= 1 && !ok; --t) { if (t < rankOf(Card(peeled[0])) && !act[suit][t]) break; ok = floor ? floors(t) <= have - 1 : anyOpen(below, t, have); }
+                        if (ok) push(n);
+                    }
+                    // Completion of the run in this column: its king is z, or a moved king on the floor.
+                    if (zr == NR || (!n.h[c] && !n.m[c] && !floor && act[suit][NR])) {
+                        bool all = true; for (int k = 1; k <= NR; ++k) all &= act[suit][k] > 0;
+                        if (all) {
+                            for (int k = 1; k <= NR; ++k) { --act[suit][k]; --A[k]; }
+                            S q = n; ++q.comp[suit];
+                            if (zr != NR || floor ? floors() <= have - 1 : anyOpen(below, 0, have)) push(q);
+                            for (int k = 1; k <= NR; ++k) { ++act[suit][k]; ++A[k]; }
+                        }
+                    }
+                    if (zr == NR) break;
+                }
+                counts(s);
+            }
+            // A run of moved cards only; its king stands on a floor, which is then clear.
+            for (int u = 0; u < 4; ++u) {
+                bool all = true; for (int k = 1; k <= NR; ++k) all &= act[u][k] > 0;
+                if (!all) continue;
+                for (int k = 1; k <= NR; ++k) { --act[u][k]; --A[k]; }
+                S n = s; ++n.comp[u]; if (floors() <= free_ - 1) push(n);
+                for (int k = 1; k <= NR; ++k) { ++act[u][k]; ++A[k]; }
+            }
+        }
+        r.lost = true; r.states = seen.size();
+        return r;
+    }
+private:
+    S root;
+};
+template <int NC, int NR>
+SupportResult supportProof(const Card* const* column, const int* length, const Card* stock, int rows, std::size_t limit) { return Support<NC, NR>(column, length, stock, rows).run(limit); }
+}  // namespace spider

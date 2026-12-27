@@ -1,10 +1,12 @@
 // Exact enumeration of all play up to the first event (emptied column or completed run), stock stage by stock stage.
-// enumerate MAXSTATES THREADS [CAPACITYLIMIT=0] < lines "id deck"
+// enumerate MAXSTATES THREADS [CAPACITYLIMIT=0] [CERTIFICATE_FOLDER] < lines "id deck"
 // Every legal move is generated (Board::moves with all=true). A position is dropped only if the structural rule (and, if CAPACITYLIMIT > 0, the capacity
 // rule) proves that no event can follow it. Kept positions are stored whole, 128 bytes, and compared byte for byte.
 // Verdicts: LOST = proof that no event is ever possible. EVENT s = some line has an event at stage s and none has one earlier. LIMIT s = no event before stage s; nothing known from there on.
 #include <atomic>
+#include <algorithm>
 #include <chrono>
+#include <fstream>
 #include <iostream>
 #include <memory>
 #include <mutex>
@@ -56,10 +58,19 @@ int main(int argc, char** a) {
             const Card* stk = p.stock.data() + b.dealt * 10; const int rows = b.dealsLeft();
             return provablyStuck<10, 13>(col, len, stk, rows) || (cap && capacityProof<10, 13>(col, len, stk, rows, cap).unwinnable);
         };
+        const auto t1 = argc > 4 ? std::make_unique<std::ofstream>(std::string(a[4]) + "/" + id + ".cert") : nullptr;
+        if (t1) *t1 << "spiderloss 1\nclaim no-event\ndeck " << d << '\n';
+        const auto write = [&](Set& x, int stage) {  // positions at the start of a stage, sorted so that neighbours share play
+            if (!t1) return;
+            std::vector<Packed> v; for (auto& q : x.part) for (std::uint32_t i = 0; i < q.size(); ++i) v.push_back(q.at(i));
+            std::sort(v.begin(), v.end(), [](const Packed& l, const Packed& r) { return std::memcmp(&l, &r, 128) < 0; });
+            *t1 << "stage " << stage << ' ' << v.size() << '\n';
+            for (const auto& q : v) { const std::uint8_t* c = q.cards; for (int k = 0; k < 10; ++k) { *t1 << int(q.hidden[k]) << '|'; for (int i = 0; i < q.len[k]; ++i) *t1 << cardText(*c++); *t1 << (k < 9 ? '/' : '\n'); } }
+        };
         auto now = std::make_unique<Set>(); std::size_t total = 0; std::string verdict = "LOST", row;
         { Packed s; std::memset(&s, 0, 128); root.save(s); if (!condemned(root)) now->add(s); }
         for (int stage = 0; stage <= 5 && now->n; ++stage) {
-            auto next = std::make_unique<Set>(); const std::size_t start = now->n;
+            auto next = std::make_unique<Set>(); const std::size_t start = now->n; write(*now, stage);
             std::vector<std::uint32_t> done(Set::N, 0);
             std::atomic<std::size_t> cut{0}, dealt{0}, cutDeal{0}; std::atomic<bool> event{false}, full{false};
             for (bool more = true; more && !event && !full;) {
@@ -97,6 +108,7 @@ int main(int argc, char** a) {
             if (full) { verdict = "LIMIT " + std::to_string(stage); break; }
             now = std::move(next);
         }
+        if (t1) *t1 << (verdict == "LOST" ? "end\n" : "incomplete, not a proof\n");
         std::cout << id << ' ' << verdict << " states=" << total << " s=" << el() << std::endl;
     }
 }

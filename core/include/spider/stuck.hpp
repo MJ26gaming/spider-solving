@@ -12,7 +12,7 @@
 #endif
 namespace spider {
 template <int NC, int NR, int CAP = 112>  // CAP: most cards a column can hold after all deals
-SPIDER_HD bool provablyStuck(const Card* const* column, const int* length, const Card* stock, int rows, bool (*movable)[CAP] = nullptr) {
+SPIDER_HD bool provablyStuck(const Card* const* column, const int* length, const Card* stock, int rows, bool (*movable)[CAP] = nullptr, int* firstStage = nullptr) {
     Card card[NC][CAP];
     bool own[NC][CAP] = {};
     auto moved = movable ? movable : own;  // moved[c][i]: stack card i of column c may have left its place
@@ -24,6 +24,7 @@ SPIDER_HD bool provablyStuck(const Card* const* column, const int* length, const
         for (int i = 0; i < n[c]; ++i) card[c][i] = column[c][i];
     }
     for (int stage = 0; stage <= rows; ++stage) {
+        if (firstStage) *firstStage = stage;  // if the rule is inconclusive: no event before this many further rows
         if (stage) for (int c = 0; c < NC; ++c) card[c][n[c]++] = stock[(stage - 1) * NC + c];
         // Can unmoved card `a` (stack index ia) lie in a suited run above unmoved card x?
         auto rides = [&](int c, int ia, Card x) {
