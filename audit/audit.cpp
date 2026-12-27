@@ -12,12 +12,13 @@
 #include <unordered_map>
 #include "spider/board.hpp"
 #include "spider/capacity.hpp"
+#include "spider/chain.hpp"
 #include "spider/deal.hpp"
 #include "spider/reference.hpp"
 #include "spider/stuck.hpp"
 using namespace spider;
 static const EvalTables kNoWeights = expandWeights(Weights{});
-struct Tally { std::uint64_t games = 0, undecided = 0, winnable = 0, positions = 0, stuck = 0, capacity = 0, dead = 0, bad = 0; };
+struct Tally { std::uint64_t games = 0, undecided = 0, winnable = 0, positions = 0, stuck = 0, capacity = 0, chain = 0, onlyChain = 0, dead = 0, bad = 0; };
 struct PHash { std::size_t operator()(const Packed& p) const { std::uint64_t w[16], h = 0; std::memcpy(w, &p, 128); for (auto x : w) h = mix64(h ^ x) + 0x9e37; return h; } };
 
 template <int NC, int NR>
@@ -68,9 +69,11 @@ void game(std::mt19937_64& rng, int runs, int suits, int perColumn, std::size_t 
         const Card* stk = p.stock.data() + b->dealt * NC;
         const bool x = provablyStuck<NC, NR>(col, len, stk, b->dealsLeft());
         const bool y = capacityProof<NC, NR>(col, len, stk, b->dealsLeft(), 20000).unwinnable;
+        const bool z = chainProof<NC, NR>(col, len, stk, b->dealsLeft(), 20000).unwinnable;
+        t.chain += z; t.onlyChain += z && !x && !y;
         ++t.positions; t.stuck += x; t.capacity += y; t.dead += !event[i];
-        if ((x || y) && (event[i] || win[i])) {
-            if (t.bad++ == 0) { std::lock_guard g(mu); std::printf("COUNTEREXAMPLE stuck=%d capacity=%d event=%d win=%d %s\n", x, y, event[i], win[i], b->position().text().c_str()); }
+        if ((x || y || z) && (event[i] || win[i])) {
+            if (t.bad++ == 0) { std::lock_guard g(mu); std::printf("COUNTEREXAMPLE stuck=%d capacity=%d chain=%d event=%d win=%d %s\n", x, y, z, event[i], win[i], b->position().text().c_str()); }
         }
     }
 }
@@ -102,16 +105,16 @@ static int reduced(double seconds, int threads, std::uint64_t seed, std::size_t 
             s.fn(rng, s.runs, s.suits, s.per, limit, mine[j], mu);
         }
         std::lock_guard g(mu);
-        for (int i = 0; i < N; ++i) { auto &a = sum[i], &b = mine[i]; a.games += b.games; a.undecided += b.undecided; a.winnable += b.winnable; a.positions += b.positions; a.stuck += b.stuck; a.capacity += b.capacity; a.dead += b.dead; a.bad += b.bad; }
+        for (int i = 0; i < N; ++i) { auto &a = sum[i], &b = mine[i]; a.games += b.games; a.undecided += b.undecided; a.winnable += b.winnable; a.positions += b.positions; a.stuck += b.stuck; a.capacity += b.capacity; a.chain += b.chain; a.onlyChain += b.onlyChain; a.dead += b.dead; a.bad += b.bad; }
     });
     pool.clear();
-    std::printf("| Shape | Games | Excluded (too large) | Decided | Winnable | Positions checked | No event possible | Condemned: structural | Condemned: capacity | Wrong |\n|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n");
+    std::printf("| Shape | Games | Excluded (too large) | Decided | Winnable | Positions checked | No event possible | Condemned: structural | Condemned: capacity | Condemned: chain | by chain only | Wrong |\n|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n");
     Tally z;
-    auto line = [](const char* n, const Tally& a) { std::printf("| %s | %lu | %lu | %lu | %lu | %lu | %lu | %lu | %lu | %lu |\n", n, a.games, a.undecided, a.games - a.undecided, a.winnable, a.positions, a.dead, a.stuck, a.capacity, a.bad); };
+    auto line = [](const char* n, const Tally& a) { std::printf("| %s | %lu | %lu | %lu | %lu | %lu | %lu | %lu | %lu | %lu | %lu | %lu |\n", n, a.games, a.undecided, a.games - a.undecided, a.winnable, a.positions, a.dead, a.stuck, a.capacity, a.chain, a.onlyChain, a.bad); };
     for (int i = first; i < N; ++i) {
         const auto& a = sum[i];
         line(shapes[i].name, a);
-        z.games += a.games; z.undecided += a.undecided; z.winnable += a.winnable; z.positions += a.positions; z.stuck += a.stuck; z.capacity += a.capacity; z.dead += a.dead; z.bad += a.bad;
+        z.games += a.games; z.undecided += a.undecided; z.winnable += a.winnable; z.positions += a.positions; z.stuck += a.stuck; z.capacity += a.capacity; z.chain += a.chain; z.onlyChain += a.onlyChain; z.dead += a.dead; z.bad += a.bad;
     }
     line("Total", z);
     return z.bad ? 1 : 0;
@@ -132,7 +135,7 @@ static int trajectories(int threads) {
                 for (int c = 0; c < 10; ++c) { col[c] = b->card[c]; len[c] = b->len[c]; }
                 const Card* stk = p.stock.data() + b->dealt * 10;
                 ++pos;
-                if (provablyStuck<10, 13>(col, len, stk, b->dealsLeft()) || capacityProof<10, 13>(col, len, stk, b->dealsLeft(), 300).unwinnable)
+                if (provablyStuck<10, 13>(col, len, stk, b->dealsLeft()) || capacityProof<10, 13>(col, len, stk, b->dealsLeft(), 300).unwinnable || chainProof<10, 13>(col, len, stk, b->dealsLeft(), 300).unwinnable)
                     if (bad++ == 0) std::printf("COUNTEREXAMPLE %s\n", b->position().text().c_str());
                 Undo u; b->make(m, u);
             }
