@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Spider Research</title>
+<meta name="viewport" content="width=device-width">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f8f7,#141716);--fg:light-dark(#1c2321,#e4e9e6);--dim:light-dark(#5c6864,#93a09a);--line:light-dark(#d9dedb,#2c3330);--accent:light-dark(#1f7a5c,#4fbf97);--card:light-dark(#fff,#1f2422);--red:light-dark(#b3261e,#ff8a80)}
+body{margin:0;padding:20px 24px 60px;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,sans-serif}
+h1{font-size:18px;margin:0}h2{font-size:14px;margin:28px 0 8px}header{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+select,button,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:5px;padding:4px 9px}
+dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px 22px;margin:20px 0}dt{color:var(--dim);font-size:12px}dd{margin:0;font-size:20px;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{text-align:left;padding:4px 16px 4px 0;border-bottom:1px solid var(--line);font-weight:400}th{color:var(--dim);font-size:12px}
+.wrap{overflow-x:auto}.bar{height:12px;background:var(--accent);border-radius:2px;min-width:1px}
+#board{display:grid;grid-template-columns:repeat(10,44px);gap:0 6px;min-height:240px;margin-top:12px}
+.c{height:25px;border:1px solid var(--line);border-radius:4px;background:var(--card);padding:1px 5px;margin-bottom:-3px;font-weight:600}.h{opacity:.45;border-style:dashed}.r{color:var(--red)}
+tr[data-i]{cursor:pointer}tr[data-i]:hover{background:var(--card)}
+</style>
+<header><h1>Spider Research</h1><select id="exp" aria-label="Experiment"></select><span id="state"></span></header>
+<dl id="kpi"></dl>
+<h2>Solve rate by cumulative budget</h2><div class="wrap"><table id="curve"></table></div>
+<h2>Solve time distribution</h2><div class="wrap"><table id="hist"></table></div>
+<h2>Hardest positions</h2><div class="wrap"><table id="hard"></table></div>
+<h2>Board and replay</h2>
+<div><input id="ds" value="dev" size="9" aria-label="Dataset"> <input id="ix" value="0" size="7" aria-label="Deal index"> <button id="load">Load</button>
+<button id="prev">Back</button> <button id="next">Forward</button> <button id="play">Play</button> <span id="pos"></span></div><div class="wrap"><div id="board"></div></div>
+<h2>Experiments compared</h2><div class="wrap"><table id="cmp"></table></div>
+<script>
+const $=i=>document.getElementById(i),pct=x=>x==null?'–':(100*x).toFixed(3)+'%',esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const dur=s=>s==null?'–':s<90?Math.round(s)+' s':s<5400?(s/60).toFixed(1)+' min':(s/3600).toFixed(1)+' h';
+const tab=(h,r)=>'<tr>'+h.map(x=>'<th>'+x).join('')+r.join('');const row=a=>'<tr>'+a.map(x=>'<td>'+x).join('');
+let name='';
+async function tick(){try{
+ const d=await(await fetch('/api/summary?name='+encodeURIComponent(name))).json();if(!d.experiment)return;const r=d.resources;
+ if(document.activeElement!==$('exp'))$('exp').innerHTML=d.experiments.map(e=>`<option ${e.name===d.experiment.name?'selected':''}>${esc(e.name)}</option>`).join('');
+ $('state').textContent=`${d.experiment.state}, stage ${d.stage}`;
+ $('kpi').innerHTML=Object.entries({'Deals processed':`${d.processed} / ${d.experiment.count}`,'Verified wins':d.solved,'Proven losses':d.proven,'Unknown':d.unknown,'95% lower bound':pct(d.lower95),'95% upper bound':pct(d.upper95),'Active workers':r.workers,'Queue (this stage)':d.queue,'Jobs / min':d.per_minute,'Stage time left (est.)':dur(d.eta_stage_s),'Solver CPU':d.cpu_hours.toFixed(2)+' h','CPU':r.cpu_percent+'%','Memory':`${r.mem_used_gib} / ${r.mem_total_gib} GiB`,'Solver memory':r.solver_rss_gib+' GiB','GPU':(r.gpu_percent??'–')+'%','VRAM':`${r.vram_used_gib??'–'} / ${r.vram_total_gib??'–'} GiB`}).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+ $('curve').innerHTML=tab(['Budget (s)','Attempted','Solved here','Cumulative rate',''],d.curve.map(c=>row([c.budget,c.attempted,c.solved,pct(c.cumulative/d.processed),`<div class="bar" style="width:${300*c.cumulative/d.processed}px"></div>`])));
+ const m=Math.max(1,...d.hist.map(h=>h[1]));$('hist').innerHTML=tab(['Up to (s)','Deals',''],d.hist.map(h=>row([h[0].toFixed(3),h[1],`<div class="bar" style="width:${300*h[1]/m}px"></div>`])));
+ $('hard').innerHTML=tab(['Deal','Status','CPU (s)','Most suits completed'],d.hardest.map(h=>`<tr data-i="${h.idx}" data-d="${esc(h.dataset)}"><td>${esc(h.dataset)} ${h.idx}<td>${h.solved?'solved':'unknown'}<td>${h.cpu.toFixed(1)}<td>${h.best}`));
+ $('cmp').innerHTML=tab(['Experiment','Dataset','Solver','Deals','Solved','Rate','CPU s / solution'],d.comparison.map(c=>row([esc(c.name),esc(c.dataset),esc(c.args),c.deals,c.solved,pct(c.solved/c.deals),c.solved?(c.cpu/c.solved).toFixed(3):'–'])));
+}catch(e){$('state').textContent='not reachable'}}
+let S=[],k=0,T;
+function build(deck,sol){const C=deck.match(/../g),down=[...Array(10)].map((_,c)=>{const v=[];for(let i=c;i<54;i+=10)v.push(C[i]);return v}),up=down.map(d=>[d.pop()]);let st=54,done=0;
+ const snap=l=>S.push({down:down.map(d=>[...d]),up:up.map(d=>[...d]),done,st,l});S=[];k=0;snap('start');
+ const R='A23456789TJQK',tidy=c=>{const t=up[c].slice(-13);if(t.length===13&&t.every((x,i)=>x[1]===t[0][1]&&R.indexOf(x[0])===12-i)){up[c].splice(-13);done++}if(!up[c].length&&down[c].length)up[c].push(down[c].pop())};
+ for(const m of(sol||'').split(' ').filter(Boolean)){if(m==='D'){for(let c=0;c<10;c++)up[c].push(C[st++]);for(let c=0;c<10;c++)tidy(c)}else{const f=+m[0],t=+m[1];up[t].push(...up[f].splice(-parseInt(m[2],16)));tidy(f);tidy(t)}snap(m)}}
+function draw(){const s=S[k];if(!s)return;const card=(x,h)=>`<div class="c ${h?'h':''} ${'DH'.includes(x[1])?'r':''}">${x[0]}${{C:'♣',D:'♦',H:'♥',S:'♠'}[x[1]]}</div>`;
+ $('board').innerHTML=s.up.map((u,c)=>'<div>'+s.down[c].map(x=>card(x,1)).join('')+u.map(x=>card(x)).join('')+'</div>').join('');
+ $('pos').textContent=`move ${k} of ${S.length-1} (${s.l}), ${s.done} suits done, ${(104-s.st)/10} deals left${S.length<2?'; no stored solution':''}`}
+async function load(){const d=await(await fetch(`/api/deal?dataset=${encodeURIComponent($('ds').value)}&idx=${+$('ix').value}`)).json();if(!d.deck){$('pos').textContent='deal not in the database';return}build(d.deck,d.solution);draw()}
+$('load').onclick=load;$('next').onclick=()=>{k=Math.min(k+1,S.length-1);draw()};$('prev').onclick=()=>{k=Math.max(k-1,0);draw()};
+$('play').onclick=()=>{if(T){clearInterval(T);T=0;$('play').textContent='Play';return}$('play').textContent='Pause';T=setInterval(()=>{if(k>=S.length-1){$('play').click();return}k++;draw()},250)};
+$('hard').onclick=e=>{const t=e.target.closest('tr[data-i]');if(t){$('ds').value=t.dataset.d;$('ix').value=t.dataset.i;load();$('board').scrollIntoView({block:'center'})}};
+$('exp').onchange=e=>{name=e.target.value;tick()};tick();setInterval(tick,3000);
+</script></html>

@@ -92,8 +92,9 @@ public:
             const int maxDepth = last ? cfg.endDepth : cfg.depth, patience = last ? cfg.endPatience : cfg.patience;
             for (int depth = 0; depth < maxDepth && !cur_.empty() && stale < patience; ++depth) {
                 ++stale;
-                tmp_.reset(cur_.size() * 12);
+                tmp_.reset(std::min(cur_.size() * 12, W * 4));
                 cand_.clear();
+                int candCut = INT_MIN;
                 for (std::uint32_t i = 0; i < cur_.size(); ++i) {
                     if ((i & 63) == 0 && bud.out(st)) return false;
                     b_.load(cur_[i].p);
@@ -116,10 +117,16 @@ public:
                                 sol.push_back(mv_[j]);
                                 return true;
                             }
-                        } else b_.child(k, mv_[j], s, h);
+                        } else {
+                            s = b_.childScore(k, mv_[j]);
+                            // Cannot reach the next frontier: W better candidates already exist.
+                            if (s + cfg.noise < candCut) { ++st.generated; continue; }
+                            h = b_.childHash(k, mv_[j]);
+                        }
                         ++st.generated;
                         if (perm_.contains(h) || !tmp_.insert(h)) { ++st.duplicates; continue; }
                         cand_.push_back({s + jitter(h, cfg), i, mv_[j].pack(), h});
+                        if (cand_.size() >= 2 * W + 64) candCut = cut(W);
                     }
                     if (b_.canDeal()) {  // the board is reloaded next, so no unmake
                         Undo u;
@@ -133,10 +140,7 @@ public:
                         }
                     }
                 }
-                if (cand_.size() > W) {
-                    std::nth_element(cand_.begin(), cand_.begin() + std::ptrdiff_t(W), cand_.end(), [](auto& a, auto& b) { return a.score != b.score ? a.score > b.score : a.hash < b.hash; });
-                    cand_.resize(W);
-                }
+                if (cand_.size() > W) cut(W);
                 if (last) for (auto& c : cand_) if (c.score > best) { best = c.score; stale = 0; }
                 std::ranges::sort(cand_, [](auto& a, auto& b) { return a.parent != b.parent ? a.parent < b.parent : a.move < b.move; });
                 next_.clear();
@@ -172,6 +176,11 @@ private:
     struct Cand { int score; std::uint32_t parent; std::uint16_t move; std::uint64_t hash; };
     struct Pool { int score; std::uint32_t node; Packed p; };
     static int jitter(std::uint64_t h, const BeamConfig& c) { return c.noise ? int(mix64(h ^ c.seed) % std::uint64_t(c.noise)) : 0; }
+    int cut(std::size_t W) {  // keep the best W candidates; returns the worst kept score
+        std::nth_element(cand_.begin(), cand_.begin() + std::ptrdiff_t(W) - 1, cand_.end(), [](auto& a, auto& b) { return a.score != b.score ? a.score > b.score : a.hash < b.hash; });
+        cand_.resize(W);
+        return cand_.back().score;
+    }
     int trim(std::size_t W) {
         if (pool_.size() <= W) return INT_MIN;
         std::nth_element(pool_.begin(), pool_.begin() + std::ptrdiff_t(W), pool_.end(), [](auto& a, auto& b) { return a.score != b.score ? a.score > b.score : a.node < b.node; });

@@ -175,7 +175,8 @@ public:
             else { k.top[c] = card[c][len[c] - 1]; k.base[c] = Card(k.top[c] + run[c][len[c] - 1] - 1); }
         }
     }
-    void child(Cached& k, Move m, int& score, std::uint64_t& h) const {
+    void child(Cached& k, Move m, int& score, std::uint64_t& h) const { score = childScore(k, m); h = childHash(k, m); }
+    int childScore(Cached& k, Move m) const {
         const int f = m.from, t = m.to, lf = len[f] - m.n, lt = len[t];
         int s = k.cardSum - pre[f][len[f]] - w->hidden[hidden[f]] + pre[f][lf], e = k.empties;
         int hid = hidden[f];
@@ -190,12 +191,17 @@ public:
         const Card* mv = card[f] + lf;
         int r, b;
         if (!lt) { --e; s += w->bottom[rankOf(mv[0])]; r = 1; } else s += join(dt, mv[0], run[t][lt - 1], breaks[t][lt - 1], r, b);
-        std::uint64_t ht = hx[t][lt] ^ kZobrist.card[lt][mv[0]];
-        for (int i = 1; i < m.n; ++i) { s += w->same[r++]; ht ^= kZobrist.card[lt + i][mv[i]]; }
+        for (int i = 1; i < m.n; ++i) s += w->same[r++];
         k.top[t] = mv[m.n - 1]; k.base[t] = Card(k.top[t] + r - 1);
-        score = s + w->empty[e] + mobility(k.top, k.base);
-        h = k.hash - k.ch[f] - k.ch[t] + colHash(f, hx[f][lf], hid) + colHash(t, ht, hidden[t]);
+        s += w->empty[e] + mobility(k.top, k.base);
         k.top[f] = ot; k.base[f] = ob; k.top[t] = dt; k.base[t] = db;
+        return s;
+    }
+    std::uint64_t childHash(const Cached& k, Move m) const {
+        const int f = m.from, t = m.to, lf = len[f] - m.n, lt = len[t];
+        std::uint64_t ht = hx[t][lt];
+        for (int i = 0; i < m.n; ++i) ht ^= kZobrist.card[lt + i][card[f][lf + i]];
+        return k.hash - k.ch[f] - k.ch[t] + colHash(f, hx[f][lf], hidden[f] - (lf && lf == hidden[f])) + colHash(t, ht, hidden[t]);
     }
 
     // --- moves ------------------------------------------------------------------------------

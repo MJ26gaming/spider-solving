@@ -230,7 +230,7 @@ static int cmdImport(const Args& a) {  // replay plspider's published wins throu
         }
         g.checkConservation();
         if (err.empty() && g.won() && verifySolution(deckText(d), movesText(line)).ok) { ++ok; games[game] = true; }
-        else if (other++ < a.n("show", 5)) std::cout << "game " << game << " after " << line.size() << " moves: " << (err.empty() ? "not won" : err) << '\n';
+        else if (other++ < a.n("show", 5)) std::cout << "game " << game << " after " << line.size() << " moves: " << (err.empty() ? "not won" : err) << '\n' << (a.n("dump", 0) ? g.position().dump() : "");
     }
     std::cout << "lines=" << lines << " wins=" << wins << " replayed_ok=" << ok << " distinct_games=" << games.size() << " rejected=" << other << '\n';
     return 0;
