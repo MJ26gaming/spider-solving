@@ -58,6 +58,10 @@ Protocol: `protocol_validation.md`; program written before the runs: `tools/vali
 So position quality and coverage are different things, and crowding is what costs coverage. Any choice that spreads the starts does about equally well; the simplest is random.
 This holds for these hard deals, row 3, 200 starts and width 8,000.
 
+### Used on the open deals
+
+Random starts at width 64,000 (`tools/earlysplit`), exploratory: 23,764 starts after rows 1 to 3 won 405875, 288734 and 942307, one winning start each; 70,900 after rows 2 to 4 won 34630, 360116, 90487, 485151, 572506 and 784857, 14 winning starts together. All replayed. About one start in 5,000 wins on these deals.
+
 ## 4. Equal cost against other methods (one thread, 60 s per deal, width 4,000 chosen on other deals)
 
 | | 73 fresh | 42 resistant |
