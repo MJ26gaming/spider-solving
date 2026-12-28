@@ -1,6 +1,6 @@
 // classclose: close ONE class from a set of entry positions and return every position that leaves it.
 //
-//   classclose [--exits FILE] [--check] [--support BUDGET] < entries
+//   classclose [--exits FILE] [--check] [--support BUDGET [--mode entry|exit|both]] < entries
 //
 // Positions are text, one per line, as spider4-strict-v1:  "hidden|faceup/... <stock or -> <suits of removed runs or ->",
 // bottom card first. All entries must be of the same class. No deal is needed.
@@ -82,7 +82,7 @@ template <class F> static void successors(const State &p, F f) {
 
 static u64 supportBudget = 0, tested = 0, condemned = 0, overBudget = 0, eventOpen = 0;
 static double supportSeconds = 0;
-static bool lost(const State &q) {
+static bool lost(const State &q, bool measure = true) {
 #ifdef WITH_SUPPORT
     if (!supportBudget) return false;
     spider::Card col[10][105], stk[50]; const spider::Card *cp[10]; int len[10]; std::uint8_t hidden[10];
@@ -91,25 +91,33 @@ static bool lost(const State &q) {
     const int rows = 5 - q.stage; for (int r = 0; r < rows; r++) for (int i = 0; i < 10; i++) stk[r * 10 + i] = card(stockRow[q.stage + r][i]);
     const auto t0 = std::chrono::steady_clock::now();
     const auto res = spider::supportProof<10, 13>(cp, len, stk, rows, supportBudget, hidden);
+    if (!measure) return res.lost && !res.limit;
     supportSeconds += std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
     tested++; condemned += res.lost; overBudget += res.limit; eventOpen += res.lost && res.event;
-    return res.lost;
+    return res.lost && !res.limit;
 #else
     (void)q; return false;
 #endif
 }
 
-struct Exit { std::unique_ptr<Codec> codec; u8 down[10], removed[4]; ps::Set set; u64 n = 0; };
+struct Exit { std::unique_ptr<Codec> codec; u8 down[10], removed[4]; ps::Set set, retained; u64 n = 0; };
 
 int main(int argc, char **argv) {
+    std::string mode;
     std::string exitsPath; bool check = false;
     for (int i = 1; i < argc; i++) {
         const std::string a = argv[i];
         if (a == "--exits" && i + 1 < argc) exitsPath = argv[++i];
+        else if (a == "--mode" && i + 1 < argc) mode = argv[++i];
         else if (a == "--check") check = true;
         else if (a == "--support" && i + 1 < argc) supportBudget = strtoull(argv[++i], 0, 10);
-        else FATAL(2, "usage: classclose [--exits FILE] [--check] [--support BUDGET] < entries");
+        else FATAL(2, "usage: classclose [--exits FILE] [--check] [--support BUDGET [--mode entry|exit|both]] < entries");
     }
+    if (!mode.empty() && (!supportBudget || (mode != "entry" && mode != "exit" && mode != "both")))
+        FATAL(2, "mode requires positive budget and entry, exit or both");
+    if (mode.empty()) mode = supportBudget ? "both" : "none";
+    const bool filterIn = supportBudget && mode != "exit", filterOut = supportBudget && mode != "entry";
+    const bool saveRetained = filterOut && (check || !exitsPath.empty());
 #ifndef WITH_SUPPORT
     if (supportBudget) FATAL(2, "built without -DWITH_SUPPORT");
 #endif
@@ -135,7 +143,7 @@ int main(int argc, char **argv) {
     const u64 began = ps::nanos();
     ps::Set seen, todo; seen.init(codec.space, &seenPool); todo.init(codec.space, &todoPool);
     u64 pending = 0;
-    for (auto &e : entries) { if (lost(e)) continue; const u64 i = codec.rank(e); if (seen.set(i)) { todo.set(i); pending++; } }
+    for (auto &e : entries) { if (filterIn && lost(e)) continue; const u64 i = codec.rank(e); if (seen.set(i)) { todo.set(i); pending++; } }
     std::map<std::string, Exit> exits; u64 positions = 0, moves = 0, deals = 0, wins = 0, arrivalsOut = 0, winExits = 0;
     std::vector<ps::u64> w(ps::WORDS); static State p;
     while (pending) for (u64 pg = 0; pg < todo.pages; pg++) {
@@ -152,30 +160,38 @@ int main(int argc, char **argv) {
                 arrivalsOut++;
                 if (s.removed[0] + s.removed[1] + s.removed[2] + s.removed[3] == 8) winExits++;
                 Exit &x = exits[classKey(s)];
-                if (!x.codec) { x.codec.reset(new Codec(s)); memcpy(x.down, s.down, 10); memcpy(x.removed, s.removed, 4); x.set.init(x.codec->space, &exitPool); }
+                if (!x.codec) { x.codec.reset(new Codec(s)); memcpy(x.down, s.down, 10); memcpy(x.removed, s.removed, 4); x.set.init(x.codec->space, &exitPool);
+                    if (saveRetained) x.retained.init(x.codec->space, &exitPool); }
                 const u64 j = x.codec->rank(s);
                 // a condemned exit keeps its bit, so that it is tested once
-                if (x.set.set(j) && !lost(s)) x.n++;
+                if (x.set.set(j) && !(filterOut && lost(s))) {
+                    x.n++;
+                    if (saveRetained) x.retained.set(j);
+                }
             });
         }
     }
     u64 distinct = 0; for (auto &e : exits) distinct += e.second.n;
     if (getenv("CC_STATS")) { fprintf(stderr, "closure %.2f s", (ps::nanos() - began) / 1e9); for (ps::Pool *p : {&seenPool, &todoPool, &exitPool}) fprintf(stderr, " | peak %.2f MiB, packs %llu (%.1f us each), unpacks %llu (%.1f us each)", p->peakBytes / 1048576.0, (unsigned long long)p->packs.load(), p->packs ? p->packNanos / 1e3 / p->packs : 0.0, (unsigned long long)p->unpacks.load(), p->unpacks ? p->unpackNanos / 1e3 / p->unpacks : 0.0); fprintf(stderr, "  [reached | waiting | exits]\n"); }
     if (check) {   // the same closure with full positions in a hash set
-        if (supportBudget) FATAL(2, "--check compares unpruned closures only");
         std::unordered_set<std::string> in, out; std::vector<std::string> stack; static State a;
-        for (auto &e : entries) { const std::string r = record(e); if (in.insert(r).second) stack.push_back(r); }
+        for (auto &e : entries) { if (filterIn && lost(e, false)) continue; const std::string r = record(e); if (in.insert(r).second) stack.push_back(r); }
         u64 m = 0, d = 0;
         while (!stack.empty()) {
             const std::string r = stack.back(); stack.pop_back(); unpack((const u8 *)r.data(), a);
             successors(a, [&](const State &s, bool deal) {
                 (deal ? d : m)++; uint16_t b[128]; const std::string t = record(s);
-                if (keyOf(s) == k && breaks(s, b) == nb) { if (in.insert(t).second) stack.push_back(t); } else out.insert(t);
+                if (keyOf(s) == k && breaks(s, b) == nb) { if (in.insert(t).second) stack.push_back(t); } else if (!filterOut || !lost(s, false)) out.insert(t);
             });
         }
+        for (u64 pg = 0; pg < seen.pages; pg++) if (seen.read(pg, w.data()))
+            for (int i = 0; i < ps::WORDS; i++) for (u64 bits = w[i]; bits; bits &= bits - 1) {
+                codec.unrank((pg << ps::PAGEBITS) + (u64)i * 64 + __builtin_ctzll(bits), down, removed, a);
+                if (!in.count(record(a))) FATAL(12, "CHECK FAILED: unexpected reached position");
+            }
         if (in.size() != positions || out.size() != distinct || m != moves || d != deals)
             FATAL(12, "CHECK FAILED: hash set %zu positions %zu exits %llu moves %llu deals; index %llu %llu %llu %llu", in.size(), out.size(), (unsigned long long)m, (unsigned long long)d, (unsigned long long)positions, (unsigned long long)distinct, (unsigned long long)moves, (unsigned long long)deals);
-        for (auto &e : exits) { static State s; for (u64 pg = 0; pg < e.second.set.pages; pg++) if (e.second.set.read(pg, w.data())) for (int i = 0; i < ps::WORDS; i++) for (u64 bits = w[i]; bits; bits &= bits - 1) {
+        for (auto &e : exits) { static State s; for (u64 pg = 0; pg < e.second.set.pages; pg++) if ((saveRetained ? e.second.retained : e.second.set).read(pg, w.data())) for (int i = 0; i < ps::WORDS; i++) for (u64 bits = w[i]; bits; bits &= bits - 1) {
             e.second.codec->unrank((pg << ps::PAGEBITS) + (u64)i * 64 + __builtin_ctzll(bits), e.second.down, e.second.removed, s);
             if (!out.erase(record(s))) FATAL(12, "CHECK FAILED: an exit is not in the hash set's exits");
         } }
@@ -183,9 +199,8 @@ int main(int argc, char **argv) {
         printf("CHECK PASSED: plain hash set gives the same positions, exits, moves and deals\n");
     }
     if (!exitsPath.empty()) {
-        if (supportBudget) FATAL(2, "--exits with --support is not supported: condemned exits are only counted");
         FILE *o = fopen(exitsPath.c_str(), "w"); if (!o) FATAL(5, "cannot write %s", exitsPath.c_str());
-        for (auto &e : exits) { static State s; for (u64 pg = 0; pg < e.second.set.pages; pg++) if (e.second.set.read(pg, w.data())) for (int i = 0; i < ps::WORDS; i++) for (u64 bits = w[i]; bits; bits &= bits - 1) {
+        for (auto &e : exits) { static State s; for (u64 pg = 0; pg < e.second.set.pages; pg++) if ((saveRetained ? e.second.retained : e.second.set).read(pg, w.data())) for (int i = 0; i < ps::WORDS; i++) for (u64 bits = w[i]; bits; bits &= bits - 1) {
             e.second.codec->unrank((pg << ps::PAGEBITS) + (u64)i * 64 + __builtin_ctzll(bits), e.second.down, e.second.removed, s);
             fprintf(o, "%s\n", text(s).c_str());
         } }
@@ -195,5 +210,6 @@ int main(int argc, char **argv) {
            supportBudget ? "PRUNED by the support rule: these counts are not an enumeration" : "UNPRUNED: every legal move of every reached position was followed",
            (unsigned long long)given, (unsigned long long)codec.space, (unsigned long long)positions, (unsigned long long)moves, (unsigned long long)deals, (unsigned long long)wins,
            (unsigned long long)arrivalsOut, (unsigned long long)distinct, exits.size(), (unsigned long long)winExits);
+    if (supportBudget) printf("mode %s\nbudget %llu\n", mode.c_str(), (unsigned long long)supportBudget);
     if (supportBudget) printf("support tests %llu\ncondemned %llu\nof those with a cleared column or completed run not excluded %llu\nover budget %llu\nsupport seconds %.2f\n", (unsigned long long)tested, (unsigned long long)condemned, (unsigned long long)eventOpen, (unsigned long long)overBudget, supportSeconds);
 }
