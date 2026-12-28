@@ -37,3 +37,6 @@ Input: 304 stored lines of the deals open at the time, most of them ending in an
 
 The seven are 301926, 793619, 948832 and then 150631, 230614, 561690, 885494, all from the replication study. In three of them 233 to 416 alternatives win: the deal is not hard from the right place, but every stored line had passed that place. 363814 stays open; none of its 3,950 alternatives wins.
 All wins are exploratory and replayed from the first position (`reports/replication-open/runs/backtrack_*.txt`). The evidence for the lost positions is in `reports/backtracking/`.
+
+**Wider beams.** Up to 200 alternatives per open deal, spread evenly over their list, were tried again with beams of width 64,000: 7,019 starts, 643 s on the GPU. Nine win, in **four more open deals**: 79838 and 323993 of the primary study, 637769 and 820409 of the replication. The first three have a single winning start each, 31, 66 and 32 steps before the decision point; 820409 has six, 0 to 11 steps before it.
+All were replayed from the first position (`runs/backtrack_wide.txt`). 820409 had been near the top of the list for a proof of loss, because its play is narrow until the fourth row. Narrow play is no sign of a loss.

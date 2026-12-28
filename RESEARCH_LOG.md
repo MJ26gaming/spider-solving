@@ -175,3 +175,4 @@ Corrected, the structural rule condemns 266265 at once (`docs/proofs.md`, order 
 - `packages/spark`: complete listings on a 64 GiB budget, rehearsed on x86-64 with controls, stop, restart, damaged checkpoints and second proofs. Not tried here: ARM64, GCC 11.5, real Screen.
 - Prospective check of the mixed-suit penalty: 8,975 against 8,978 of 10,000 (p = 0.94). No simple penalty helps; the solver is unchanged.
 - Validation of start selection (300 fresh hard deals): primary comparison null (277 against 275, p = 0.79); best-rated starts and crowded starts cover fewer deals (258 and 238; both confirmed after correction); mixtures give nothing.
+- Wide backtracking (width 64,000 from 7,019 alternatives): 79838, 323993, 637769, 820409 won. Combined exploratory: 1,999,944 won, 20 lost, 36 open, bound 99.99650%.
