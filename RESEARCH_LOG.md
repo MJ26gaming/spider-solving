@@ -177,3 +177,4 @@ Corrected, the structural rule condemns 266265 at once (`docs/proofs.md`, order 
 - Validation of start selection (300 fresh hard deals): primary comparison null (277 against 275, p = 0.79); best-rated starts and crowded starts cover fewer deals (258 and 238; both confirmed after correction); mixtures give nothing.
 - Wide backtracking (width 64,000 from 7,019 alternatives): 79838, 323993, 637769, 820409 won. Combined exploratory: 1,999,944 won, 20 lost, 36 open, bound 99.99650%.
 - All remaining alternatives at width 64,000 (18,559): 363814, 167936, 885840 won. Combined exploratory: 1,999,947 won, 20 lost, 33 open.
+- Random early starts at width 64,000 (23,764): 405875, 288734, 942307 won. Combined exploratory: 1,999,950 won, 20 lost, 30 open, bound 99.99683%.
