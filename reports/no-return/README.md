@@ -17,6 +17,7 @@ The two sets were chosen by difficulty. They are not random samples of all posit
 | `pairs_*.csv.gz` | positions with irreversible successors of both kinds, winning and proved losing |
 | `intervals.csv` | every stored failed line: last position with a win in hand, first position proved lost |
 | `interval_ends.txt.gz` | decks; `WIN id line position \| moves so far \| winning continuation`; `LOSS id line position \| moves so far` |
+| `closed_lines.txt` | failed lines closed to one move |
 | `defer.tsv` | the 12 completed runs that lose, with and without the automatic removal |
 
 A row is kept only if `certify/winless.c` also proved the position lost. For the hard set 8 of 8,248 rows lack that second proof and are left out: the checker gave no answer in 15 minutes. None was contradicted.
@@ -32,11 +33,20 @@ A row is kept only if `certify/winless.c` also proved the position lost. For the
 | Lines with a win at one end and a proof of loss at the other | 210, of 109 deals |
 | Unknown positions in between: median (middle half) | 37 (27 to 65) |
 | Irreversible moves in between: median | 31 |
-| Closed to a single move | **1**: deal 384704 of the replication, positions 115 and 116 |
+| Closed to a single move | **1**, and 3 more in a second pass (below) |
 
 All 206 different positions at the lost end have a second proof by `certify/winless.c`; every win is replayed. The gap is wide mostly because of its lower end: in 201 of 210 lines the last position known to be winnable lies on a win that was stored before, and beams and listings from later positions moved it in only 9. Every loss end comes from the certificate, none from a closed listing.
-The next narrowest gaps hold 2, 3, 3, 4 and 5 irreversible moves (750054, 301926, 773794, 948832, 94902).
-So for lines that really failed, the decisive move is known in one case. The thousands of single-move examples come from winning lines and the moves *not* played there.
+The 16 narrowest gaps then got up to 20 minutes per deal. Three more closed. All four (`closed_lines.txt`: position, winning continuation, losing move; both ends checked again) come after the last stock row:
+
+| Deal (replication) | Last winnable | First lost | The decisive move |
+|---|---:|---:|---|
+| 384704 | 115 | 116 | Q♥ to A♥ go onto K♥, off a Q♣ they were dealt on: **the move completes a run** |
+| 328722 | 35 | 36 | 7♠ goes onto 8♣, off a 10♥ |
+| 435215, line R3 | 125 | 126 | A♣ goes into the only empty column, off a 9♥ |
+| 435215, line R4 | 129 | 130 | the same move in a sister line |
+
+The narrowest gaps still open hold 2 (750054), 3 (301926, 773794) and 4 (948832) irreversible moves.
+So for lines that really failed, the decisive move is known in four cases from three deals, too few for statistics. The thousands of single-move examples come from winning lines and the moves *not* played there. `intervals.csv` and `interval_ends.txt.gz` hold the first pass.
 
 ## How much of OPEN is only lack of effort?
 
