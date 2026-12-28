@@ -90,8 +90,7 @@ The large classes have never been checked against a hash set; they do not fit.
 
 ## 9. Source, licence, test cases
 
-- **No licence and no commit.** The laptop folder is not a git repository and its owner has not chosen a licence; that is
-  their decision. SHA-256 of the sources identify the version (`SHA256SUMS` in the package).
+- **Source and terms.** The original working directory had no Git history. This distribution uses the repository [licensing policy](../../docs/licensing.md). Identify the version by its Git revision and the package manifest (`SHA256SUMS`).
 - **Test cases** (`testcases/`): small, 1,492,992 configurations, 77,760 entries, 116,640 positions, 315,236 moves;
   large, 678,378,240 configurations, 635,904 entries, 331,577,856 positions, 1,986,861,792 moves (counts from the engine's
   ledger; not re-run by `classclose`).

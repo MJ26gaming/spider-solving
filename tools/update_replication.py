@@ -1,5 +1,6 @@
-"""Exploratory results on the 153 deals the frozen replication left open: replays every stored winning line, lists wins, losses and open deals, writes the table in reports/replication-open/README.md.
+"""Exploratory results on the 153 deals the frozen replication left open: replays every stored winning line, lists wins, losses and open deals, refreshes the README table only in coordinator publication mode.
 python tools/update_replication.py [--check]     --check writes nothing and fails if a file is out of date."""
+import os
 import pathlib
 import re
 import sys
@@ -51,6 +52,7 @@ Proven lost ({len(lost)}): {", ".join(sorted(lost, key=key)) or "none"}.
 Deals of the 153 with a stored line to a first empty column: {count("E1")}; to a completed run: {count("R1")}. Every win passes both."""
 p = here / "README.md"
 s = p.read_text()
-write(p, re.sub(r"<!-- table -->\n.*?<!-- end -->", lambda m: f"<!-- table -->\n{table}\n<!-- end -->", s, flags=re.S))
+if (check and "--evidence-only" not in sys.argv) or os.environ.get("SPIDER_PUBLISH_DOCS") == "1":
+    write(p, re.sub(r"<!-- table -->\n.*?<!-- end -->", lambda m: f"<!-- table -->\n{table}\n<!-- end -->", s, flags=re.S))
 print(f"replication, exploratory: won {FROZEN[0] + len(win):,} lost {FROZEN[1] + len(lost)} open {len(left)}; {len(stale)} files out of date")
 sys.exit(1 if check and stale else 0)

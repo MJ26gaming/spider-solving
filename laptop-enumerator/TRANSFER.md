@@ -1,6 +1,6 @@
 # Spider class engine: transfer package (deal 5740341719)
 
-State on 2026-12-27: the enumeration is running on the laptop and is **incomplete**. This package contains no checkpoint.
+Historical packaging note, before the [ARM64 test](README.md). At the time of packaging, the enumeration is running on the laptop and is **incomplete**. This package contains no checkpoint.
 The paged engine here has passed only small tests, on x86. It has **never run on ARM64 and was never built with GCC 11.5
 or 13**: run `selftest.sh` there first and stop if anything fails.
 

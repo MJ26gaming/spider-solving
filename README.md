@@ -1,9 +1,11 @@
 # How many Spider Solitaire deals can be won?
 
+This branch contains the [independent laptop enumerator](laptop-enumerator/README.md). Its research tables describe the evidence at this branch’s revision. See [the main study](https://github.com/MJ26gaming/spider-solving/blob/main/reports/combined.md) for later results.
+
 A computational study of four-suit Spider with **every card known in advance**: what share of random deals can be won at all, and what makes the others impossible.
 Every win is a move list checked by separate programs. Every claimed impossibility has a proof that other programs can check.
 
-> **Status:** research in progress. The primary study and its replication are finished. Not peer reviewed. Written largely with an AI assistant, see [AI assistance](docs/ai_assistance.md). No licence chosen yet, see [below](#licence).
+> **Status:** research in progress. The primary study and its replication are finished. Not peer reviewed. Written largely with an AI assistant, see [AI assistance](docs/ai_assistance.md). See [licensing](#licence).
 
 ## Results
 
@@ -91,4 +93,4 @@ Tag `freeze-primary-v1` is the exact program of the primary study and the replic
 
 ## Licence
 
-**None yet.** Until the owner chooses one, all rights are reserved. The audit of dependencies and sources is in [docs/third_party.md](docs/third_party.md).
+Software, including the [laptop enumerator](laptop-enumerator/README.md), uses [GPLv3 only](LICENSE). Original writing and figures use [CC BY 4.0](LICENSE-DOCS). Original data use [CC0](LICENSE-DATA). See [licensing and attribution](docs/licensing.md) and [CITATION.cff](CITATION.cff).

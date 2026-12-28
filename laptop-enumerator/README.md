@@ -4,9 +4,9 @@ This is the laptop implementation for natural deal 5740341719. It enumerates rea
 
 ## DGX Spark smoke test
 
-Run from laptop-enumerator on little-endian Linux AArch64. Use a job with a 64 GiB aggregate cap, including children. The intended compiler is GCC 11.5 with its C++17 library. The build skips CPU-specific tuning. ARM64 and GCC 11.5 are deployment targets. Local tests used Debian x86-64 and GCC 14.2.
+Run from laptop-enumerator on little-endian Linux AArch64. Use a job with a 64 GiB aggregate cap, including children. The intended compiler is GCC 11.5 with its C++17 library. The build skips CPU-specific tuning. Local tests used Debian x86-64 and GCC 14.2. The project owner also reported a successful ARM64 build and self-test with GCC 11.5 at revision `7de0930`. The reduced-game test covered 142,433 positions and skipped 16 deals above its size cap.
 
-Requirements are a POSIX shell, GNU core utilities, awk, sed, grep, diff, gzip, Python 3, pthreads, and the headers and libraries for zlib and Zstandard (Debian packages zlib1g-dev and libzstd-dev). The optional pyindex.py cross-check also invokes the zstd command. No library sources or license grant are bundled.
+Requirements are a POSIX shell, GNU core utilities, awk, sed, grep, diff, gzip, Python 3, pthreads, and the headers and libraries for zlib and Zstandard (Debian packages zlib1g-dev and libzstd-dev). The optional pyindex.py cross-check also invokes the zstd command. No library sources are bundled. The [licensing policy](../docs/licensing.md) covers this package. Its code uses [GPLv3 only](../LICENSE).
 
     set -eu
     uname -m

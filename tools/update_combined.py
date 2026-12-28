@@ -1,4 +1,5 @@
-"""Totals of both million-deal samples, from the evidence the two update scripts checked. Writes reports/combined.md. python tools/update_combined.py [--check]"""
+"""Totals of both million-deal samples, from the evidence the two update scripts checked. Only SPIDER_PUBLISH_DOCS=1 writes reports/combined.md. python tools/update_combined.py [--check]"""
+import os
 import pathlib
 import re
 import subprocess
@@ -12,8 +13,12 @@ exec(src[src.index("def bound"):src.index("rows = ")], ns)  # the one-sided boun
 bound, N = ns["bound"], 1000000
 
 
+publish = os.environ.get("SPIDER_PUBLISH_DOCS") == "1"
+check = "--check" in sys.argv
+
+
 def counts(script):
-    out = subprocess.run([sys.executable, root / "tools" / script, "--check"], capture_output=True, text=True, check=True).stdout
+    out = subprocess.run([sys.executable, root / "tools" / script, "--check"] + ([] if publish or check else ["--evidence-only"]), capture_output=True, text=True, check=True).stdout
     return [int(x.replace(",", "")) for x in re.search(r"won ([\d,]+) lost (\d+) open (\d+)", out).groups()]
 
 
@@ -32,7 +37,22 @@ L += ["", "Frozen: program, settings and analysis were fixed before the first de
       f"For reference: a bound of 99.995% for both samples together takes {need:,} wins; there are {C[0]:,}.", ""]
 t, p = "\n".join(L), root / "reports/combined.md"
 old = p.read_text() if p.exists() else ""
-if "--check" not in sys.argv:
+if publish and not check:
     p.write_text(t)
 print(f"combined: won {C[0]:,} lost {C[1]} open {C[2]} bound {show(bound(C[0], 2 * N))}, reference {need:,}" + ("; out of date" if "--check" in sys.argv and old != t else ""))
-sys.exit("--check" in sys.argv and old != t)
+if check:
+    # Check the public narrative without rewriting it during an evidence run.
+    status = (root / "STATUS.md").read_text()
+    readme = (root / "README.md").read_text()
+    summary = (root / "docs/summary.md").read_text()
+    questions = (root / "docs/open_questions.md").read_text()
+    def require(page, expected, name):
+        if expected not in page:
+            sys.exit(f"{name} needs coordinator review. Expected {expected!r}")
+    for cohort, row in (("research", P), ("replication", Q)):
+        line = next((s for s in status.splitlines() if s.startswith(f"| `{cohort}` | with exploratory work")), "")
+        require(line, f"| {row[0]:,} | {row[1]} | {row[2]} |", "STATUS.md")
+    require(summary, f"{C[0]:,} won, {C[1]} lost, {C[2]} undecided", "docs/summary.md")
+    require(questions, f"Can the {P[2]} open deals", "docs/open_questions.md")
+    require(readme, f"{P[0]:,} won, {P[1]} proven unwinnable, {P[2]} unknown", "README.md")
+sys.exit(check and old != t)

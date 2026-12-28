@@ -21,11 +21,15 @@ Minutes unless noted. Times are from a Ryzen 7 7700 and an RX 9070 XT.
 
 ## The studies
 
-The frozen program is branch `main`. Its runner refuses to touch the two study datasets unless source, settings and size match the freeze.
+The frozen program is tag `freeze-primary-v1`. Its runner refuses to touch the two study datasets unless source, settings and size match the freeze.
 
     PYTHONPATH=python python3 -m spiderlab --db data/replication.db gpu replication-main --states 1000000      # resume, or start as in STATUS.md; about 2.7 h
     PYTHONPATH=python python3 -m spiderlab --db data/replication.db verify --dataset replication               # replays every win
     PYTHONPATH=python python3 -m spiderlab.replicate PRIMARY.db research-main losses1.txt REPLICATION.db replication-main losses2.txt OUT.md
+
+## Evidence and publication
+
+Run `tools/recount.sh` in a disposable development checkout to rebuild evidence files. Routine runs leave Markdown unchanged. The principal coordinator reviews the evidence and refreshes generated tables with `SPIDER_PUBLISH_DOCS=1 tools/recount.sh` in an isolated checkout, then updates the narrative and runs `python3 tools/update_combined.py --check`. Keep the frozen studies unchanged. See [documentation ownership](../AGENTS.md).
 
 ## The screens
 
