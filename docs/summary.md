@@ -1,81 +1,94 @@
-# Research summary
+# Four-suit Spider with perfect information: research summary
 
-Four-suit Spider with every card known in advance, ruleset `spider4-strict-v1`. State of 2026-12-27.
-Not peer reviewed. The proofs were written by an AI assistant and tested by programs; no mathematician has reviewed them and none is formally verified.
+For a reader in mathematics or theoretical computer science. State of 2026-12-27.
 
-## 1. Verified statistical bounds
+**Not peer reviewed.** Programs, texts and proofs were written by an AI assistant under the direction of the project's owner; a reviewer's comments led to several results and corrections (`ai_assistance.md`). No proof has been checked by a mathematician or a proof assistant. We claim no novelty; related work is in `literature.md` and `blocking_theory.md`, section 9.
 
-| Sample | Deals | Won | Proven lost | Unknown | One-sided 95% lower bound, winnable |
-|---|---:|---:|---:|---:|---:|
-| Primary, **frozen** | 1,000,000 | 999,831 | 3 | 166 | **99.9808%** |
-| Replication, **frozen** | 1,000,000 | 999,844 | 3 | 153 | **99.9822%** |
-| Primary, with exploratory work | 1,000,000 | 999,972 | 11 | 17 | 99.9961% |
-| Replication, with exploratory work | 1,000,000 | 999,958 | 7 | 35 | 99.9945% |
-| Both, with exploratory work | 2,000,000 | 1,999,930 | 18 | 52 | 99.9957% |
+## 1. Question
 
-Counts of the exploratory rows change as work goes on; `reports/combined.md` is generated from the stored evidence and is authoritative.
+Two decks of 104 cards, ten columns, five stock rows; all cards are known to the player from the start. Ruleset `spider4-strict-v1` (`rules_and_format.md`): no stock row may be dealt while a column is empty, and completed runs are removed at once. **What share of random deals can be won?**
 
-- Every win is a stored move list, replayed by programs that share no code with the search.
-- The frozen rows measure a fixed program. The others classify the same fixed samples further with any method that worked. The bounds stay valid, because the deals were drawn beforehand and unknown deals count as not won. They say nothing about the frozen solver.
-- The five rows are not five independent results.
-- For the two samples together, 99.995% would need 1,999,917 wins. This is reached, with exploratory work.
+## 2. What is established
 
-**From below, by proof.** A random deal cannot be won with probability at least 1.0365 per million: an exact count of two simple families of lost deals (`docs/blocking_theory.md`, theorem 11). No sample is involved.
-
-**From below, by sample.** On a separate billion deals the order rule proves 3,338 lost from the first position alone: 3.34 per million (95% interval 3.23 to 3.45). So the share of deals that cannot be won is at least about 3 per million.
-**From above**, the primary sample allows at most about 39 per million. Where the truth lies between is unknown. The number of unknown deals is not an estimate of it.
-
-## 2. Algorithms
-
-| Contribution | Measured effect | Limits |
+| | Statement | Kind of evidence |
 |---|---|---|
-| Beam search on the GPU, widths up to a million | carried both million-deal studies | misses deals that need a temporary step back |
-| Search from milestone lines (first empty column, first run) with GPU beams | most of the exploratory wins | needs a line to start from |
-| Archive search, positions kept in cells | 68 of 73 fresh hard deals in 60 s on one thread; the beam 39 | 3 of the 42 hardest solved primary deals |
-| Quality-diversity search (`reports/quality-diversity/`) | 67 of 73 of the same fresh deals; **13 of those 42** | equal to the archive search on ordinary hard deals. The advantage on the hardest ones comes from one seed and from a set the archive search had already failed on |
-| Dropping positions that are provably dead | shows that the ends of most stored lines of open deals are lost | little effect inside the quality-diversity search |
+| Upper side | At most about 0.019% of random deals cannot be won (primary study, frozen: 999,831 of 1,000,000 won; one-sided 95% lower bound 99.9808%) | statistical, protocol fixed beforehand |
+| Repeated | 999,844 of another 1,000,000; bound 99.9822% | statistical, protocol fixed beforehand |
+| Sharper | Both samples with later work of any kind: **1,999,936 won, 18 lost, 46 undecided; bound 99.9960%** | statistical, exploratory, see below |
+| Lower side | **At least 1.0365 × 10⁻⁶ of all deals cannot be won** | theorem with exact computation, no sample |
+| Lower side | about 3.3 per million are lost already by one simple argument (3,338 of a billion; 95% interval 3.23 to 3.45) | statistical, each case proved |
 
-**Quality-diversity search on the open deals:** seed 1 won 10 of 82 deals with 300 s each. Seed 2 won 8 of 72, some of them also won by other methods in the meantime.
-
-**Negative results.**
-- Deal 363814: valuing empty columns more did not change the outcome of any of 189 starts, valuing runs less made it worse. The position when the fourth stock row is dealt decides (`reports/open72/README.md`).
-- The stronger finishing theorem hardly helps a real search (`docs/descending_theorem.md`).
-- On 40 design deals the parts of the quality-diversity search could not be told apart reliably.
+- *Why the sharper bound is valid.* The deals were drawn before any search. A win is a move list replayed by independent programs, a loss is a proof, and every undecided deal counts as not won. The interval depends only on the number of wins, not on how they were found. It says nothing about the frozen program, whose rate is in the first row.
+- *What is not known.* The true share of lost deals lies between about 1 and 40 per million, with a strong sign from the billion-deal screen that it is above 3. The 46 undecided deals are not estimates of anything. Many deals that once looked hopeless were won later.
+- Current counts: `reports/combined.md`, generated from the stored evidence.
 
 ## 3. Mathematics
 
-| Result | Statement | Support |
+Full text with proofs: **`blocking_theory.md`**. Other proofs: `proofs.md`, `descending_theorem.md`, `exact_search.md`.
+
+**Blocking certificates.** Give every card a stage before which it is claimed not to move. Three local conditions on the cards that are locked at each stage imply that no column can ever be emptied and no run completed. Results, for generalized Spider with R ranks, M cards per rank (m per suit), C columns, L layout cards:
+
+1. *Soundness* (theorem 1).
+2. *Rank sets* (theorem 2). The set of ranks in which the columns end contains no two neighbours. If L ≥ 2C - 1 and C ≥ 2m, every such set S with ⌈C/M⌉ ≤ |S| ≤ C occurs. In standard Spider these are 596 of 609 sets.
+3. *Six non-king ranks can be necessary*, and more are impossible (theorem 3).
+4. *Order structure* (theorems 4, 5). The certificates of a deal form a join-semilattice under the maximum, card by card. A simple unlocking algorithm finds the greatest one or shows that there is none.
+5. *Equivalence* (theorem 6) with the order rule, the fast test used on the billion deals.
+6. *Exact probabilities* (theorems 8 to 11) for locks with at most one temporary rank. This gives the bound 1.0365 × 10⁻⁶.
+
+**Winning from simple positions.** With an empty stock and one empty column, any position whose columns all descend strictly in rank can be won, whatever the suits (descending theorem), with extensions to some inversions.
+
+**Exact search.** Lost deals beyond the reach of certificates were settled by listing all play. Positions are compared in full, never by hash value alone, and only positions condemned by a proved certificate are dropped. Example: deal 990676 can empty a column and is still lost (87,427 positions). The losses of this kind were confirmed by a second program in C, written from the rules.
+
+| Statement | Written proof | Computation needed |
 |---|---|---|
-| Structural certificate | bounds the cards that can move before the first empty column or completed run; if neither can happen, the deal is lost | written proof; three programs |
-| **Order rule** | face-down cards leave a column one at a time, which sharpens the certificate | written proof; two programs; no won deal condemned among 2,000,000, no error on 25.3 million positions of small games |
-| **Blocking certificates** (`docs/blocking_theory.md`) | a short reason for a loss that a person can check; equivalent to the order rule; closed under maximum; exactly 596 rank sets are possible | written proofs, one definition corrected on 2026-12-27; all play listed in small games |
-| Support certificate | a relaxed game that counts cards by rank and proves positions lost, also after empty columns | written proof; compared with the truth on 92.6 million positions |
-| **Listing through events** | all legal play, dropping only positions condemned by a certificate; full keys, no hashing | two programs, in C++ and C |
-| **Descending theorem** | stock used up, one empty column, every column strictly descending in rank: the game can be won. Gaps, mixed suits and face-down cards allowed | written proof, corrected after a review (Lemma R); 2.4 million positions played out |
-| Corollaries 1 and 2 | the same with some inversions, if there are more empty columns | written proof; 5.4 million positions |
+| Certificates: soundness, rank sets, order structure, equivalence | yes | no |
+| Six ranks necessary | yes | one deal, checkable by hand |
+| Exact probabilities | yes | integer arithmetic, one overlap term in floating point |
+| Descending theorem | yes | no |
+| Individual lost deals by listing | - | yes, two programs |
 
-Deals settled by these methods in this phase:
+## 4. Algorithms and what they achieved
 
-- **266265**: lost, by the order rule on its first position. No 3 is ever uncovered, so no 2 ever moves. This is the deal that had no line to an empty column; it cannot have one.
-- **300092**: lost, by listing all play. No column can be emptied and no run completed.
-- **990676**: lost, although a column can be emptied. 87,427 positions.
+The bulk was won by beam search on a GPU. The interest is in the last 0.03%: 319 deals left open by the two frozen studies, 46 today.
 
-Proofs about a *position* on a line do not prove the *deal* lost. 363814 is lost from move 25 of its first-column line and from move 68 of its two-run line, but the deal is open.
+| Method, one thread, 60 s per deal | 73 fresh hard deals | 42 deals that beams had missed at every width |
+|---|---:|---:|
+| beam of growing width | 39 | 0 |
+| archive of position types | 68 | 3 |
+| quality-diversity | 67 | 13 |
+| beams from random early positions | 59 | 13 |
+| at least one | 71 | 21 |
 
-## 4. Errors found and corrected
+- The second column favours methods that were not used to define it.
+- The methods complement each other. No single one dominates.
 
-- A search started after a completed run could not report a win. No loss proof was affected. Now guarded by a count of every card (`reports/completed-run-bug/`).
-- The written proof of the finishing theorem ignored runs that complete early. A reviewer found it; the statement stands.
-- The archive program could crash after that repair. Its published wins stand.
-- The certificates treated face-down cards too generously. That was safe, only weaker; correcting it gave the order rule.
-- The first definition of blocking certificates was unsound. Found while proving the equivalence with the order rule; no loss rested on it (`docs/blocking_sets.md`).
+**Where does search fail?** (`reports/early-starts/`, exploratory)
 
-## 5. Open problems
+- *Early.* Along known winning lines, a beam of width 8,000 succeeds from 10% of the positions after 1 to 10 moves and from 72% after 51 to 60.
+- *The evaluation is weak there.* Among positions of one deal after the third stock row, a winning start is rated above a losing one with probability only 0.55.
+- *Choosing the best-rated starts reduces coverage.* 200 best-rated starts win 76 of 115 deals, 200 random ones 86, although each best-rated start wins more often (17.6% against 13.4%). The best-rated positions crowd together and share their fate. No mixture of the two did better than random starts alone.
+- *Status.* A validation on fresh deals with a protocol fixed beforehand is running (`protocol_validation.md`).
 
-1. 17 primary and 35 replication deals are undecided. Failed searches are no evidence that they are lost.
-2. The true share of deals that cannot be won, between about 3 and 39 per million.
-3. A natural deal that can empty two columns or complete a run and still cannot be won. Only constructed ones are known.
-4. Whether three empty columns without stock are always enough. The theorems cover special cases only.
-5. A certificate that uses suits, not only ranks, once columns can be emptied. The remaining deals seem to need it, or far larger listings.
-6. Review of the proofs by a mathematician, and a formal proof of the certificates in a proof assistant.
-7. A confirmation of the quality-diversity result on new very hard deals with several seeds.
+## 5. Errors found on the way
+
+Listed because they show which checks worked.
+
+- **The first theorem on blocking certificates was false as stated**, by an imprecise definition. It surfaced while proving the equivalence with the order rule. No loss rested on it (`blocking_sets.md`).
+- A search started after a completed run could not report a win. A reviewer's replay of a stored line showed it; an invariant on the number of cards now guards it (`reports/completed-run-bug/`).
+- The first proof of the descending theorem ignored runs that complete early. Found by a reviewer; the statement stands.
+- Tests on won deals alone did not detect the first error, because certificates hardly ever apply there. Altered losses do.
+
+## 6. Open problems
+
+1. *Close the gap* between 1 and 40 per million by proof, or at least give a non-trivial upper bound for the probability of a blocking certificate.
+2. *Certificates after the first empty column.* The present ones exclude any event. A natural notion of certificate for play with empty columns would settle more deals.
+3. *Realization* of rank sets for L < 2C - 1, where obstructions exist.
+4. *Exact counts* with two temporary ranks or with covered cards from the stock.
+5. *Are three empty columns with an empty stock always enough?* No counterexample is known, and no proof.
+6. *Complexity.* Generalized Spider is NP-complete (Stern 2011). What about deciding whether an event is possible at all?
+7. *The 46 undecided deals* (15 primary, 31 replication).
+8. *Search.* A choice of early positions that is better than random at equal cost.
+
+## 7. Checking the work
+
+`reproduce.md` has the commands. A quick start: `tests/test_gblocking.py` (theory, seconds), `tests/test_blocking.py` (losses), `tools/recount.sh` (all counts from the stored lines). The frozen studies are under `reports/research-main/` and `reports/replication-main/` and have not been changed since they were finished.

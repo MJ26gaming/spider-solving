@@ -152,3 +152,7 @@ Corrected, the structural rule condemns 266265 at once (`docs/proofs.md`, order 
 **Early starts at equal cost** (60 s on one thread, width 4,000 chosen on other deals): 59 of 73 fresh hard deals and 13 of the 42 hardest solved primary deals; archive 68 and 3, quality-diversity 67 and 13, beam 39 and 0. Six of the 42 were won by early starts only.
 
 **Exploratory wins:** 794345 (quality-diversity, second seed); 301926, 793619, 948832 (backtracking alternatives).
+
+**Choosing the starts of beams** (`reports/early-starts/`): among 115 hard deals 200 best-rated starts win 76, random ones 86, worst-rated 62. No mixture beats random starts alone, against my own first guess. The best-rated positions crowd together; their beams still visit different positions, but share their fate. Rows 2 and 3 are the best places to start; one beam of width a million wins as many ordinary hard deals at the same cost. A validation on fresh deals with a published protocol is running.
+
+**Five more open deals won** by early starts (2894, 305276, 830926; 704658, 996642): 46 of 2,000,000 deals are left. Six of the eight rounds of early starts won nothing: this method, too, is running dry.
