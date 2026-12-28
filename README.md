@@ -1,5 +1,7 @@
 # How many Spider Solitaire deals can be won?
 
+This experimental branch combines the desktop support rule with the laptop bitmap engine. See [hybrid builds, validation and limitations](laptop-enumerator/HYBRID.md).
+
 This branch contains the [independent laptop enumerator](laptop-enumerator/README.md). Its research tables describe the evidence at this branch’s revision. See [the main study](https://github.com/MJ26gaming/spider-solving/blob/main/reports/combined.md) for later results.
 
 A computational study of four-suit Spider with **every card known in advance**: what share of random deals can be won at all, and what makes the others impossible.

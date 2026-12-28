@@ -1,6 +1,6 @@
 # Independent Spider class enumerator
 
-This is the laptop implementation for natural deal 5740341719. It enumerates reachable positions without desktop pruning. The snapshot contains source and tests only. A successful test gives no verdict on that deal. The large run was incomplete at packaging.
+This is the laptop implementation for natural deal 5740341719. The default build enumerates reachable positions without desktop pruning. The [experimental hybrid](HYBRID.md) enables support pruning in a separate build. The snapshot contains source and tests only. A successful test gives no verdict on that deal. The large run was incomplete at packaging.
 
 ## DGX Spark smoke test
 
