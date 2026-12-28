@@ -15,10 +15,39 @@ The two sets were chosen by difficulty. They are not random samples of all posit
 | `lines_*.txt` | `id deck winning-line`; ids: p primary, r replication, e ordinary |
 | `mistakes_*.csv.gz` | one row per proved mistake: position = first `at` moves of the line; the losing move; the move of the line; proof; features |
 | `pairs_*.csv.gz` | positions with irreversible successors of both kinds, winning and proved losing |
+| `intervals.csv` | every stored failed line: last position with a win in hand, first position proved lost |
+| `interval_ends.txt.gz` | decks; `WIN id line position \| moves so far \| winning continuation`; `LOSS id line position \| moves so far` |
 | `defer.tsv` | the 12 completed runs that lose, with and without the automatic removal |
 
-A row is kept only if `certify/winless.c` also proved the position lost. For the hard set 16 of 8,248 rows still lack that second proof and are left out (none was contradicted; the checker ran out of time).
+A row is kept only if `certify/winless.c` also proved the position lost. For the hard set 8 of 8,248 rows lack that second proof and are left out: the checker gave no answer in 15 minutes. None was contradicted.
 
+
+## Where the stored failed lines turned
+
+886 stored lines of 176 deals that were won later (`tools/turning`, at most 150 s per deal). Position 0 is the deal.
+
+| | |
+|---|---:|
+| Lines without any position proved lost | 676 |
+| Lines with a win at one end and a proof of loss at the other | 210, of 109 deals |
+| Unknown positions in between: median (middle half) | 37 (27 to 65) |
+| Irreversible moves in between: median | 31 |
+| Closed to a single move | **1**: deal 384704 of the replication, positions 115 and 116 |
+
+All 206 different positions at the lost end have a second proof by `certify/winless.c`; every win is replayed. The gap is wide mostly because of its lower end: in 201 of 210 lines the last position known to be winnable lies on a win that was stored before, and beams and listings from later positions moved it in only 9. Every loss end comes from the certificate, none from a closed listing.
+The next narrowest gaps hold 2, 3, 3, 4 and 5 irreversible moves (750054, 301926, 773794, 948832, 94902).
+So for lines that really failed, the decisive move is known in one case. The thousands of single-move examples come from winning lines and the moves *not* played there.
+
+## How much of OPEN is only lack of effort?
+
+A sample was tested again with 100 times the listing (3,000 positions) and a beam of width 2,000: every 41st position of 88 hard lines, every 101st of 98 ordinary ones.
+
+| Moves OPEN in the first pass | Now known to win | Now proved losing | Still open |
+|---|---:|---:|---:|
+| Hard deals, 809 | 259 | 6 | 544 |
+| Ordinary deals, 931 | 915 | 0 | 16 |
+
+No earlier verdict was contradicted. In the ordinary sample no irreversible move at all is proved losing (0 of 1,209) and 16 are open, so at least 98.7% of the sampled moves keep the win. On ordinary deals OPEN mostly meant too little effort. On hard deals the question stays open for 40% of the sampled irreversible moves, most of them before row 1, where neither side has a tool: too early for the certificate, too hard for the beam.
 
 ## Hard deals (won only after many attempts)
 

@@ -167,5 +167,9 @@ Corrected, the structural rule condemns 266265 at once (`docs/proofs.md`, order 
 - 251408 fell in 53 s once positions were tested one stock row earlier with 20,000 instead of 1,000 abstract states per test. A sweep of all open deals with that setting is running.
 - Five deals had no backtracking alternatives because lines were stored only at a first emptied column or completed run, and no CPU search recorded either on them. `tools/deeplines` stores the deepest lines anyway.
 - Moves that can be undone never decide a deal; undoable moves give the strongly connected components exactly (`docs/no_return.md`).
-- 8,232 + 616 decisive mistakes with two independent proofs of loss (`reports/no-return/`). One failed line of an open-then-won deal closed to a single move (384704, positions 115 and 116); the other intervals stay wide.
+- 8,240 + 616 decisive mistakes with two independent proofs of loss (`reports/no-return/`). One failed line of an open-then-won deal closed to a single move (384704, positions 115 and 116); the other intervals stay wide.
 - **Correction of a preliminary figure:** the odds ratio for filling an empty column was first computed from repeated rows (about 200). Counted once per segment with equal weight per deal it is 5.1 (3.9 to 6.5). The completed runs that lose come from seven deals, not eight.
+- Failed lines of deals won later: 210 of 886 have a win at one end and a proof of loss at the other, median 37 unknown positions between them; one closed to a single move.
+- Exits of a component: one per arrangement for a stock row, few classes for all other moves (theorems 5 to 7). Whether an exit can happen still needs the inside of the component.
+- Move penalties in the beam (width 250, 3,000 development deals, 2,700 solved without): from 2,463 (strong penalty for filling a column) to 2,714 (mixed suits, 103 against 89, not significant). One prospective check is running.
+- `packages/spark`: complete listings on a 64 GiB budget, rehearsed on x86-64 with controls, stop, restart, damaged checkpoints and second proofs. Not tried here: ARM64, GCC 11.5, real Screen.

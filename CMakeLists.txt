@@ -70,7 +70,7 @@ endif()
 add_executable(audit_rules EXCLUDE_FROM_ALL audit/audit.cpp)
 target_link_libraries(audit_rules spidercore Threads::Threads)
 
-foreach(t archive archivew archive3 archive4 beamfin brute closemany closure component enumerate explain finish_test firstempty h5cost lastrow late miles scan2 small support_try supportbig supportpos firstevent eventmap ordertest lineloss qd backtrack trysurv earlysplit earlycpu startinfo turning mistakes deeplines defer components pairscore)
+foreach(t archive archivew archive3 archive4 beamfin brute closemany closure component enumerate explain finish_test firstempty h5cost lastrow late miles scan2 small support_try supportbig supportpos firstevent eventmap ordertest lineloss qd backtrack trysurv earlysplit earlycpu startinfo turning mistakes deeplines defer components pairscore classes)
   add_executable(${t} tools/${t}.cpp)
   target_link_libraries(${t} spidercore spiderverify Threads::Threads)
 endforeach()

@@ -54,6 +54,42 @@ Consequences:
 
 With two undoable moves there are always two that keep the win. That is a complete description in terms of the exits, not a quick test: deciding which exits are winnable is the original problem.
 
+## Exits of a component, and classes
+
+*Question:* can all irreversible exits of a component be found without visiting each of its positions?
+
+**Frozen and movable.** In each column take the highest card that lies on a face-down card or on a dealt contact, the *anchor*. The anchor and everything under it are *frozen*; a column with neither has no frozen card. All other cards are *movable*: each lies on a card of the next rank or on a floor. The *class* of a position is the set of all arrangements with the same frozen cards, column by column, and the same movable cards, without a finished run on the table.
+
+**Theorem 5.** An undoable move never moves a frozen card. So every component lies inside one class.
+*Proof.* A movable run is in one suit with ranks in order, so it contains no dealt contact and no face-down card. If it holds a frozen card, the lowest card it holds is therefore the anchor. Lifting it turns a card or opens a dealt contact, and both are irreversible (theorem 4). After an undoable move the anchors are the same, since it creates and removes neither face-down cards nor dealt contacts. ∎
+
+The converse fails: a class can hold several components.
+
+**Theorem 6 (stock rows: no).** If a row is left, a component with N positions without an empty column has exactly N different exits by stock row. Whoever needs these exits as positions must produce N of them.
+*Proof.* If the row finishes no run, take it off again: the old position is back. In general let two different positions P and Q of the component give the same result. Both start with the same cards and the same face-down cards, and the result has the same cards left, so both lose the same suits. If each suit leaves from the same column in both, put the run (without its ace, which came with the row) back on that column and take off the rest of the row: P = Q. Otherwise some suit u leaves from column k in P and from another column j in Q. Then the row brings an ace of u to k and to j, which are both aces of u. In P no run leaves from j with that ace, so the result has that ace on top of column j. In Q the result has at j what lay under the finished run, so an ace of u was there before the row. That would be a third ace of u. ∎
+
+**Theorem 7 (other exits: few classes).** The exits by a move other than a stock row fall into a bounded number of classes, however large the component: a move that lifts the anchor of column c and finishes no run always leads to the same class, whatever the rest of the arrangement. That is at most 10 classes. A move that finishes a run leads to a class fixed by the suit, by the lifted anchor if any, and by which king of that suit is used.
+*Proof.* The frozen cards of the other columns are untouched. Column c loses its anchor, and its new anchor follows from the cards below, which are frozen and the same throughout. The movable cards gain the lifted anchor. A finished run takes 13 known cards; whether its king was movable or the anchor of a certain column fixes what stays frozen. ∎
+
+So the list of *candidate* classes can be read off a single position. Two things still need work inside the component:
+
+1. **Can the exit happen?** The anchor of column c can leave if some position of the component has only cards of the anchor's suit above it, and at the same time an open card of the next rank elsewhere or an empty column. That is a reachability question about the component. No shortcut is proved here.
+2. **Which component of the target class is entered?** One entry for each is enough (theorem 4a).
+
+**Measured** (`tools/classes`, arrangements listed completely where a class has at most 20,000; positions on 64 winning lines):
+
+| Rows dealt | Positions listed | Classes with a single component | Most exits of one component | Most exit classes | Most exit components |
+|---|---:|---:|---:|---:|---:|
+| 3 | 17 of 17 | 7 | 720 | 7 | 26 |
+| 4 | 33 of 92 | 10 | 12,816 | 8 | 230 |
+| 5 | 24 of 315 | 10 | 6,816 | 9 | 13 |
+
+A second run with a limit of 200,000 arrangements (24 hard lines) met components with up to 47,520 exits after the last row, in at most 9 classes and, where counted (6 of 12), at most 8 components. (Stock rows not counted.) No exit left the predicted classes. The large classes are missing from the table, so it says nothing about them.
+
+What this means for a search after the last row: thousands of exits can be replaced by a dozen entries. The inside of the component still has to be explored, but it can be done with one bit per arrangement and nothing needs to be kept afterwards except the entries. Before the last row theorem 6 stands in the way, unless a rule condemns most rows at once.
+
+**The laptop's index.** By its description (frozen and movable cards, suit orders times layouts) its class looks like the class defined here: movable cards are placed rank by rank, which separates the *shape* (which rank goes where) from the *suits* within each rank. In its example 329 million of 678 million places were reached. Either the class has several components or some places are not legal arrangements. This is a guess until the laptop's definition is known (`laptop_questions.md`).
+
 ## Lost, unproved and hard to prove
 
 Three statements that must not be mixed up:
