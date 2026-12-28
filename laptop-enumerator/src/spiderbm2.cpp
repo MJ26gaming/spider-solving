@@ -21,6 +21,37 @@
 #include <zlib.h>
 #include <zstd.h>
 
+#ifdef INDEXED_SUPPORT
+#ifdef TEST
+#error "Sampled and support builds must stay separate"
+#endif
+#include "spider/support.hpp"
+static std::string identity;
+static std::atomic<u64> tested{0}, rejected{0}, limited{0};
+static bool pruneExit(const State &q) {
+    spider::Card col[10][104], stock[50];
+    const spider::Card *ptr[10];
+    int length[10];
+    auto card = [](int c) { return spider::makeCard(suitOf(c), rankOf(c) + 1); };
+    for (int i = 0; i < 10; ++i) {
+        ptr[i] = col[i];
+        length[i] = q.n[i];
+        for (int j = 0; j < length[i]; ++j) col[i][j] = card(q.c[i][j]);
+    }
+    const int rows = 5 - q.stage;
+    for (int r = 0; r < rows; ++r)
+        for (int i = 0; i < 10; ++i) stock[10*r+i] = card(stockRow[q.stage+r][i]);
+    auto proof = spider::supportProof<10,13>(ptr,length,stock,rows,INDEXED_SUPPORT,q.down);
+    ++tested;
+    if (proof.limit) { ++limited; return false; }
+    if (proof.lost) ++rejected;
+    return proof.lost;
+}
+static const char *ledgerName = "/indexed-support.ledger";
+#else
+static const char *ledgerName = "/ledger";
+#endif
+
 using ps::PAGEBITS; using ps::WORDS; static const int PAGEBYTES = ps::BYTES;
 static const u64 MIN_FREE = 5ULL << 30, FREE_MARGIN = 512ULL << 20;
 static std::string dirPath;
@@ -136,7 +167,7 @@ struct Ledger {
 static std::string hexKey(const std::string &s) { static const char *d = "0123456789abcdef"; std::string o; for (unsigned char c : s) { o += d[c >> 4]; o += d[c & 15]; } return o; }
 static std::string sealed(const std::string &line) { char b[16]; snprintf(b, sizeof b, " %08lx\n", crc32(0, (const Bytef *)line.data(), line.size())); return line + b; }
 static void commit(const std::string &block) {
-    FILE *f = fopen((dirPath + "/ledger").c_str(), "ab");
+    FILE *f = fopen((dirPath + ledgerName).c_str(), "ab");
     if (!f) FATAL(5, "cannot open ledger");
     const size_t half = block.size() / 2;
     if (fwrite(block.data(), 1, half, f) != half || fflush(f)) FATAL(5, "ledger write");
@@ -145,7 +176,10 @@ static void commit(const std::string &block) {
 }
 // replay the ledger, cut off anything after the last complete commit, and remove files that no commit refers to
 static Ledger recover() {
-    Ledger L; const std::string path = dirPath + "/ledger", s = readFile(path);
+    Ledger L; const std::string path = dirPath + ledgerName, s = readFile(path);
+#ifdef INDEXED_SUPPORT
+    if (s.find(sealed(identity)) != 0) FATAL(9, "wrong deck or support version");
+#endif
     size_t at = 0, good = 0; std::vector<std::string> block;
     while (at < s.size()) {
         const size_t nl = s.find('\n', at); if (nl == std::string::npos) break;
@@ -156,6 +190,9 @@ static Ledger recover() {
         if (block.back()[0] != 'C') continue;
         for (const std::string &l : block) {
             char name[64], key[512]; int rank; unsigned long long a, b, c, d, e, g, h; unsigned crc;
+#ifdef INDEXED_SUPPORT
+            if (l == identity) continue;
+#endif
             if (l[0] == 'B') { if (sscanf(l.c_str(), "B %llu %llu %llu %llu %llu", &a, &b, &c, &d, &e) != 5) FATAL(9, "bad ledger"); L.base = {a, b, c, d, e}; }
             else if (l[0] == 'P') { if (sscanf(l.c_str(), "P %63s %d %llu %llu %x", name, &rank, &a, &b, &crc) != 5) FATAL(9, "bad ledger"); if (!L.waiting.emplace(name, SegmentInfo{name, rank, a, b, crc}).second) FATAL(9, "segment listed twice"); }
             else if (l[0] == 'K') { if (sscanf(l.c_str(), "K %d %511s %llu %llu %llu %llu %llu %llu %llu", &rank, key, &a, &b, &c, &d, &e, &g, &h) != 9) FATAL(9, "bad ledger"); if (!L.doneKeys.insert(std::to_string(rank) + " " + key).second) FATAL(9, "class committed twice"); L.total.add({c, d, e, h, g}); }
@@ -180,6 +217,9 @@ static Ledger recover() {
 }
 
 // ------------------------------------------------------------------------------------------------------------ expansion
+#ifdef CHECK_REFERENCE
+static void observe(const State &);
+#endif
 static void expand(Class &c, const State &p, Tally &st) {
     uint16_t pbr[128]; const int pnb = breaks(p, pbr);
     bool empty = false; for (int i = 0; i < 10; i++) if (!p.n[i]) empty = true;
@@ -191,6 +231,9 @@ static void expand(Class &c, const State &p, Tally &st) {
         for (int i = 0; i < 10; i++) memcpy(q.c[i], p.c[i], p.n[i]);
     };
     auto emit = [&]() {
+#ifdef CHECK_REFERENCE
+        observe(q); return;
+#endif
         uint16_t br[128]; const int nb = breaks(q, br);
         if (keyOf(q) == c.key && nb == pnb) {
             const u64 i = c.codec->rank(q);   // rank() stops the run if q is outside the class
@@ -198,6 +241,9 @@ static void expand(Class &c, const State &p, Tally &st) {
             return;
         }
         if (rankNumber(q, nb) <= c.rank) FATAL(8, "INTERNAL: successor not after parent");
+#ifdef INDEXED_SUPPORT
+        if (pruneExit(q)) return;
+#endif
         Class *d = destClass(q);
         d->seen.set(d->codec->rank(q));
     };
@@ -287,7 +333,10 @@ static void readDeck(const char *deck) {
 static void newDir(const Tally &base) {
     if (mkdir(dirPath.c_str(), 0755)) FATAL(2, "directory exists or cannot be made: %s", dirPath.c_str());
     char l[256]; snprintf(l, sizeof l, "B %llu %llu %llu %llu %llu", (unsigned long long)base.states, (unsigned long long)base.moves, (unsigned long long)base.deals, (unsigned long long)base.wins, (unsigned long long)base.empty);
-    const std::string first = sealed(l);
+    std::string first = sealed(l);
+#ifdef INDEXED_SUPPORT
+    first = sealed(identity) + first;
+#endif
     const std::string lines = flushDest(0);
     commit(first + lines + sealed("C 0"));
     syncDir();
@@ -419,7 +468,14 @@ static int run(int threads, double seconds) {
         rusage ru; getrusage(RUSAGE_SELF, &ru);
         const u64 s = L.base.states + L.total.states, gen = L.base.moves + L.total.moves + L.base.deals + L.total.deals;
         u64 waitingPos = 0; for (auto &kv : L.waiting) waitingPos += kv.second.positions;
-        printf("%s t=%.0fs rank %d (layer %d) batch %llu: states %llu, transitions %llu, repeats %llu, wins %llu, waiting segment positions %llu in %zu files, session %.2f M/s, peak RSS %.2f GiB, free disk %.2f GiB\n",
+#ifdef INDEXED_SUPPORT
+        printf("PRUNED session tests=%llu rejected=%llu limited=%llu (transition counts include rejected exits)\n",
+               (unsigned long long)tested.load(), (unsigned long long)rejected.load(), (unsigned long long)limited.load());
+#define EXCESS_LABEL "excess transitions"
+#else
+#define EXCESS_LABEL "repeats"
+#endif
+        printf("%s t=%.0fs rank %d (layer %d) batch %llu: states %llu, transitions %llu, " EXCESS_LABEL " %llu, wins %llu, waiting segment positions %llu in %zu files, session %.2f M/s, peak RSS %.2f GiB, free disk %.2f GiB\n",
                what, elapsed(), rank, rank / 128, (unsigned long long)L.batch, (unsigned long long)s, (unsigned long long)gen, (unsigned long long)(gen + 1 > s ? gen + 1 - s : 0),
                (unsigned long long)(L.base.wins + L.total.wins), (unsigned long long)waitingPos, L.waiting.size(), session.states / std::max(elapsed(), 1e-9) / 1e6, ru.ru_maxrss / 1048576.0, freeBytes() / 1073741824.0);
         printf("  pages: reached %.2f GiB (packed %.2f), waiting %.2f GiB, packs %llu (%.0f s), unpacks %llu (%.0f s)\n", reachedPool.held() / 1073741824.0, reachedPool.packedBytes / 1073741824.0,
@@ -429,6 +485,9 @@ static int run(int threads, double seconds) {
     };
     while (!L.waiting.empty()) {
         int rank = 1 << 30; for (auto &kv : L.waiting) rank = std::min(rank, kv.second.rank);
+#ifdef BENCH_RANK
+        if (rank >= BENCH_RANK) { report(rank, "BENCH"); return 20; }
+#endif
         // index the segments of this rank; group sections by class
         std::vector<std::string> names, data; std::vector<Section> secs;
         for (auto &kv : L.waiting) if (kv.second.rank == rank) {
@@ -504,13 +563,25 @@ static int run(int threads, double seconds) {
     }
     if (!L.done) commit(sealed("D") + sealed("C " + std::to_string(L.batch)));
     report(0, "DONE");
+#ifdef INDEXED_SUPPORT
+    printf("PRUNED frontier exhausted, no verdict. Visited=%llu wins=%llu\n",
+           (unsigned long long)L.total.states, (unsigned long long)L.total.wins);
+#else
     printf("COMPLETE unique=%llu wins=%llu\n", (unsigned long long)(L.base.states + L.total.states), (unsigned long long)(L.base.wins + L.total.wins));
+#endif
     return 0;
 }
 
+#ifndef CHECK_REFERENCE
 int main(int argc, char **argv) {
     if (argc < 4) FATAL(2, "usage: spiderbm init|convert|verify|run DECK ...");
     const std::string cmd = argv[1];
+#ifdef INDEXED_SUPPORT
+    static_assert(INDEXED_SUPPORT > 0);
+    if (cmd != "init" && cmd != "run") FATAL(2, "support build accepts only init and run");
+    identity = "I support-exit-v1 " + std::to_string(INDEXED_SUPPORT) + " " + argv[2];
+    fprintf(stderr, "EXPERIMENTAL PRUNED traversal, no enumeration verdict. Budget %d\n", INDEXED_SUPPORT);
+#endif
     readDeck(argv[2]);
     if (cmd == "init") {
         dirPath = argv[3];
@@ -533,3 +604,4 @@ int main(int argc, char **argv) {
     }
     FATAL(2, "bad arguments");
 }
+#endif
