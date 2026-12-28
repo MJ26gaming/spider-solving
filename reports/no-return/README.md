@@ -198,3 +198,24 @@ Losing moves: 616 rows, 497 different ones per segment, in 413 segments of 85 de
 | Fills an empty column | inf | 5.33 | 3.56 | 1.57 to 12.33 |
 | Turns a card | 0.20 | 0.18 | 0.10 | 0.02 to 0.23 |
 | Covers the only open card of its rank | 3.55 | 1.55 | 1.31 | 0.69 to 2.52 |
+
+## Do simple move penalties improve the search?
+
+No. The features of decisive mistakes were turned into penalties for irreversible moves in the choice among candidates (`move_penalties.patch`, not part of the solver). Beam of width 250; all settings generate within 6% as many positions as the plain beam.
+
+Development, 3,000 deals of stream `mist-dev`; the plain beam solves 2,700:
+
+| Penalty | Solved | Only with it | Only without | p |
+|---|---:|---:|---:|---:|
+| Mixed suit 50 | 2,714 | 103 | 89 | 0.35 |
+| Covering the only open card of a rank 25 | 2,709 | 82 | 73 | 0.52 |
+| the same 50 | 2,707 | 96 | 89 | 0.66 |
+| the same 100 | 2,687 | 122 | 135 | 0.45 |
+| Any irreversible move 50 | 2,700 | 90 | 90 | 1 |
+| Filling an empty column 100 | 2,672 | 88 | 116 | 0.06 |
+| the same 300 | 2,463 | 96 | 333 | < 0.001 |
+| Three together (50, 100, 25) | 2,667 | 106 | 139 | 0.04 |
+
+**Prospective check**, comparison fixed before the run: mixed suit 50 against none on 10,000 fresh deals (`mist-val`): 8,975 against 8,978 solved, 359 only with, 362 only without, p = 0.94; difference −0.03 points (95%: −0.56 to 0.50).
+
+The present evaluation already ranks a winning irreversible move above a proved losing one of the same position in 76% of pairs on hard deals and 92% on ordinary ones (deals weighted equally); the penalties raise the first to 78% at best. Filling an empty column goes with proved mistakes and yet must not be avoided. The table describes mistakes the certificate can see, late in the game. It is no guide to what the beam gets wrong early.

@@ -173,3 +173,4 @@ Corrected, the structural rule condemns 266265 at once (`docs/proofs.md`, order 
 - Exits of a component: one per arrangement for a stock row, few classes for all other moves (theorems 5 to 7). Whether an exit can happen still needs the inside of the component.
 - Move penalties in the beam (width 250, 3,000 development deals, 2,700 solved without): from 2,463 (strong penalty for filling a column) to 2,714 (mixed suits, 103 against 89, not significant). One prospective check is running.
 - `packages/spark`: complete listings on a 64 GiB budget, rehearsed on x86-64 with controls, stop, restart, damaged checkpoints and second proofs. Not tried here: ARM64, GCC 11.5, real Screen.
+- Prospective check of the mixed-suit penalty: 8,975 against 8,978 of 10,000 (p = 0.94). No simple penalty helps; the solver is unchanged.

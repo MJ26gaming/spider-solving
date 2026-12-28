@@ -1,0 +1,61 @@
+diff --git a/apps/spider.cpp b/apps/spider.cpp
+index 67e9bd4..f85384a 100644
+--- a/apps/spider.cpp
++++ b/apps/spider.cpp
+@@ -49,6 +49,7 @@ static SolverConfig configOf(const Args& a) {
+     c.beam.patience = int(a.n("patience", c.beam.patience));
+     c.beam.endPatience = int(a.n("end-patience", c.beam.endPatience));
+     c.beam.noise = int(a.n("noise", c.beam.noise));
++    c.beam.fill = int(a.n("fill", 0)); c.beam.cover = int(a.n("cover", 0)); c.beam.mixed = int(a.n("mixed", 0)); c.beam.irreversible = int(a.n("irreversible", 0));
+     c.beam.seed = std::uint64_t(a.n("seed", 0));
+     c.slack = int(a.n("slack", c.slack));
+     c.dealBonus = int(a.n("deal-bonus", c.dealBonus));
+diff --git a/core/include/spider/search.hpp b/core/include/spider/search.hpp
+index 7f1e6f9..dcfee91 100644
+--- a/core/include/spider/search.hpp
++++ b/core/include/spider/search.hpp
+@@ -39,6 +39,11 @@ struct BeamConfig {
+     int endDepth = 260, endPatience = 45;
+     int noise = 0;           // amplitude of deterministic per-state score noise
+     std::uint64_t seed = 0;
++    // Experimental, off by default (reports/no-return): score taken off a candidate whose last move cannot be undone and has the property. They count for the choice among candidates only, not for the position later on.
++    int fill = 0;            // fills an empty column
++    int cover = 0;           // covers the only open card of its rank
++    int mixed = 0;           // goes onto another suit
++    int irreversible = 0;    // any move that cannot be undone, turns no card and completes no run
+ };
+ struct SolverConfig {
+     std::string algorithm = "portfolio";  // portfolio beam greedy multistart dfs bestfirst exact structural
+diff --git a/core/src/search.cpp b/core/src/search.cpp
+index f0b3abb..72dd0a7 100644
+--- a/core/src/search.cpp
++++ b/core/src/search.cpp
+@@ -93,6 +93,7 @@ public:
+             for (int depth = 0; depth < maxDepth && !cur_.empty() && stale < patience; ++depth) {
+                 ++stale;
+                 tmp_.reset(std::min(cur_.size() * 12, W * 4));
++                cost_ = cfg; const bool costly = cfg.fill || cfg.cover || cfg.mixed || cfg.irreversible;
+                 cand_.clear();
+                 int candCut = INT_MIN;
+                 for (std::uint32_t i = 0; i < cur_.size(); ++i) {
+@@ -121,6 +122,7 @@ public:
+                             }
+                         } else {
+                             s = b_.childScore(k, mv_[j]);
++                            if (costly) s -= moveCost(mv_[j]);
+                             // Cannot reach the next frontier: W better candidates already exist.
+                             if (s + cfg.noise < candCut) { ++st.generated; continue; }
+                             h = b_.childHash(k, mv_[j]);
+@@ -177,6 +179,12 @@ private:
+     struct Item { Packed p; std::uint32_t node; };
+     struct Cand { int score; std::uint32_t parent; std::uint16_t move; std::uint64_t hash; };
+     struct Pool { int score; std::uint32_t node; Packed p; };
++    int moveCost(Move m) const {
++        const int rest = b_.len[m.from] - m.n; if (!rest) return 0;
++        const Card low = b_.card[m.from][rest]; const bool turns = rest == b_.hidden[m.from]; if (!turns && rankOf(b_.card[m.from][rest - 1]) == rankOf(low) + 1) return 0;
++        int c = turns ? 0 : cost_.irreversible; if (!b_.len[m.to]) return c + cost_.fill; const Card t = b_.card[m.to][b_.len[m.to] - 1]; if (suitOf(t) != suitOf(low)) c += cost_.mixed;
++        if (cost_.cover) { int open = 0; for (int k = 0; k < 10; ++k) open += b_.len[k] && rankOf(b_.card[k][b_.len[k] - 1]) == rankOf(t); if (open == 1) c += cost_.cover; } return c; }
++    BeamConfig cost_;
+     static int jitter(std::uint64_t h, const BeamConfig& c) { return c.noise ? int(mix64(h ^ c.seed) % std::uint64_t(c.noise)) : 0; }
+     int cut(std::size_t W) {  // keep the best W candidates; returns the worst kept score
+         std::nth_element(cand_.begin(), cand_.begin() + std::ptrdiff_t(W) - 1, cand_.end(), [](auto& a, auto& b) { return a.score != b.score ? a.score > b.score : a.hash < b.hash; });
