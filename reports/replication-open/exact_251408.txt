@@ -1,0 +1,5 @@
+  251408 stage 0: starts 1 walked 42 cut 0 condemned-after-deal 0 next 42 largest-block 42 | support tests 0 over limit 0 memo 0
+  251408 stage 1: starts 42 walked 42 cut 0 condemned-after-deal 0 next 42 largest-block 1 | support tests 0 over limit 0 memo 0
+  251408 stage 2: starts 42 walked 84 cut 0 condemned-after-deal 0 next 84 largest-block 2 | support tests 0 over limit 0 memo 0
+  251408 stage 3: starts 84 walked 107292 cut 60 condemned-after-deal 107232 next 0 largest-block 2663 | support tests 65984 over limit 0 memo 3646605
+251408 LOST walked=107460 s=53.2535

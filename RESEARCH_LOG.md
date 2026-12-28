@@ -160,3 +160,12 @@ Corrected, the structural rule condemns 266265 at once (`docs/proofs.md`, order 
 **Third seed of the quality-diversity search on the 51 deals then open: no win** (seed 1: 10 of 82, seed 2: 8 of 72). The method is not run on them again with these settings.
 
 **Proof-guided backtracking pays off after all:** the remaining alternatives (32,045 starts, 563 GPU seconds) won four more open deals, 150631, 230614, 561690, 885494; seven in total. 42 deals are left.
+
+## 2026-12-27, evening: two more losses, components, decisive mistakes
+
+- **94195 and 251408 are proved lost** (complete listing; `certify/winless.c`, 64 of 64 parts each). Combined exploratory: 1,999,940 won, 20 lost, 40 open. The bound is unchanged: it counts wins.
+- 251408 fell in 53 s once positions were tested one stock row earlier with 20,000 instead of 1,000 abstract states per test. A sweep of all open deals with that setting is running.
+- Five deals had no backtracking alternatives because lines were stored only at a first emptied column or completed run, and no CPU search recorded either on them. `tools/deeplines` stores the deepest lines anyway.
+- Moves that can be undone never decide a deal; undoable moves give the strongly connected components exactly (`docs/no_return.md`).
+- 8,232 + 616 decisive mistakes with two independent proofs of loss (`reports/no-return/`). One failed line of an open-then-won deal closed to a single move (384704, positions 115 and 116); the other intervals stay wide.
+- **Correction of a preliminary figure:** the odds ratio for filling an empty column was first computed from repeated rows (about 200). Counted once per segment with equal weight per deal it is 5.1 (3.9 to 6.5). The completed runs that lose come from seven deals, not eight.

@@ -30,7 +30,7 @@ using Set = std::unordered_set<std::string, Hash>;
 struct Line { std::string label, text; };
 static std::string work(const std::string& id, const std::string& deck, const std::vector<Line>& lines, long budget, std::size_t limit, const std::string& dir, long inner) {
     static const EvalTables none = expandWeights(Weights{}); const int kings[4] = {2, 2, 2, 2};
-    const auto p = initialPosition(parseDeck(deck)); SupportMemo<10, 13> memo(6u << 20); auto b = std::make_unique<B>(); b->init(p.stock, none); Undo u; Move mv[B::kMaxMoves + 1]; std::ostringstream out;
+    const auto p = initialPosition(parseDeck(deck)); SupportMemo<10, 13> memo(2u << 20); auto b = std::make_unique<B>(); b->init(p.stock, none); Undo u; Move mv[B::kMaxMoves + 1]; std::ostringstream out;
     const auto t0 = std::chrono::steady_clock::now();
     Set lost;  // proved by a closed listing
     std::unordered_map<std::string, Fate, Hash> rule; const auto test = [&](const std::string& k) { if (auto it = rule.find(k); it != rule.end()) return it->second; b->load(unkey(k)); const Fate f = memo(*b, budget, kings); rule.emplace(k, f); return f; };

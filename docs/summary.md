@@ -14,7 +14,7 @@ Two decks of 104 cards, ten columns, five stock rows; all cards are known to the
 |---|---|---|
 | Upper side | At most about 0.019% of random deals cannot be won (primary study, frozen: 999,831 of 1,000,000 won; one-sided 95% lower bound 99.9808%) | statistical, protocol fixed beforehand |
 | Repeated | 999,844 of another 1,000,000; bound 99.9822% | statistical, protocol fixed beforehand |
-| Sharper | Both samples with later work of any kind: **1,999,940 won, 18 lost, 42 undecided; bound 99.9962%** | statistical, exploratory, see below |
+| Sharper | Both samples with later work of any kind: **1,999,940 won, 20 lost, 40 undecided; bound 99.9962%** | statistical, exploratory, see below |
 | Lower side | **At least 1.0365 × 10⁻⁶ of all deals cannot be won** | theorem with exact computation, no sample |
 | Lower side | about 3.3 per million are lost already by one simple argument (3,338 of a billion; 95% interval 3.23 to 3.45) | statistical, each case proved |
 

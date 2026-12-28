@@ -6,10 +6,10 @@
 | | Won | Proven lost | Unknown |
 |---|---:|---:|---:|
 | Frozen replication | 999,844 | 3 | 153 |
-| With this exploratory work | 999,966 | 7 | 27 |
+| With this exploratory work | 999,966 | 9 | 25 |
 
 Won (122): 2894, 12591, 16621, 33479, 49722, 60148, 62899, 65923, 88276, 92383, 111386, 130011, 130886, 132579, 140557, 150631, 153107, 170526, 174186, 177523, 208279, 230614, 236746, 298753, 301926, 305276, 311152, 311688, 322718, 325532, 326613, 328722, 332835, 332851, 344287, 349095, 352260, 354244, 354960, 355476, 384208, 384704, 385736, 387150, 394820, 403924, 417233, 420136, 426671, 427914, 432984, 435215, 437837, 445711, 457179, 469102, 476625, 480669, 514886, 523592, 526374, 543105, 552938, 557521, 561690, 573752, 587209, 593130, 599866, 601058, 609779, 611903, 634751, 641886, 648548, 652256, 655848, 660826, 681466, 694997, 698924, 700492, 712464, 721373, 729133, 732706, 750054, 755843, 766034, 769978, 773794, 781980, 788646, 793619, 811284, 820323, 824223, 830926, 859672, 860919, 878265, 885494, 891706, 895968, 898329, 899397, 905365, 906594, 906763, 918627, 922319, 926363, 928505, 929138, 935034, 944774, 948832, 952689, 954723, 961584, 975517, 981343.
-Proven lost (4): 188191, 209658, 280257, 988922.
+Proven lost (6): 94195, 188191, 209658, 251408, 280257, 988922.
 Deals of the 153 with a stored line to a first empty column: 144; to a completed run: 128. Every win passes both.
 <!-- end -->
 
@@ -29,6 +29,10 @@ Deals of the 153 with a stored line to a first empty column: 144; to a completed
 ## Losses
 
 **209658** (added later) is lost by a complete listing: 5,031,657 positions, 49 s; no position after the last stock row survives the support certificate with the order rule (`exact_209658.txt`). `certify/winless.c` accepts all 32 parts (`winless_209658.txt`).
+
+**94195** (added later) is lost by a complete listing: 4,276,582 positions, 669 s; no position after the last stock row survives (`exact_94195.txt`). `certify/winless.c` accepts all 64 parts (`winless_94195.txt`).
+
+**251408** (added later) is lost by a complete listing: 107,460 positions, 53 s; no position after the fourth stock row survives (`exact_251408.txt`). `certify/winless.c` accepts all 64 parts (`winless_251408.txt`). Earlier runs missed it because they tested positions only after the last row, or with a smaller limit per test.
 
 ### The first three
 

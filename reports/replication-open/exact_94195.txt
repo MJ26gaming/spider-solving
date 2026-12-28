@@ -1,0 +1,6 @@
+  94195 stage 0: starts 1 walked 1 cut 0 condemned-after-deal 0 next 1 largest-block 1 | support tests 0 over limit 0 memo 0
+  94195 stage 1: starts 1 walked 45 cut 0 condemned-after-deal 0 next 45 largest-block 45 | support tests 0 over limit 0 memo 0
+  94195 stage 2: starts 45 walked 45 cut 0 condemned-after-deal 0 next 45 largest-block 1 | support tests 0 over limit 0 memo 0
+  94195 stage 3: starts 45 walked 2760 cut 0 condemned-after-deal 731 next 2029 largest-block 80 | support tests 2760 over limit 2025 memo 4748844
+  94195 stage 4: starts 2029 walked 4273731 cut 454407 condemned-after-deal 3819324 next 0 largest-block 14721 | support tests 1912761 over limit 2025 memo 5286595
+94195 LOST walked=4276582 s=669.314

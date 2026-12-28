@@ -14,7 +14,7 @@
 ## Next
 
 1. Validation of the choice of early starts on fresh deals (`reports/early-starts/protocol_validation.md`), running.
-2. The 42 open deals: complete listings through events, third seed of the quality-diversity search. Most methods yield little now.
+2. The 40 open deals: complete listings through events, third seed of the quality-diversity search. Most methods yield little now.
 3. Unpruned enumeration of deal 5740341719 (see `packages/`).
 
 Counts of both samples: `reports/combined.md`, generated. Overview for readers from outside: `docs/summary.md`.
