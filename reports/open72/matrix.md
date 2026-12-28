@@ -40,7 +40,7 @@
 | 343992 | 27 | 41 | 72 | 58 | 110 | 174 | 5 | 180 |
 | 347643 | 26 | 46 | unknown | unknown | unknown | unknown | 5 | unknown |
 | 360116 | 26 | 66 | unknown | 106 | unknown | unknown | 5 | unknown |
-| 363814 | 35 | 56 | unknown | 62 | 91 | unknown | 5 | unknown |
+| 363814 | 35 | 56 | 193 | 62 | 91 | 192 | 5 | 197 |
 | 403132 | 27 | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
 | 405612 | 31 | 108 | 148 | 74 | 94 | 149 | 5 | 153 |
 | 405875 | 36 | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
@@ -72,6 +72,6 @@
 | 965906 | 40 | 75 | 145 | 61 | 75 | 147 | 5 | 152 |
 | 990676 | 28 | unknown | unknown | unknown | unknown | unknown | 5 | unknown |
 | 996642 | 54 | 134 | 156 | 70 | 93 | 159 | 5 | 162 |
-| **replayable witness** | **70** | **60** | **56** | **60** | **57** | **56** | **72** | **56** |
+| **replayable witness** | **70** | **60** | **57** | **60** | **57** | **57** | **72** | **57** |
 | **recorded by earlier searches** | 69 | 46 | 4 | 45 | 13 |  |  |  |
-| **either** | 70 | 60 | 56 | 60 | 57 |  |  |  |
+| **either** | 70 | 60 | 57 | 60 | 57 |  |  |  |

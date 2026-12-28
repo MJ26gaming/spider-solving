@@ -35,10 +35,13 @@ Input: 304 stored lines of the deals open at the time, most of them ending in an
 | Of these tried with beams of width 8,000 | about 50,000 |
 | **Open deals won from them** | **7** (three with the 300 nearest alternatives per deal, four more with up to 3,000 further ones) |
 
-The seven are 301926, 793619, 948832 and then 150631, 230614, 561690, 885494, all from the replication study. In three of them 233 to 416 alternatives win: the deal is not hard from the right place, but every stored line had passed that place. 363814 stays open; none of its 3,950 alternatives wins.
+The seven are 301926, 793619, 948832 and then 150631, 230614, 561690, 885494, all from the replication study. In three of them 233 to 416 alternatives win: the deal is not hard from the right place, but every stored line had passed that place. 363814 stayed open at this width; none of its 3,950 alternatives won. (It was won later with wider beams, see below.)
 All wins are exploratory and replayed from the first position (`reports/replication-open/runs/backtrack_*.txt`). The evidence for the lost positions is in `reports/backtracking/`.
 
 **Wider beams.** Up to 200 alternatives per open deal, spread evenly over their list, were tried again with beams of width 64,000: 7,019 starts, 643 s on the GPU. Nine win, in **four more open deals**: 79838 and 323993 of the primary study, 637769 and 820409 of the replication. The first three have a single winning start each, 31, 66 and 32 steps before the decision point; 820409 has six, 0 to 11 steps before it.
 All were replayed from the first position (`runs/backtrack_wide.txt`). 820409 had been near the top of the list for a proof of loss, because its play is narrow until the fourth row. Narrow play is no sign of a loss.
 
 **The five deals without a list.** 94195, 251408, 288734, 479906 and 775710 had no alternatives because lines had been stored only at a first emptied column or completed run, and no CPU search recorded either on them. `tools/deeplines` stores the deepest lines regardless: all 150 contain a position proved lost, and 2,546 alternatives came out. Beams of width 64,000 won from none of them (75 s). Two of the five, 94195 and 251408, have since been proved lost. 288734, 479906 and 775710 stay open; the failed beams say nothing about them.
+
+**All alternatives with wide beams.** The remaining 18,559 alternatives of the deals still open, width 64,000, 2,142 s: eight win, in **three more deals**: 363814 (3 starts), 167936 (4) and 885840 (1). For 363814 none of 3,950 alternatives had won at width 8,000.
+Backtracking has now won 14 deals. Every alternative listed so far for a deal still open has been tried at width 64,000.

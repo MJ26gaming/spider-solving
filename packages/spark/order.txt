@@ -1,5 +1,4 @@
 408177 starts-after-row 10 10 472 4248 -
-885840 starts-after-row 10 264 4761 15008 -
 360116 starts-after-row 32 1704 43898 43898 -
 347643 starts-after-row 3 12 876 69996 -
 985139 starts-after-row 3 6 1344 83526 -
@@ -22,13 +21,11 @@
 927785 starts-after-row 12 288 103362 - -
 828901 starts-after-row 10 42 121006 - -
 572506 starts-after-row 39 3112 720945 - -
-167936 starts-after-row 2 188 1005880 - -
 875270 starts-after-row 131 74533 1474525 - -
 288734 starts-after-row 36 36 - - -
 824627 starts-after-row 7 365 - - -
 760766 starts-after-row 63 3106 - - -
 175279 starts-after-row 1 3347 - - -
-363814 starts-after-row 16 7592 - - -
 775710 starts-after-row 377 8399 - - -
 463353 starts-after-row 37 45350 - - -
 35010 starts-after-row 51 87215 - - -
