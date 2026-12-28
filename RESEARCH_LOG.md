@@ -158,3 +158,5 @@ Corrected, the structural rule condemns 266265 at once (`docs/proofs.md`, order 
 **Five more open deals won** by early starts (2894, 305276, 830926; 704658, 996642): 46 of 2,000,000 deals are left. Six of the eight rounds of early starts won nothing: this method, too, is running dry.
 
 **Third seed of the quality-diversity search on the 51 deals then open: no win** (seed 1: 10 of 82, seed 2: 8 of 72). The method is not run on them again with these settings.
+
+**Proof-guided backtracking pays off after all:** the remaining alternatives (32,045 starts, 563 GPU seconds) won four more open deals, 150631, 230614, 561690, 885494; seven in total. 42 deals are left.

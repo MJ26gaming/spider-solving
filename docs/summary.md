@@ -14,12 +14,12 @@ Two decks of 104 cards, ten columns, five stock rows; all cards are known to the
 |---|---|---|
 | Upper side | At most about 0.019% of random deals cannot be won (primary study, frozen: 999,831 of 1,000,000 won; one-sided 95% lower bound 99.9808%) | statistical, protocol fixed beforehand |
 | Repeated | 999,844 of another 1,000,000; bound 99.9822% | statistical, protocol fixed beforehand |
-| Sharper | Both samples with later work of any kind: **1,999,936 won, 18 lost, 46 undecided; bound 99.9960%** | statistical, exploratory, see below |
+| Sharper | Both samples with later work of any kind: **1,999,940 won, 18 lost, 42 undecided; bound 99.9962%** | statistical, exploratory, see below |
 | Lower side | **At least 1.0365 × 10⁻⁶ of all deals cannot be won** | theorem with exact computation, no sample |
 | Lower side | about 3.3 per million are lost already by one simple argument (3,338 of a billion; 95% interval 3.23 to 3.45) | statistical, each case proved |
 
 - *Why the sharper bound is valid.* The deals were drawn before any search. A win is a move list replayed by independent programs, a loss is a proof, and every undecided deal counts as not won. The interval depends only on the number of wins, not on how they were found. It says nothing about the frozen program, whose rate is in the first row.
-- *What is not known.* The true share of lost deals lies between about 1 and 40 per million, with a strong sign from the billion-deal screen that it is above 3. The 46 undecided deals are not estimates of anything. Many deals that once looked hopeless were won later.
+- *What is not known.* The true share of lost deals lies between about 1 and 38 per million, with a strong sign from the billion-deal screen that it is above 3. The 42 undecided deals are not estimates of anything. Many deals that once looked hopeless were won later.
 - Current counts: `reports/combined.md`, generated from the stored evidence.
 
 ## 3. Mathematics
@@ -49,7 +49,7 @@ Full text with proofs: **`blocking_theory.md`**. Other proofs: `proofs.md`, `des
 
 ## 4. Algorithms and what they achieved
 
-The bulk was won by beam search on a GPU. The interest is in the last 0.03%: 319 deals left open by the two frozen studies, 46 today.
+The bulk was won by beam search on a GPU. The interest is in the last 0.03%: 319 deals left open by the two frozen studies, 42 today.
 
 | Method, one thread, 60 s per deal | 73 fresh hard deals | 42 deals that beams had missed at every width |
 |---|---:|---:|
@@ -80,13 +80,13 @@ Listed because they show which checks worked.
 
 ## 6. Open problems
 
-1. *Close the gap* between 1 and 40 per million by proof, or at least give a non-trivial upper bound for the probability of a blocking certificate.
+1. *Close the gap* between 1 and 38 per million by proof, or at least give a non-trivial upper bound for the probability of a blocking certificate.
 2. *Certificates after the first empty column.* The present ones exclude any event. A natural notion of certificate for play with empty columns would settle more deals.
 3. *Realization* of rank sets for L < 2C - 1, where obstructions exist.
 4. *Exact counts* with two temporary ranks or with covered cards from the stock.
 5. *Are three empty columns with an empty stock always enough?* No counterexample is known, and no proof.
 6. *Complexity.* Generalized Spider is NP-complete (Stern 2011). What about deciding whether an event is possible at all?
-7. *The 46 undecided deals* (15 primary, 31 replication).
+7. *The 42 undecided deals* (15 primary, 27 replication).
 8. *Search.* A choice of early positions that is better than random at equal cost.
 
 ## 7. Checking the work

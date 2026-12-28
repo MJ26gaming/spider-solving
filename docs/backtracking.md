@@ -20,3 +20,20 @@ Positions are compared in full, byte by byte; hash values only choose a table sl
 The verdict of a line says nothing about the deal, unless its first position is lost.
 
 `certify/winless DECK -a "MOVES"` proves the same claim for a single position, written separately in C.
+
+## Results
+
+Input: 304 stored lines of the deals open at the time, most of them ending in an empty column or a completed run without a win. Limits: closed sets of at most a few hundred thousand positions.
+
+| | |
+|---|---:|
+| Lines with a position proved lost | 159 of 304 |
+| Different first lost positions, all confirmed by `certify/winless -a` | 157 |
+| Lines where a closed set moved the decision point further back than the certificate alone | 15 |
+| Positions in closed sets, all proved lost | 9,081 |
+| Alternative starting positions written out | 105,024 |
+| Of these tried with beams of width 8,000 | about 50,000 |
+| **Open deals won from them** | **7** (three with the 300 nearest alternatives per deal, four more with up to 3,000 further ones) |
+
+The seven are 301926, 793619, 948832 and then 150631, 230614, 561690, 885494, all from the replication study. In three of them 233 to 416 alternatives win: the deal is not hard from the right place, but every stored line had passed that place. 363814 stays open; none of its 3,950 alternatives wins.
+All wins are exploratory and replayed from the first position (`reports/replication-open/runs/backtrack_*.txt`). The evidence for the lost positions is in `reports/backtracking/`.
