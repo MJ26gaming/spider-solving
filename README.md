@@ -1,94 +1,72 @@
-# How many Spider Solitaire deals can be won?
+# Four-suit Spider Solitaire with perfect information
 
-A computational study of four-suit Spider with **every card known in advance**: what share of random deals can be won at all, and what makes the others impossible.
-Every win is a move list checked by separate programs. Every claimed impossibility has a proof that other programs can check.
+If you knew the location of every card, how often could you win? We found and replayed winning moves for **1,999,950 of 2,000,000 deals**. Proofs rule out a win for 20 more. **30 deals remain open.**
 
-> **Status:** research in progress. The primary study and its replication are finished. Not peer reviewed. Written largely with an AI assistant, see [AI assistance](docs/ai_assistance.md). No licence chosen yet, see [below](#licence).
+The player knows all 104 cards, including the order of the stock. Face-down cards still have to be uncovered, a stock row requires ten occupied columns, and a completed suited run leaves the table immediately. These [rules](docs/rules_and_format.md) define the question. The results do not estimate a human player's success rate with hidden cards.
 
-## Results
+[Research summary](docs/summary.md) · [Current evidence](reports/combined.md) · [Reproduction guide](docs/reproduce.md) · [Open questions](docs/open_questions.md)
 
-**Frozen experiment.** Program, settings, deals and analysis were fixed before the first deal was generated.
+## What the numbers mean
 
-| | Primary study | Replication | Pooled |
-|---|---:|---:|---:|
-| Deals | 1,000,000 | 1,000,000 | 2,000,000 |
-| Won, every line checked twice | 999,831 | 999,844 | 1,999,675 |
-| Proven unwinnable | 3 | 3 | 6 |
-| Unknown | 166 | 153 | 319 |
-| 95% lower bound for the share of winnable deals | **99.9808%** | **99.9822%** | 99.9822% |
-| 95% interval (lower side from wins, upper side from proven losses) | 99.9804% to 99.99994% | 99.9818% to 99.99994% | 99.9819% to 99.99989% |
+The two frozen studies measured a solver under a fixed protocol. Later searches revisited the **same deals**. Each row below covers one million deals.
 
-The two agree: none of seven comparisons fixed before the replication finished shows a difference beyond chance. [Comparison](reports/replication-main/comparison.md).
+| Study | Replayed wins | Proven losses | Unknown | 95% lower bound on winnability |
+|---|---:|---:|---:|---:|
+| [Frozen primary](reports/research-main/report.md) | 999,831 | 3 | 166 | 99.98080% |
+| [Frozen replication](reports/replication-main/report.md) | 999,844 | 3 | 153 | 99.98218% |
+| [Exploratory primary](reports/open72/README.md) | 999,978 | 11 | 11 | 99.99685% |
+| [Exploratory replication](reports/replication-open/README.md) | 999,972 | 9 | 19 | 99.99616% |
 
-![Share still unsolved at each beam width, both samples](docs/figures/unsolved_by_width.png)
+Across the two original samples the exploratory **one-sided 95% lower confidence bound is 99.99683%**. Every unresolved deal counts against that bound. The observed win fraction is 99.9975%. The true probability of winnability remains unknown.
 
-**Exploratory work on the million deals of the primary study.** 999,978 won, 11 proven unwinnable, 11 unknown; 95% lower bound 99.9968%. This classifies a sample that was already fixed, so the bound is valid. It says nothing about the strength of the frozen solver.
+The [frozen comparison](reports/replication-main/comparison.md) evaluates the original solver. The [combined report](reports/combined.md) tracks what has since been established about the deals. See the [statistical method](docs/methodology.md) and [limitations](docs/limitations.md).
 
-**Unknown means unknown.** Failed searches are not counted as evidence that a deal is lost.
+![Deals still unsolved at successive beam widths in the two frozen samples](docs/figures/unsolved_by_width.png)
 
-| Finding | Kind of evidence |
-|---|---|
-| 2,618 of one billion separate random deals can never empty a column or complete a run (2.52 to 2.72 per million, 95%). These are only the losses one simple rule can see | Written proof of the rule, every case confirmed by two more programs |
-| Some random deals can empty a column and still cannot be won. Deal 5793627660 is one: complete listing of its play, over 400 million positions, no win | Exhaustive computation without pruning, repeated by a separate program. Four more rest on a written pruning rule, checked by two programs |
-| Being able to have two empty columns, to complete a run or to turn up all cards does not guarantee a win | [Constructed deals](reports/conjectures/README.md), not random ones |
-| If the stock is used up, all cards are face up, every column descends one rank at a time and one column is empty, the game is won | [Mathematical proof](docs/h5_finishing_theorem.md) with a program that plays it out |
+## Check the evidence
 
-![Deals by stock rows needed before the first possible event](docs/figures/first_possible_event.png)
+From the repository root, replay the stored wins from the replication follow-up with Python 3. This uses the standard library and needs no GPU.
 
-These numbers describe perfect information. A person who cannot see the hidden cards wins far less often. Earlier work and what is new here: [literature](docs/literature.md).
+```sh
+python3 certify/wincheck.py reports/replication-open/wins.txt
+```
 
-## Check a result yourself
+At this revision the checker accepts 128 lines and rejects none. That file covers only the later wins among the 153 originally unresolved replication deals.
 
-    python3 certify/wincheck.py wins.tsv                       # any winning lines, "deck<TAB>moves"; standard library only
-    cc -O2 -std=c99 -o losscheck certify/losscheck.c
-    ./losscheck certify/losses/459237.cert                     # an unwinnable deal of the primary study
+A loss requires a different kind of evidence. For primary deal 459237, a standalone C program checks that no legal sequence can empty a column or complete a run. Either event would be necessary on the way to a win.
 
-## Build
+```sh
+mkdir -p build
+cc -O2 -std=c99 -o build/check-example certify/losscheck.c
+build/check-example certify/losses/459237.cert
+```
 
-Linux, CMake 3.25, Ninja, GCC 14 or Clang 18 or newer, Python 3.12. GoogleTest is needed only for tests. **No GPU is required.**
+Expect `ACCEPTED`. A timeout, a memory limit or a search that never finds a winning line leaves the position **unknown**. See the [certificate guide](certify/README.md) and [proof methods](docs/proofs.md).
 
-    cmake -S . -B build -G Ninja
-    cmake --build build
-    ctest --test-dir build
-    build/spider solve --dataset dev --index 42 --seconds 60
+## What makes a deal hard?
 
-Optional: `-DSPIDER_NATIVE=ON` for this machine, `-DSPIDER_ARCH=x86-64-v3 -DSPIDER_STATIC=ON` for programs to copy elsewhere, `-DSPIDER_GPU=ON` for the HIP solver (tested only on an RX 9070 XT, `gfx1201`).
-To run searches and proofs on a second computer: [work packages](packages/README.md).
+- **Can a deal be lost before the first move?** [Blocking certificates](docs/blocking_theory.md) identify cards that cannot be freed. A [separate billion-deal screen](reports/order-screen/README.md) found 3,338 losses using the order rule alone.
+- **Does an empty column guarantee a win?** No. [Natural deal 5793627660](reports/natural/README.md) reaches an empty column, yet an unpruned listing of 509,432,336 positions found no win.
+- **When can we guarantee a win?** The [descending theorem](docs/descending_theorem.md) gives a constructive condition after the stock is exhausted. With an empty column and strictly descending ranks in every column, gaps and mixed suits are allowed.
+- **Which move loses the game?** [Reversible moves](docs/no_return.md) preserve winnability. The [failed-line study](reports/no-return/README.md) uses a winning continuation on one side of a move and proof of loss on the other.
 
-## How it works
+The mathematical arguments await independent expert review. The project documents [AI assistance](docs/ai_assistance.md), [prior work](docs/literature.md) and [corrections](RESEARCH_LOG.md).
 
-| Part | Idea |
-|---|---|
-| Heuristic search | Beam search in five stages, one per stock row, with widths from 200 to 1,000,000. CPU and GPU versions |
-| Archive search | For the hardest deals: collect many different positions, then start small beams from them |
-| Impossibility proofs | Rules that bound every card that could ever move, combined with complete listing of play |
-| Verifiers | A reference engine, a separate C++ verifier, a Python checker, and two standalone files in `certify/` |
-| Experiments | Resumable runner; results in SQLite rows that cannot be changed; freeze enforced by hash |
+## Build the CPU solver
 
-Code map: [ARCHITECTURE.md](ARCHITECTURE.md).
+On Linux use CMake 3.25 or newer, Ninja and a C++23 compiler such as GCC 14. The following builds only the solver and a small test of reversible moves.
 
-## Documents
+```sh
+cmake -S . -B build -G Ninja
+cmake --build build --parallel 2 --target spider test_undo
+ctest --test-dir build --output-on-failure -R '^undo$'
+build/spider solve --dataset dev --index 42 --seconds 5
+```
 
-| Question | Where |
-|---|---|
-| Exact rules, deal generator, file formats | [docs/rules_and_format.md](docs/rules_and_format.md) |
-| Statistics, freeze and analysis plan | [docs/methodology.md](docs/methodology.md) |
-| All proof methods | [docs/proofs.md](docs/proofs.md), [docs/h5_finishing_theorem.md](docs/h5_finishing_theorem.md), [docs/exact_search.md](docs/exact_search.md) |
-| Primary study | [reports/research-main/report.md](reports/research-main/report.md), [later work](reports/phase3/report.md) |
-| Replication | [reports/replication-main/report.md](reports/replication-main/report.md) |
-| Billion-deal screen | [reports/structural-billion/](reports/structural-billion/) |
-| Counterexamples | [natural](reports/natural/README.md), [constructed and small games](reports/conjectures/README.md) |
-| Benchmarks | [CPU](reports/bench-1000/report.md), [GPU](reports/gpu-profile/report.md) |
-| How to reproduce, data manifest | [docs/reproduce.md](docs/reproduce.md), [data/README.md](data/README.md) |
-| Limits and open questions | [docs/limitations.md](docs/limitations.md), [docs/open_questions.md](docs/open_questions.md) |
-| Hardware and software | [docs/environment.json](docs/environment.json) |
-| Audits of the earlier results | [before the freeze](docs/audit.md), [after the study](reports/phase4/audit.md) |
-| Decisions, failures and corrections | [RESEARCH_LOG.md](RESEARCH_LOG.md) |
+For the full test suite, optional HIP build, hardware details and frozen revisions, see [reproduction](docs/reproduce.md), [environment](docs/environment.json) and [revision mapping](docs/revisions.md). The [architecture guide](ARCHITECTURE.md) maps the search engines and checkers. [Work packages](packages/README.md) support experiments on another machine.
 
-## Frozen revisions
+## Cite and reuse
 
-Tag `freeze-primary-v1` is the exact program of the primary study and the replication; `primary-study-results` adds the first report. Commit ids quoted in older reports are from the private working copy: [docs/revisions.md](docs/revisions.md).
+Use [CITATION.cff](CITATION.cff) and record the revision, dataset and deal index. Software uses [GPLv3 only](LICENSE), original writing and figures use [CC BY 4.0](LICENSE-DOCS), and original research data use [CC0](LICENSE-DATA). See [scope and attribution](docs/licensing.md) and [third-party notices](docs/third_party.md).
 
-## Licence
-
-**None yet.** Until the owner chooses one, all rights are reserved. The audit of dependencies and sources is in [docs/third_party.md](docs/third_party.md).
+<!-- tools/update_counts.py primary check: 999,978 won, 11 proven unwinnable, 11 unknown; 95% lower bound 99.9968% -->

@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "Please cite the project and record the Git commit, dataset and deal index used in your work."
+title: "Four-suit Spider Solitaire with perfect information"
+type: software
+authors:
+  - name: "MJ26gaming"
+repository-code: "https://github.com/MJ26gaming/spider-solving"
+license: GPL-3.0-only
+keywords:
+  - Spider Solitaire
+  - combinatorial search
+  - computational mathematics
+  - reproducibility
