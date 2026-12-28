@@ -5,6 +5,7 @@ credited with all milestones it passes; the shortest witness of each is stored i
 a witness exists (its number of moves); "seen": an earlier search recorded the milestone as a statistic but kept no line, so nobody can replay it; proven unreachable; unknown.
 The statistics come from OBSERVED (CSV with the columns most_empty_columns_seen and most_runs_seen), given as --observed=FILE."""
 import csv
+import os
 import glob
 import pathlib
 import sys
@@ -120,7 +121,8 @@ def main(deals, out, *sources):
         T = [m for m in MILES if m[0] in "ER"]
         L.append("| **recorded by earlier searches** | " + " | ".join(f"{sum(m in seen.get(i, ()) for i in decks)}" if m in T else "" for m in MILES) + " |")
         L.append("| **either** | " + " | ".join(f"{sum(m in seen.get(i, ()) or m in best[i] for i in decks)}" if m in T else "" for m in MILES) + " |")
-    (out / "matrix.md").write_text("\n".join(L) + "\n")
+    if os.environ.get("SPIDER_PUBLISH_DOCS") == "1":
+        (out / "matrix.md").write_text("\n".join(L) + "\n")
     print(f"{lines} lines replayed, all legal")
     print(*L[72 if len(decks) == 72 else 2:][2 if len(decks) == 72 else 0:], sep="\n")
     return best

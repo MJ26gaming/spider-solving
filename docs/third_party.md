@@ -1,6 +1,6 @@
 # Third-party material and licences
 
-**No third-party source code, data set or document is included in this repository.** The project has no licence yet; until the owner chooses one, default copyright applies and others have no right to reuse it.
+The development record reports no bundled third-party implementation, dataset or research paper. The project includes the applicable licence texts. See [licensing and attribution](licensing.md) for the terms of each type of original work.
 
 ## Dependencies, none of them bundled
 
@@ -38,6 +38,6 @@ All permit use with a project under a permissive or a copyleft licence. Statical
 
 The statement that no code was copied comes from the development record. No automated similarity scan was run.
 
-## For the choice of licence
+## Other distributions
 
-Nothing found in this audit forces a particular licence. If parts are later combined with KPatience, that work must be GPL-compatible. Documents and data may deserve a separate licence from the code.
+The [separate laptop enumerator](https://github.com/MJ26gaming/spider-solving/tree/laptop-enumerator/laptop-enumerator) also links to [zlib](https://zlib.net/zlib_license.html) and [Zstandard](https://github.com/facebook/zstd/blob/dev/LICENSE). Its optional Python index check invokes the zstd executable. Neither library is vendored here. Check the licence notices and versions supplied with each dependency before distributing a binary or a bundled installation.
