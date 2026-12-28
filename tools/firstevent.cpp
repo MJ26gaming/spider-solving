@@ -9,6 +9,8 @@
 // 11th argument FROM (default 4): with MEMO, starts of earlier stages are not tested.
 // 12th argument START: file written by an earlier run to FOLDER (its uncondemned starts of the last stage); only the last stage is done. The two outputs together are the proof.
 // 13th argument LASTMAX (default MAXBLOCK; 12th must be given, - for none): with MEMO, the limit for the one set of positions of the last stage. MAXBLOCK then holds per block and thread in the stages before.
+// 14th argument KEEP (default 4): the starts of stage KEEP + 1 are written to FOLDER as well. START may be a file of any stage; the run then begins there, and its verdict is about those starts only.
+// So a long stage can be done in chunks: list to stage 3 with KEEP 3 and MAXSTAGE 3 (15th argument: stop after this stage, verdict STARTS), cut the file of stage 4 into pieces with their own headers, run each. All pieces LOST-STARTS and the first run together prove the deal lost.
 // Verdicts: LOST-NO-EVENT proof that no event is possible; LOST proof that the deal cannot be won; EVENT s with the position; LIMIT s: a block exceeded MAXBLOCK positions or the next stage MAXNEXT; nothing known from there on.
 #include <algorithm>
 #include <atomic>
@@ -38,15 +40,15 @@ int main(int argc, char** a) {
     const bool order = argc > 8 && atoi(a[8]);
     const bool through = argc > 9 && atoi(a[9]);
     const std::size_t cacheSize = argc > 10 ? std::size_t(atoll(a[10])) << 20 : 0; const int kings[4] = {2, 2, 2, 2}; if (cacheSize && (!through || !order)) return 2;
-    const std::size_t lastMax = std::size_t(atoll(a[argc > 13 ? 13 : 3]));
+    const int keepStage = argc > 14 ? atoi(a[14]) : 4, maxStage = argc > 15 ? atoi(a[15]) : 5; const std::size_t lastMax = std::size_t(atoll(a[argc > 13 ? 13 : 3]));
     const int from = argc > 11 ? atoi(a[11]) : 4;
     const int T = atoi(a[1]); const std::size_t block = std::size_t(atoll(a[2])), maxBlock = std::size_t(atoll(a[3])), maxNext = std::size_t(atoll(a[4])); static const EvalTables none = expandWeights(Weights{});
     std::string id, deck;
     while (std::cin >> id >> deck) {
         const auto t0 = std::chrono::steady_clock::now(); const auto p = initialPosition(parseDeck(deck)); std::string verdict; SupportMemo<10, 13> memo(std::max<std::size_t>(cacheSize, 1)); std::atomic<std::size_t> total{0}; std::size_t mayEvent = 0; std::atomic<std::size_t> tested{0}, over{0};
         std::vector<std::string> layer; { B b; b.init(p.stock, none); b.load(p); Packed s; b.saveCanonical(s); layer.push_back(shrink(s)); }
-        int first = 0; if (argc > 12 && a[12][0] != '-') { layer.clear(); first = 5; std::ifstream f(a[12]); std::string w, d2, l; f >> w >> d2; if (d2 != deck) return 3; std::getline(f, l); std::getline(f, l);
-            while (std::getline(f, l)) { std::string x(20, 0), cards; int c = 0; std::istringstream in(l); for (std::string col; std::getline(in, col, '/'); ++c) { const auto bar = col.find('|'); x[std::size_t(10 + c)] = char(std::stoi(col.substr(0, bar))); x[std::size_t(c)] = char((col.size() - bar - 1) / 2); for (std::size_t k = bar + 1; k + 1 < col.size(); k += 2) cards.push_back(char(parseCard(col.substr(k, 2)))); } layer.push_back(x + cards); } }
+        int first = 0; if (argc > 12 && a[12][0] != '-') { layer.clear(); std::ifstream f(a[12]); std::string w, d2, l; f >> w >> d2; if (d2 != deck) return 3; std::getline(f, l); std::size_t want = 0; f >> w >> first >> want; std::getline(f, l); if (w != "stage" || first < 1 || first > 5) return 3;
+            while (std::getline(f, l)) { std::string x(20, 0), cards; int c = 0; std::istringstream in(l); for (std::string col; std::getline(in, col, '/'); ++c) { const auto bar = col.find('|'); x[std::size_t(10 + c)] = char(std::stoi(col.substr(0, bar))); x[std::size_t(c)] = char((col.size() - bar - 1) / 2); for (std::size_t k = bar + 1; k + 1 < col.size(); k += 2) cards.push_back(char(parseCard(col.substr(k, 2)))); } layer.push_back(x + cards); } if (layer.size() != want) { std::cerr << "starts missing\n"; return 3; } }
         for (int stage = first; stage <= 5 && verdict.empty(); ++stage) {
             if (cacheSize && stage) {} else if (support && stage) {
                 std::atomic<std::size_t> i{0}, lost{0}, limit{0}, states{0}, ev{0}; const std::size_t before = layer.size(); std::vector<char> gone(before);
@@ -114,10 +116,12 @@ int main(int argc, char** a) {
             if (stop == 1) verdict = (through ? "WIN " : "EVENT ") + std::to_string(stage) + "\n" + where; else if (stop) verdict = "LIMIT " + std::to_string(stage) + (stop == 2 ? " block" : " next"); else if (!kept) verdict = sampled ? "ESTIMATE no survivors in the sample" : mayEvent || through ? "LOST" : "LOST-NO-EVENT";
             layer.clear(); layer.reserve(kept); for (auto& s : next) { while (!s.empty()) layer.push_back(std::move(s.extract(s.begin()).value())); } std::sort(layer.begin(), layer.end());
             if (sample && layer.size() > sample) { sampled = true; std::mt19937_64 g(1); std::shuffle(layer.begin(), layer.end(), g); layer.resize(sample); std::sort(layer.begin(), layer.end()); }
-            if ((sample || cacheSize) && argc > 6 && a[6][0] != '-' && (stage < 5 && (sample || stage == 4)) && !layer.empty()) {
+            if ((sample || cacheSize) && argc > 6 && a[6][0] != '-' && (stage < 5 && (sample || stage == 4 || stage == keepStage)) && !layer.empty()) {
                 std::ofstream f(std::string(a[6]) + "/" + id + "_" + std::to_string(stage + 1) + ".cert"); f << "deck " << deck << "\nstage " << stage + 1 << ' ' << layer.size() << '\n';
                 for (auto& s : layer) { std::size_t k = 20; for (int c = 0; c < 10; ++c) { if (c) f << '/'; f << int(s[std::size_t(10 + c)]) << '|'; for (int j = 0; j < s[std::size_t(c)]; ++j) f << cardText(Card(s[k++])); } f << '\n'; } }
+            if (verdict.empty() && stage >= maxStage && stage < 5 && !layer.empty()) verdict = "STARTS stage=" + std::to_string(stage + 1) + " n=" + std::to_string(layer.size());
         }
+        if (first > 0 && verdict == "LOST") verdict = "LOST-STARTS";  // says nothing about the deal by itself
         std::cout << id << ' ' << verdict << " walked=" << total << " s=" << std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count() << std::endl;
     }
 }

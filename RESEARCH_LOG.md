@@ -178,3 +178,4 @@ Corrected, the structural rule condemns 266265 at once (`docs/proofs.md`, order 
 - Wide backtracking (width 64,000 from 7,019 alternatives): 79838, 323993, 637769, 820409 won. Combined exploratory: 1,999,944 won, 20 lost, 36 open, bound 99.99650%.
 - All remaining alternatives at width 64,000 (18,559): 363814, 167936, 885840 won. Combined exploratory: 1,999,947 won, 20 lost, 33 open.
 - Random early starts at width 64,000 (23,764): 405875, 288734, 942307 won. Combined exploratory: 1,999,950 won, 20 lost, 30 open, bound 99.99683%.
+- tools/firstevent: long stages can be done in chunks (KEEP, MAXSTAGE, START of any stage). Check on 251408: 168 + 36,602 + 36,195 + 34,495 = 107,460 positions, the same as in one run; a cut file is refused; pieces print LOST-STARTS, never LOST. Sampled listing costs of the open deals: tools/listing_cost.py.
