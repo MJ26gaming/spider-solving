@@ -1,0 +1,12 @@
+UNPRUNED: every legal move of every reached position was followed
+entries 77760
+configurations 1492992
+positions 116640
+moves 315236
+deals 0
+wins 0
+arrivals out 35480
+distinct exits 35480
+exit classes 1
+moves into a won position 0
+classkey 0024c0b46d0128082e0f1b310917002f0d1c2c0c002005070f0e3301002d021a302c0031001e1f1723141f00200b34011a1934000d212330082e0700

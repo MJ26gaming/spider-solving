@@ -1,0 +1,28 @@
+== space 1492992: 400 entry positions drawn from 77760, budget 1500
+PRUNED by the support rule: these counts are not an enumeration
+positions 0
+support tests 400
+condemned 400
+over budget 0
+support seconds 0.00
+-- unpruned from the same entries
+positions 3361
+distinct exits 600
+== space 4478976: 400 entry positions drawn from 169536, budget 1500
+PRUNED by the support rule: these counts are not an enumeration
+positions 0
+support tests 400
+condemned 400
+over budget 0
+support seconds 0.00
+-- unpruned from the same entries
+positions 1877
+distinct exits 379
+== space 1492992, 100 entries
+condemned 100
+of those with a cleared column or completed run not excluded 0
+starts 100, positions visited 1812, starts from which an event was found 0, stopped at the size limit 0
+== space 4478976, 100 entries
+condemned 100
+of those with a cleared column or completed run not excluded 0
+starts 100, positions visited 574, starts from which an event was found 0, stopped at the size limit 0

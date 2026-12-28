@@ -1,0 +1,9 @@
+space 1119744 entries 27648 positions 32760 moves 57672 exits 0 | hash set: 1 | equals engine ledger: yes | their parser accepts and reproduces 0 positions | their parser accepts and reproduces 27648 positions
+space 1492992 entries 77760 positions 116640 moves 338564 exits 58808 | hash set: 1 | equals engine ledger: yes | their parser accepts and reproduces 2000 positions | their parser accepts and reproduces 77760 positions
+space 1492992 entries 77760 positions 116640 moves 338564 exits 58808 | hash set: 1 | equals engine ledger: yes | their parser accepts and reproduces 2000 positions | their parser accepts and reproduces 77760 positions
+space 1492992 entries 77760 positions 116640 moves 338564 exits 58808 | hash set: 1 | equals engine ledger: yes | their parser accepts and reproduces 2000 positions | their parser accepts and reproduces 77760 positions
+space 4478976 entries 169536 positions 297904 moves 667728 exits 63728 | hash set: 1 | equals engine ledger: yes | their parser accepts and reproduces 2000 positions | their parser accepts and reproduces 169536 positions
+space 4478976 entries 169536 positions 297904 moves 667728 exits 63728 | hash set: 1 | equals engine ledger: yes | their parser accepts and reproduces 2000 positions | their parser accepts and reproduces 169536 positions
+space 4478976 entries 169536 positions 297904 moves 667728 exits 63728 | hash set: 1 | equals engine ledger: yes | their parser accepts and reproduces 2000 positions | their parser accepts and reproduces 169536 positions
+space 4478976 entries 169536 positions 297904 moves 667728 exits 63728 | hash set: 1 | equals engine ledger: yes | their parser accepts and reproduces 2000 positions | their parser accepts and reproduces 169536 positions
+classes checked against a hash set: 250 (by stage {0: 21, 1: 30, 2: 31, 3: 46, 4: 47, 5: 75}), lines of play 21, too large and skipped 0: no difference
