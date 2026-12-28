@@ -54,6 +54,16 @@ Protocol: `protocol_validation.md`; program written before the runs: `tools/vali
 
 The 42 resistant deals were by definition not won by beams of the frozen study, and the archive search had been tried on them. That row favours new methods.
 
+## 5. Equal budgets on the GPU (`budget.md`)
+
+About 500 GPU seconds for 115 deals each.
+
+- **One beam of width 1,000,000 wins 64 of the 73 fresh deals, 200 early starts of width 8,000 win 66.** On ordinary hard deals the two are equal.
+- On the 42 resistant deals it is 0 against 20 or 21. The zero is there by selection: these are deals that such a beam missed in the frozen study.
+- Rows 2 and 3 are the best places to start; rows 4 and 5 come too late, row 1 offers too few positions.
+- Width 8,000 is a good compromise at this cost: 500 and 2,000 win fewer deals, 32,000 the same number of fresh and fewer resistant ones.
+- Coverage still grows between 100 and 200 starts. All rows together win 101 of the 115.
+
 ## Data for later learning experiments
 
-`tools/startinfo` writes one row per start: features, evaluation, full board, hash. With the gpubeam output (won or not, GPU seconds, width) that is about 239,000 labelled starts so far. The files are kept locally, not in Git (about 80 MB); they can be made again from the seeds: `tools/earlysplit ROW 200 200000 1 400 PICK`, `gpubeam --width W`. Labels depend on the beam: "lost" means *this beam did not win*, not that the position is lost.
+`tools/startinfo` writes one row per start: features, evaluation, full board, hash. With the gpubeam output (won or not, GPU seconds, width) that is about 596,000 labelled starts so far. The files are kept locally, not in Git (about 200 MB); they can be made again from the seeds: `tools/earlysplit ROW 200 200000 1 400 PICK`, `gpubeam --width W`. Labels depend on the beam: "lost" means *this beam did not win*, not that the position is lost.
