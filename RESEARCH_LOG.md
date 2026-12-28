@@ -174,3 +174,4 @@ Corrected, the structural rule condemns 266265 at once (`docs/proofs.md`, order 
 - Move penalties in the beam (width 250, 3,000 development deals, 2,700 solved without): from 2,463 (strong penalty for filling a column) to 2,714 (mixed suits, 103 against 89, not significant). One prospective check is running.
 - `packages/spark`: complete listings on a 64 GiB budget, rehearsed on x86-64 with controls, stop, restart, damaged checkpoints and second proofs. Not tried here: ARM64, GCC 11.5, real Screen.
 - Prospective check of the mixed-suit penalty: 8,975 against 8,978 of 10,000 (p = 0.94). No simple penalty helps; the solver is unchanged.
+- Validation of start selection (300 fresh hard deals): primary comparison null (277 against 275, p = 0.79); best-rated starts and crowded starts cover fewer deals (258 and 238; both confirmed after correction); mixtures give nothing.

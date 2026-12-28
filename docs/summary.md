@@ -49,7 +49,7 @@ Full text with proofs: **`blocking_theory.md`**. Other proofs: `proofs.md`, `des
 
 ## 4. Algorithms and what they achieved
 
-The bulk was won by beam search on a GPU. The interest is in the last 0.03%: 319 deals left open by the two frozen studies, 42 today.
+The bulk was won by beam search on a GPU. The interest is in the last 0.03%: 319 deals left open by the two frozen studies, 40 today.
 
 | Method, one thread, 60 s per deal | 73 fresh hard deals | 42 deals that beams had missed at every width |
 |---|---:|---:|
@@ -67,7 +67,7 @@ The bulk was won by beam search on a GPU. The interest is in the last 0.03%: 319
 - *Early.* Along known winning lines, a beam of width 8,000 succeeds from 10% of the positions after 1 to 10 moves and from 72% after 51 to 60.
 - *The evaluation is weak there.* Among positions of one deal after the third stock row, a winning start is rated above a losing one with probability only 0.55.
 - *Choosing the best-rated starts reduces coverage.* 200 best-rated starts win 76 of 115 deals, 200 random ones 86, although each best-rated start wins more often (17.6% against 13.4%). The best-rated positions crowd together and share their fate. No mixture of the two did better than random starts alone.
-- *Status.* A validation on fresh deals with a protocol fixed beforehand is running (`protocol_validation.md`).
+- *Validated on 300 fresh hard deals, protocol fixed beforehand* (`validation.md`). Best-rated starts win 258 deals, random ones 275 (p = 0.003 after correction). Neighbours of one start win 238 (p < 0.0001). The rule tuned on the exploratory deals wins 277 and is not shown to beat random (p = 0.79). What matters is that the starts are spread out.
 
 ## 5. Errors found on the way
 

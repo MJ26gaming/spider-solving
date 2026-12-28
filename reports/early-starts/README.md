@@ -40,7 +40,23 @@ These are positions *on a winning line*, so the table says how hard the rest is,
 
 ## 3. Validation on fresh deals
 
-Protocol: `protocol_validation.md`; program written before the runs: `tools/validate_starts.py`. Result: `validation.md` once finished.
+Protocol: `protocol_validation.md`; program written before the runs: `tools/validate_starts.py`. Full result: `validation.md`. 200,000 fresh deals, the first 300 that beams up to width 16,000 missed, 200 starts per deal and arm, every win replayed.
+
+| Starts | deals won of 300 | starts that win |
+|---|---:|---:|
+| evaluation + distance (chosen on the exploratory deals) | 277 | 19.8% |
+| distance only | 276 | 16.8% |
+| random among the best-rated tenth | 276 | 19.6% |
+| random | 275 | 16.9% |
+| best-rated | 258 | **22.0%** |
+| neighbours of one random start | 238 | 17.1% |
+
+- **Primary comparison: no difference found.** Evaluation + distance against random: 8 against 6 deals, p = 0.79, difference +2 (95%: -5 to +9). The exploratory optimum is not confirmed as better than chance.
+- **Confirmed (Holm-corrected):** the best-rated starts cover fewer deals than random ones (5 against 22, p = 0.003), though each wins more often. Spreading the starts within the best tenth removes the loss (19 against 1, p = 0.0001). Neighbours of one start lose far more, with no evaluation involved (1 against 38, p < 0.0001).
+- **Mixtures:** no gain, as predicted: +0.4 deals (-0.9 to +2.7) with 12 best-rated starts.
+
+So position quality and coverage are different things, and crowding is what costs coverage. Any choice that spreads the starts does about equally well; the simplest is random.
+This holds for these hard deals, row 3, 200 starts and width 8,000.
 
 ## 4. Equal cost against other methods (one thread, 60 s per deal, width 4,000 chosen on other deals)
 
