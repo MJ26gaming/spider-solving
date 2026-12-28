@@ -87,7 +87,8 @@ All parts, 300 s on one thread per deal:
 | Seed | Deals | Won |
 |---|---:|---|
 | 1 | 82 | 10: 232401, 699389 (primary); 153107, 322718, 328722, 354244, 403924, 435215, 750054, 860919 (replication) |
-| 2 | the 72 left | running |
+| 2 | the 72 left | 8: 180075, 302608, 405612, 794345 (primary); 60148, 793619, 928505, 954723 (replication) |
+| 3 | the 51 left | **0** |
 
 Why these deals had been missed, and a much cheaper method that follows from it: `reports/early-starts/`.
 
