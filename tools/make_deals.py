@@ -27,7 +27,7 @@ def deck(a):
 
 if __name__ == "__main__":
     ds, a, n, procs = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])
-    ref = subprocess.run(["build/spider", "generate", "--dataset", ds, "--index", str(a + n - 1)], capture_output=True, text=True).stdout.split()[1]
+    ref = subprocess.run(["build/spider", "generate", "--dataset", ds, "--start", str(a + n - 1)], capture_output=True, text=True).stdout.split()[1]
     assert ref == deck((ds, a + n - 1)), "generators differ"
     with multiprocessing.Pool(procs) as p:
         for i, d in enumerate(p.imap(deck, ((ds, a + k) for k in range(n)), 500)):
