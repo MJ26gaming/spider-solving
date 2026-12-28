@@ -35,7 +35,7 @@ Counts of the exploratory rows change as work goes on; `reports/combined.md` is 
 | Quality-diversity search (`reports/quality-diversity/`) | 67 of 73 of the same fresh deals; **13 of those 42** | equal to the archive search on ordinary hard deals. The advantage on the hardest ones comes from one seed and from a set the archive search had already failed on |
 | Dropping positions that are provably dead | shows that the ends of most stored lines of open deals are lost | little effect inside the quality-diversity search |
 
-**Quality-diversity search on the open deals:** seed 1 won 10 of 82 deals with 300 s each. Seed 2 has won 5 so far and is still running.
+**Quality-diversity search on the open deals:** seed 1 won 10 of 82 deals with 300 s each. Seed 2 won 8 of 72, some of them also won by other methods in the meantime.
 
 **Negative results.**
 - Deal 363814: valuing empty columns more did not change the outcome of any of 189 starts, valuing runs less made it worse. The position when the fourth stock row is dealt decides (`reports/open72/README.md`).
